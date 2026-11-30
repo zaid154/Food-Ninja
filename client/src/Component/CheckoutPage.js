@@ -9,6 +9,7 @@ import { authFetch } from "../utils/authClient";
 import { getClosedStoreNotice } from "../utils/storeNotices";
 import { calculateOrderPricing } from "../utils/orderPricing";
 import { fetchStoreSettings } from "../utils/settingsClient";
+import { readArrayStorage, writeStorage } from "../utils/storage";
 
 const FIELD_LABEL_CLASS = "text-[10px] font-bold uppercase text-slate-600";
 const FIELD_INPUT_CLASS = "mt-0.5 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500";
@@ -323,7 +324,8 @@ const CheckoutPage = () => {
 
     // Structured address fields to ensure 100% valid delivery information
     // Auto-fill from last saved address if available
-    const lastAddr = (() => { try { const arr = JSON.parse(localStorage.getItem("fn_saved_addresses") || "[]"); return Array.isArray(arr) && arr.length > 0 ? arr[arr.length - 1] : null; } catch { return null; } })();
+    const [savedAddresses] = useState(() => readArrayStorage("fn_saved_addresses"));
+    const lastAddr = savedAddresses[savedAddresses.length - 1] || null;
     const [name, setName] = useState(user?.name || lastAddr?.name || "");
     const [phone, setPhone] = useState(user?.phone || lastAddr?.phone || "");
     const [house, setHouse] = useState(lastAddr?.house || "");
@@ -339,12 +341,6 @@ const CheckoutPage = () => {
     const [submitting, setSubmitting] = useState(false);
 
     // Load saved address from localStorage on mount
-    const [savedAddresses] = useState(() => {
-        try {
-            const arr = JSON.parse(localStorage.getItem("fn_saved_addresses") || "[]");
-            return Array.isArray(arr) ? arr : [];
-        } catch { return []; }
-    });
     const [settings, setSettings] = useState({
         deliveryFee: 30,
         freeDeliveryThreshold: 499,
@@ -452,15 +448,10 @@ const CheckoutPage = () => {
         };
 
         const saveAddress = () => {
-            try {
-                const addrs = JSON.parse(localStorage.getItem("fn_saved_addresses") || "[]");
-                const newAddr = { name: name.trim(), phone: cleanPhone, house: house.trim(), street: street.trim(), landmark: landmark.trim(), city: city.trim(), pincode: cleanPincode, label: `${house.trim()}, ${street.trim()}, ${city.trim()}` };
-                const exists = addrs.some((addr) => addr.house === newAddr.house && addr.street === newAddr.street && addr.pincode === newAddr.pincode);
-                if (!exists) {
-                    addrs.push(newAddr);
-                    localStorage.setItem("fn_saved_addresses", JSON.stringify(addrs.slice(-5)));
-                }
-            } catch {}
+            const addresses = readArrayStorage("fn_saved_addresses");
+            const newAddress = { name: name.trim(), phone: cleanPhone, house: house.trim(), street: street.trim(), landmark: landmark.trim(), city: city.trim(), pincode: cleanPincode, label: `${house.trim()}, ${street.trim()}, ${city.trim()}` };
+            const exists = addresses.some((address) => address.house === newAddress.house && address.street === newAddress.street && address.pincode === newAddress.pincode);
+            if (!exists) writeStorage("fn_saved_addresses", [...addresses, newAddress].slice(-5));
         };
 
         const completeOrder = (order) => {

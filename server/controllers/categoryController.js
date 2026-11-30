@@ -26,9 +26,14 @@ const getCategories = async (req, res) => {
       const filter = includeInactive ? {} : { isActive: true };
       if (featured) filter.isFeatured = true;
 
-      const [categories, dishCounts] = await Promise.all([
-        Category.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean(),
-        Recipe.aggregate([{ $group: { _id: { $toLower: "$category" }, count: { $sum: 1 } } }]),
+      const categories = await Category.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean();
+
+      // Featured homepage cards do not display dish counts, so avoid scanning the
+      // full recipes collection for this request.
+      if (featured) return categories;
+
+      const dishCounts = await Recipe.aggregate([
+        { $group: { _id: { $toLower: "$category" }, count: { $sum: 1 } } },
       ]);
 
       const countMap = Object.fromEntries(dishCounts.filter((d) => d._id).map((d) => [d._id, d.count]));

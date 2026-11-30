@@ -2,7 +2,9 @@ import { useState, useEffect, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import UserContext from "./Usercontext";
 import { API_BASE_URL, LOGO } from "../utils/Constants";
-import { setAuthSession } from "../utils/authClient";
+import { getStoredUser, setAuthSession } from "../utils/authClient";
+import { useDispatch } from "react-redux";
+import { clearCart } from "../utils/cartSlice";
 
 const LoginPage = () => {
     const [email, setEmail] = useState("");
@@ -12,6 +14,7 @@ const LoginPage = () => {
     const [submitting, setSubmitting] = useState(false);
 
     const { setUser } = useContext(UserContext);
+    const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from?.pathname || "/";
@@ -55,6 +58,10 @@ const LoginPage = () => {
                     role: data.user.role
                 };
 
+                const previousUser = getStoredUser();
+                if (previousUser && String(previousUser.id || previousUser._id) !== String(loggedUser.id)) {
+                    dispatch(clearCart());
+                }
                 setAuthSession(data.token, loggedUser);
                 setUser(loggedUser);
 

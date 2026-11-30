@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { readArrayStorage } from "./storage";
 
-// load saved orders from localStorage so order history is kept after refresh
-const savedOrders = JSON.parse(localStorage.getItem("orders")) || [];
+const savedOrders = readArrayStorage("orders");
 
 const ordersSlice = createSlice({
     name: "orders",
@@ -12,31 +12,19 @@ const ordersSlice = createSlice({
 
     reducers: {
 
-        // add a new order to the top of the list
         addOrder: (state, action) => {
             state.list.unshift(action.payload);
-            try {
-                localStorage.setItem("orders", JSON.stringify(state.list));
-            } catch {}
         },
 
-        // cancel an order the customer just placed.
         cancelOrder: (state, action) => {
             const order = state.list.find((o) => o.id === action.payload);
             if (order && order.status === "Placed") {
                 order.status = "Cancelled";
-                try {
-                    localStorage.setItem("orders", JSON.stringify(state.list));
-                } catch {}
             }
         },
 
-        // remove all orders (used on logout if needed)
         clearOrders: (state) => {
             state.list = [];
-            try {
-                localStorage.removeItem("orders");
-            } catch {}
         }
     }
 });

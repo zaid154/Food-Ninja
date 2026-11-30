@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { API_BASE_URL } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import { getSavedOrderPricing } from "../utils/orderPricing";
+import { readArrayStorage } from "../utils/storage";
 
 const OrderConfirmationView = ({ order, supportPhone }) => {
   const pricing = getSavedOrderPricing(order);
@@ -168,12 +169,7 @@ const findLocalOrder = (id, orders) => {
   const reduxOrder = orders.find((item) => String(item.id) === String(id));
   if (reduxOrder) return reduxOrder;
 
-  try {
-    const savedOrders = JSON.parse(localStorage.getItem("orders") || "[]");
-    return savedOrders.find((item) => String(item.id) === String(id)) || null;
-  } catch {
-    return null;
-  }
+  return readArrayStorage("orders").find((item) => String(item.id) === String(id)) || null;
 };
 
 const OrderConfirmationPage = () => {

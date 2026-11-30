@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import cartReducers from "./cartSlice";
 import wishlistReducers from "./wishlistSlice";
 import ordersReducers from "./ordersSlice";
+import { readStorage, writeStorage } from "./storage";
 
 const appStore = configureStore({
     reducer: {
@@ -11,13 +12,13 @@ const appStore = configureStore({
     }
 });
 
-// every time the store changes, save cart / wishlist / orders to localStorage
-// so the data is still there after refresh
 appStore.subscribe(() => {
     const state = appStore.getState();
-    localStorage.setItem("cart", JSON.stringify(state.cart.item));
-    localStorage.setItem("wishlist", JSON.stringify(state.wishlist.item));
-    localStorage.setItem("orders", JSON.stringify(state.orders.list));
+    if (!readStorage("loggedUser", null)) {
+        writeStorage("cart", state.cart.item);
+    }
+    writeStorage("wishlist", state.wishlist.item);
+    writeStorage("orders", state.orders.list);
 });
 
 export default appStore;

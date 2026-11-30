@@ -32,7 +32,7 @@ const verifyUserFromRequest = async (req) => {
     return { status: 401, message: "Invalid authentication token." };
   }
 
-  const user = await User.findById(decoded.id).select("-password");
+  const user = await User.findById(decoded.id);
   if (!user) {
     return { status: 401, message: "Account no longer exists. Please sign in again." };
   }

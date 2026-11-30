@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import UserContext from "./Usercontext";
 import { API_BASE_URL } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
+import { readArrayStorage } from "../utils/storage";
 
 const ISSUES = [
   { id: "Delivery Delayed", hint: "Tell us how long you've been waiting..." },
@@ -22,11 +23,7 @@ const OrderResolutionPage = () => {
   const [order, setOrder] = useState(() => {
     const match = localOrders.find((o) => String(o.id) === String(id));
     if (match) return match;
-    try {
-      return JSON.parse(localStorage.getItem("orders") || "[]").find((o) => String(o.id) === String(id)) || null;
-    } catch {
-      return null;
-    }
+    return readArrayStorage("orders").find((o) => String(o.id) === String(id)) || null;
   });
 
   const [loading, setLoading] = useState(!order);

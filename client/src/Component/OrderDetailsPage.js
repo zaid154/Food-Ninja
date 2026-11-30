@@ -8,6 +8,7 @@ import UserContext from "./Usercontext";
 import OrderHelpModal from "./OrderHelpModal";
 import { getSavedOrderPricing } from "../utils/orderPricing";
 import { useAppDialog } from "./AppDialog";
+import { readArrayStorage } from "../utils/storage";
 
 const TIMELINE_STEPS = [
     { key: "Placed", title: "Placed", desc: "Received by kitchen" },
@@ -92,12 +93,7 @@ const OrderDetailsPage = () => {
     const [order, setOrder] = useState(() => {
         const reduxMatch = localOrders.find((o) => String(o.id) === String(id));
         if (reduxMatch) return reduxMatch;
-        try {
-            const saved = JSON.parse(localStorage.getItem("orders") || "[]");
-            return saved.find((o) => String(o.id) === String(id)) || null;
-        } catch {
-            return null;
-        }
+        return readArrayStorage("orders").find((o) => String(o.id) === String(id)) || null;
     });
     const [loading, setLoading] = useState(!order);
     const [cancelling, setCancelling] = useState(false);

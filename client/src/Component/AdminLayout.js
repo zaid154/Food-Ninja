@@ -7,10 +7,13 @@ import UserContext from "./Usercontext";
 import { API_BASE_URL, LOGO } from "../utils/Constants";
 import { authFetch, setAuthSession, fetchCurrentSessionUser, logoutFromServer } from "../utils/authClient";
 import { useAppDialog } from "./AppDialog";
+import { useDispatch } from "react-redux";
+import { clearCart } from "../utils/cartSlice";
 
 const AdminLayout = () => {
   const { confirm, alert: showDialog } = useAppDialog();
   const { setUser } = useContext(UserContext);
+  const dispatch = useDispatch();
   const location = useLocation();
   const [isAdminAuth, setIsAdminAuth] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -114,6 +117,7 @@ const AdminLayout = () => {
 
   const handleAdminLogout = async () => {
     await logoutFromServer();
+    dispatch(clearCart());
     setAdminUser(null);
     setUser(null);
     setIsAdminAuth(false);

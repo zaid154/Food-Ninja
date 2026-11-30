@@ -3,39 +3,66 @@ import { Link, useNavigate } from "react-router-dom";
 import DishCard from "./DishCard";
 import { API_BASE_URL } from "../utils/Constants";
 
+const HOME_CACHE_KEY = "foodninja:home:v1";
+
+const readHomeCache = () => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
+    return {
+      dishes: Array.isArray(cached?.dishes) ? cached.dishes : [],
+      categories: Array.isArray(cached?.categories) ? cached.categories : [],
+    };
+  } catch {
+    return { dishes: [], categories: [] };
+  }
+};
+
 const HomePage = () => {
   const navigate = useNavigate();
   const [addressQuery, setAddressQuery] = useState("");
-  const [rawDishes, setRawDishes] = useState([]);
-  const [featuredCategories, setFeaturedCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialHomeCache] = useState(readHomeCache);
+  const [rawDishes, setRawDishes] = useState(initialHomeCache.dishes);
+  const [featuredCategories, setFeaturedCategories] = useState(initialHomeCache.categories);
+  const [loading, setLoading] = useState(
+    initialHomeCache.dishes.length === 0 && initialHomeCache.categories.length === 0
+  );
 
   // Fetch dishes and featured categories from API
   useEffect(() => {
     let isMounted = true;
     const fetchPopular = async () => {
       try {
-        setLoading(true);
         const [dishesRes, catRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/recipes?all=true`).catch(() => null),
+          // The homepage only renders four dishes; avoid downloading the whole catalog.
+          fetch(`${API_BASE_URL}/recipes?limit=4`).catch(() => null),
           fetch(`${API_BASE_URL}/categories?featured=true`).catch(() => null),
         ]);
 
-        const dishesJson = dishesRes?.ok ? await dishesRes.json() : null;
-        if (isMounted) {
-          setRawDishes(Array.isArray(dishesJson?.recipes) ? dishesJson.recipes : []);
-        }
+        const [dishesJson, catJson] = await Promise.all([
+          dishesRes?.ok ? dishesRes.json() : null,
+          catRes?.ok ? catRes.json() : null,
+        ]);
+        const nextDishes = Array.isArray(dishesJson?.recipes) ? dishesJson.recipes.slice(0, 4) : null;
+        const nextCategories = Array.isArray(catJson?.categories) ? catJson.categories.slice(0, 8) : null;
 
-        const catJson = catRes?.ok ? await catRes.json() : null;
         if (isMounted) {
-          const categories = Array.isArray(catJson?.categories) ? catJson.categories : [];
-          setFeaturedCategories(categories.slice(0, 8));
+          if (nextDishes) setRawDishes(nextDishes);
+          if (nextCategories) setFeaturedCategories(nextCategories);
+
+          if (nextDishes || nextCategories) {
+            const current = readHomeCache();
+            try {
+              localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({
+                dishes: nextDishes || current.dishes,
+                categories: nextCategories || current.categories,
+              }));
+            } catch {
+              // Storage can be unavailable or full; the page still works without it.
+            }
+          }
         }
       } catch {
-        if (isMounted) {
-          setRawDishes([]);
-          setFeaturedCategories([]);
-        }
+        // Keep the last successful homepage data visible when the API is asleep.
       } finally {
         if (isMounted) setLoading(false);
       }

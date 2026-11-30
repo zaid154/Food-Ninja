@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { readArrayStorage } from "./storage";
 
-const savedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+const savedWishlist = readArrayStorage("wishlist");
 
 const wishlistSlice = createSlice({
     name: "wishlist",

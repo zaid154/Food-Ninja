@@ -1,18 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { readArrayStorage, readStorage } from "./storage";
 
-const getSavedCart = () => {
-    try {
-        return JSON.parse(localStorage.getItem("cart")) || [];
-    } catch {
-        return [];
-    }
-};
-
-const saveCart = (items) => {
-    try {
-        localStorage.setItem("cart", JSON.stringify(items));
-    } catch {}
-};
+const getSavedCart = () => readStorage("loggedUser", null) ? [] : readArrayStorage("cart");
 
 const MAX_QUANTITY_PER_ITEM = 10;
 const getPortionKey = (item) => item.portionSize || (item.hasPortions ? "Full" : "");
@@ -38,7 +27,6 @@ const cartSlice = createSlice({
             } else {
                 state.item.push({ ...action.payload, quantity: 1 });
             }
-            saveCart(state.item);
         },
 
         removeCart: (state, action) => {
@@ -55,16 +43,18 @@ const cartSlice = createSlice({
             } else {
                 state.item = state.item.filter((item) => item !== existingItem);
             }
-            saveCart(state.item);
         },
 
         clearCart: (state) => {
             state.item = [];
-            saveCart([]);
+        },
+
+        replaceCart: (state, action) => {
+            state.item = Array.isArray(action.payload) ? action.payload : [];
         }
     }
 });
 
-export const { addCart, removeCart, clearCart } = cartSlice.actions;
+export const { addCart, removeCart, clearCart, replaceCart } = cartSlice.actions;
 
 export default cartSlice.reducer;

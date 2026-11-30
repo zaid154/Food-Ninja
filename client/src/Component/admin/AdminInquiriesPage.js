@@ -3,6 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import { API_BASE_URL } from "../../utils/Constants";
 import { authFetch } from "../../utils/authClient";
 import { useAppDialog } from "../AppDialog";
+import { readArrayStorage } from "../../utils/storage";
 
 const CustomerInfo = ({ name, email, phone, subject = "Inquiry" }) => {
   const gmailUrl = email
@@ -152,10 +153,8 @@ const AdminInquiriesPage = (props) => {
     if (contextOrders && contextOrders.length > 0) {
       setOrders(contextOrders);
     } else {
-      try {
-        const local = JSON.parse(localStorage.getItem("orders") || "[]");
-        if (local.length > 0) setOrders(local);
-      } catch {}
+      const local = readArrayStorage("orders");
+      if (local.length > 0) setOrders(local);
     }
   }, [contextOrders]);
 

@@ -122,7 +122,7 @@ const logout = async (_req, res) => {
 
 const getUsers = async (_req, res) => {
   try {
-    const users = await User.find().select("-password").sort({ createdAt: -1 });
+    const users = await User.find().sort({ createdAt: -1 });
     return res.status(200).json({ users });
   } catch (error) {
     return res.status(500).json({ message: "Failed to fetch users", error: error.message });
@@ -136,7 +136,7 @@ const updateUserBlockStatus = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid customer ID." });
     if (typeof isBlocked !== "boolean") return res.status(400).json({ message: "isBlocked must be true or false." });
 
-    const user = await User.findById(id).select("-password");
+    const user = await User.findById(id);
     if (!user) return res.status(404).json({ message: "Customer not found." });
     if (user.role === "admin" || String(user._id) === String(req.user._id)) {
       return res.status(403).json({ message: "Admin accounts cannot be blocked." });

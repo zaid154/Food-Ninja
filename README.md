@@ -19,7 +19,7 @@ Food Ninja is a high-performance, production-ready full-stack food ordering plat
 - **Smart Truncated Pagination:** Clean, responsive pagination with ellipsis (`•••`) and smooth navigation arrows across 10+ pages (12 dishes per page).
 - **Dish Details & Portion Pricing:** Real-time portion selector (Full, Half, Quarter plates) with automatic price calculations, calories, macro nutrients (protein, carbs, fat), ingredients, delivery estimates, and strikethrough MRP discounts.
 - **Verified Buyer Reviews & Badges:** Verified customer reviews unlocked strictly after order delivery, backed by server-side delivery validation.
-- **Cart & Wishlist:** Redux Toolkit-backed cart with quantity modifiers, subtotal calculations, and `localStorage` persistence across page reloads.
+- **Cart & Wishlist:** Each signed-in account has a MongoDB cart linked to its user ID; guest carts stay in browser storage until sign-in. Wishlist data remains browser-local.
 - **Store Hours & Operating Schedule:** Real-time banner notices in header, cart, and checkout reflecting live kitchen operating hours (IST daytime or overnight ranges) or custom emergency pause notices. Server automatically rejects orders outside operational windows.
 - **Order Placement & Tracking:** Seamless checkout with address verification and payment modes (Online Razorpay / Card / UPI / COD). Dedicated order tracking page (`/orders/:id`) with live visual progress (`Placed` ➔ `Preparing` ➔ `Out for Delivery` ➔ `Delivered`).
 - **Order Support & Ticket Desk:** Dedicated in-app order issue reporting linking customer tickets directly to the kitchen desk.
@@ -190,6 +190,7 @@ npm run build
 | `DELETE`| `/api/contact/:id` | Delete inquiry (Admin) |
 | `POST` | `/api/users/login` | Authenticate customer or admin account |
 | `POST` | `/api/users/register` | Register new customer account |
+| `GET`, `PUT` | `/api/users/cart` | Read or save the signed-in user's cart |
 | `PATCH` | `/api/users/:id/block` | Block or unblock customer account |
 | `GET` | `/api/payment/key` | Retrieve Razorpay public key ID |
 | `POST` | `/api/payment/create-order`| Generate payment order |
