@@ -9,6 +9,7 @@ import OrderHelpModal from "./OrderHelpModal";
 import { getSavedOrderPricing } from "../utils/orderPricing";
 import { useAppDialog } from "./AppDialog";
 import { readArrayStorage } from "../utils/storage";
+import { getOrderStatusMeta } from "./SharedUI";
 
 const TIMELINE_STEPS = [
     { key: "Placed", title: "Placed", desc: "Received by kitchen" },
@@ -23,40 +24,7 @@ const getStepNumber = (status) => {
     return ({ placed: 1, preparing: 2, "out for delivery": 3, delivered: 4 })[normalizeStatus(status)] || 1;
 };
 
-const getStatusBadge = (status) => {
-    switch (normalizeStatus(status)) {
-        case "delivered":
-            return {
-                badge: "bg-emerald-50 text-emerald-800 border-emerald-200",
-                dot: "bg-emerald-600",
-                label: "Delivered",
-            };
-        case "out for delivery":
-            return {
-                badge: "bg-sky-50 text-sky-800 border-sky-200",
-                dot: "bg-sky-600",
-                label: "Out for delivery",
-            };
-        case "preparing":
-            return {
-                badge: "bg-amber-50 text-amber-800 border-amber-200",
-                dot: "bg-amber-600",
-                label: "Preparing",
-            };
-        case "cancelled":
-            return {
-                badge: "bg-rose-50 text-rose-800 border-rose-200",
-                dot: "bg-rose-600",
-                label: "Cancelled",
-            };
-        default:
-            return {
-                badge: "bg-slate-100 text-slate-800 border-slate-200",
-                dot: "bg-slate-600",
-                label: "Placed",
-            };
-    }
-};
+const getStatusBadge = (status) => getOrderStatusMeta(status);
 
 const getStatusHeading = (status) => ({
     placed: "Order Confirmed",

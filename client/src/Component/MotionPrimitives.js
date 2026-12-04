@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, forwardRef, useContext } from "react";
 import {
   AnimatePresence,
   LazyMotion,
@@ -53,7 +53,24 @@ export const FN_SPRING_BOUNCY = {
   damping: 18,
 };
 
-export const FN_VIEWPORT = {
+/**
+ * Animated height expand/collapse container for drawers, banners, and FAQs.
+ */
+export const CollapseSection = forwardRef(({ children, className = "", duration = 0.22, ...props }, ref) => (
+  <m.div
+    ref={ref}
+    initial={{ opacity: 0, height: 0 }}
+    animate={{ opacity: 1, height: "auto" }}
+    exit={{ opacity: 0, height: 0 }}
+    transition={{ duration, ease: FN_EASE }}
+    className={`overflow-hidden ${className}`.trim()}
+    {...props}
+  >
+    {children}
+  </m.div>
+));
+
+const FN_VIEWPORT = {
   once: true,
   amount: 0.14,
 };

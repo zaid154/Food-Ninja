@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import DishCard from "./DishCard";
-import { API_BASE_URL } from "../utils/Constants";
+import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
+import { DishCardSkeletonGrid } from "./SharedUI";
 import {
   CAN_USE_IN_VIEW,
   FN_EASE,
@@ -17,6 +18,12 @@ import {
   useSpring,
   useTransform,
 } from "./MotionPrimitives";
+
+const HERO_HEADLINE_LINES = [
+  { text: "Good Food", delay: 0.04, accent: false },
+  { text: "Brings People", delay: 0.13, accent: false },
+  { text: "Together", delay: 0.22, accent: true },
+];
 
 const HERO_ACCENT_DISHES = [
   {
@@ -185,36 +192,18 @@ const HomePage = () => {
             
             <div className="lg:col-span-7 space-y-6">
               <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-black text-slate-900 tracking-tight leading-[1.08]">
-                <span className="block overflow-hidden">
-                  <m.span
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
-                    transition={{ duration: 0.52, delay: 0.04, ease: FN_EASE }}
-                    className="block"
-                  >
-                    Good Food
-                  </m.span>
-                </span>
-                <span className="block overflow-hidden">
-                  <m.span
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
-                    transition={{ duration: 0.52, delay: 0.13, ease: FN_EASE }}
-                    className="block"
-                  >
-                    Brings People
-                  </m.span>
-                </span>
-                <span className="block overflow-hidden">
-                  <m.span
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
-                    transition={{ duration: 0.54, delay: 0.22, ease: FN_EASE }}
-                    className="block text-emerald-600"
-                  >
-                    Together
-                  </m.span>
-                </span>
+                {HERO_HEADLINE_LINES.map((line) => (
+                  <span key={line.text} className="block overflow-hidden">
+                    <m.span
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
+                      transition={{ duration: line.accent ? 0.54 : 0.52, delay: line.delay, ease: FN_EASE }}
+                      className={`block${line.accent ? " text-emerald-600" : ""}`}
+                    >
+                      {line.text}
+                    </m.span>
+                  </span>
+                ))}
               </h1>
 
               <m.p
@@ -516,21 +505,7 @@ const HomePage = () => {
           </RevealSection>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="rounded-2xl border border-slate-100 bg-white overflow-hidden shadow-xs">
-                  <div className="aspect-[16/10] w-full skeleton" />
-                  <div className="p-4 space-y-2.5">
-                    <div className="h-4 w-3/4 rounded skeleton" />
-                    <div className="h-3 w-5/6 rounded skeleton" />
-                    <div className="pt-2.5 flex items-center justify-between border-t border-slate-100/80">
-                      <div className="h-5 w-14 rounded skeleton" />
-                      <div className="h-8 w-24 rounded-lg skeleton" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <DishCardSkeletonGrid count={4} gridClass="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" />
           ) : popularDishes.length > 0 ? (
             <StaggerGrid stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {popularDishes.map((item) => (
@@ -571,7 +546,7 @@ const HomePage = () => {
               <div className="lg:col-span-5 relative flex items-center justify-end">
                 <div className="relative h-44 sm:h-52 w-full max-w-md rounded-2xl overflow-hidden shadow-md">
                   <m.img
-                    src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1000&auto=format&fit=crop&q=80"
+                    src={getDishFallbackImage(1000)}
                     alt="Eat Good Feel Good"
                     style={CAN_USE_IN_VIEW && !prefersReduced ? { y: bannerImageY, scale: 1.08 } : undefined}
                     className="h-full w-full object-cover"

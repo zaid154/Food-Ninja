@@ -6,42 +6,10 @@ import UserContext from "./Usercontext";
 import { API_BASE_URL } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import { useAppDialog } from "./AppDialog";
+import { getOrderStatusMeta } from "./SharedUI";
 
-// Clean, realistic status configuration (No random AI rainbow colors)
-const getStatusConfig = (status) => {
-    switch (status) {
-        case "Delivered":
-            return {
-                badge: "bg-emerald-50 text-emerald-800 border-emerald-200",
-                dot: "bg-emerald-600",
-                label: "Delivered",
-            };
-        case "Out for Delivery":
-            return {
-                badge: "bg-sky-50 text-sky-800 border-sky-200",
-                dot: "bg-sky-600",
-                label: "On the Way",
-            };
-        case "Preparing":
-            return {
-                badge: "bg-amber-50 text-amber-800 border-amber-200",
-                dot: "bg-amber-600",
-                label: "Preparing",
-            };
-        case "Cancelled":
-            return {
-                badge: "bg-rose-50 text-rose-800 border-rose-200",
-                dot: "bg-rose-600",
-                label: "Cancelled",
-            };
-        default:
-            return {
-                badge: "bg-slate-100 text-slate-800 border-slate-200",
-                dot: "bg-slate-600",
-                label: "Order Placed",
-            };
-    }
-};
+const ORDER_LIST_LABELS = { "out for delivery": "On the Way", placed: "Order Placed" };
+const getStatusConfig = (status) => getOrderStatusMeta(status, ORDER_LIST_LABELS);
 
 const OrdersPage = () => {
     const localOrders = useSelector((store) => store.orders.list);

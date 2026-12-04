@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { fetchStoreSettings } from "../utils/settingsClient";
 import { FN_EASE, RevealSection, StaggerGrid, StaggerItem, m, useSafeReducedMotion } from "./MotionPrimitives";
+import { useStoreSettings } from "./SharedUI";
 
 const METRICS = [
   { val: "120+", label: "Signature Dishes", kind: "count", target: 120, suffix: "+" },
@@ -120,7 +120,7 @@ const KITCHEN_STEPS = [
 
 const AboutPage = () => {
   const [profile, setProfile] = useState(null);
-  const [settings, setSettings] = useState({
+  const [settings] = useStoreSettings({
     restaurantName: "Food Ninja",
     fssaiNumber: "10020011000123",
     gstinNumber: "07AAAAF1234A1Z5",
@@ -136,19 +136,6 @@ const AboutPage = () => {
       .then((res) => res.json())
       .then((data) => setProfile(data))
       .catch(() => {});
-
-    const loadSettings = (force = false) => {
-      fetchStoreSettings({ force }).then((s) => {
-        if (s) setSettings((prev) => ({ ...prev, ...s }));
-      });
-    };
-    const handleUpdated = () => loadSettings(true);
-
-    loadSettings(false);
-    window.addEventListener("store_settings_updated", handleUpdated);
-    return () => {
-      window.removeEventListener("store_settings_updated", handleUpdated);
-    };
   }, []);
 
   const brandName = settings.restaurantName || "Food Ninja";

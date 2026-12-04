@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const Settings = require("../models/settingsModel");
 const { getStoreStatus } = require("./settingsController");
 const { resolveItemPricing } = require("../utils/calculateServerOrderTotal");
+const { sendServerError } = require("../utils/controllerHelpers");
 
 const getKeyId = () => process.env.RAZORPAY_KEY_ID || "";
 const getKeySecret = () => process.env.RAZORPAY_KEY_SECRET || "";
@@ -65,7 +66,7 @@ const verifyRazorpayTransaction = async ({
       return { ok: false, status: 400, message: "Paid amount does not match the server-calculated order total." };
     }
     return { ok: true, method: payment.method || "", payment };
-  } catch (err) {
+  } catch {
     return { ok: false, status: 502, message: "Unable to confirm payment status with payment gateway." };
   }
 };
@@ -151,10 +152,13 @@ const createPaymentOrder = async (req, res) => {
       message: "Running in local development demo mode without Razorpay keys.",
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.description || error.message || "Failed to create Razorpay order",
-    });
+    return sendServerError(
+      res,
+      process.env.NODE_ENV === "production"
+        ? "Failed to create Razorpay order"
+        : (error.description || error.message || "Failed to create Razorpay order"),
+      error
+    );
   }
 };
 
@@ -208,7 +212,7 @@ const verifyPaymentSignature = async (req, res) => {
       message: "Payment verified successfully",
     });
   } catch (error) {
-    return res.status(500).json({ success: false, verified: false, message: error.message || "Payment verification failed" });
+    return sendServerError(res, "Payment verification failed", error, { verified: false });
   }
 };
 

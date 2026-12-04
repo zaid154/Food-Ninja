@@ -1,9 +1,9 @@
-const mongoose = require("mongoose");
 const Category = require("../models/categoryModel");
 const Recipe = require("../models/recipeModel");
 const { escapeRegex, isValidHttpUrl } = require("../middleware/securityMiddleware");
 const { createCache } = require("../utils/cacheManager");
 const { countDishesForCategory } = require("../utils/cuisineConstants");
+const { sendServerError, validateObjectId } = require("../utils/controllerHelpers");
 
 const categoryCache = createCache({
   name: "categories",
@@ -28,7 +28,6 @@ const getCategories = async (req, res) => {
       if (featured) filter.isFeatured = true;
 
       const categories = await Category.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean();
-
       const recipes = await Recipe.find({}, { category: 1, cuisine: 1 }).lean();
       return categories.map((cat) => ({
         ...cat,
@@ -38,7 +37,7 @@ const getCategories = async (req, res) => {
 
     return res.status(200).json({ success: true, categories: categoriesWithCount });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to fetch categories", error: error.message });
+    return sendServerError(res, "Failed to fetch categories", error);
   }
 };
 
@@ -73,14 +72,14 @@ const createCategory = async (req, res) => {
     invalidateCategoryCache();
     return res.status(201).json({ success: true, message: `Category "${trimmed}" created successfully!`, category: newCategory });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to create category", error: error.message });
+    return sendServerError(res, "Failed to create category", error);
   }
 };
 
 const updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid category ID." });
+    if (!validateObjectId(id, res, "Invalid category ID.")) return;
 
     const { name, isActive, displayOrder, isFeatured, img, bg, description } = req.body || {};
     if (img !== undefined && !isValidHttpUrl(img, { allowEmpty: true })) {
@@ -108,21 +107,21 @@ const updateCategory = async (req, res) => {
     invalidateCategoryCache();
     return res.status(200).json({ success: true, message: "Category updated successfully!", category: updated });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to update category", error: error.message });
+    return sendServerError(res, "Failed to update category", error);
   }
 };
 
 const deleteCategory = async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid category ID." });
+    if (!validateObjectId(req.params.id, res, "Invalid category ID.")) return;
 
     const deleted = await Category.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: "Category not found." });
     invalidateCategoryCache();
     return res.status(200).json({ success: true, message: `Category "${deleted.name}" deleted successfully!` });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to delete category", error: error.message });
+    return sendServerError(res, "Failed to delete category", error);
   }
 };
 
-module.exports = { getCategories, createCategory, updateCategory, deleteCategory, invalidateCategoryCache, categoryCache };
+module.exports = { getCategories, createCategory, updateCategory, deleteCategory, invalidateCategoryCache };

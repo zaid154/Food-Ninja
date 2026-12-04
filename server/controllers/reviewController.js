@@ -3,6 +3,7 @@ const Recipe = require("../models/recipeModel");
 const Order = require("../models/orderModel");
 const { createCache } = require("../utils/cacheManager");
 const { invalidateRecipeCaches } = require("./recipeController");
+const { buildOwnerFilter, sendServerError } = require("../utils/controllerHelpers");
 
 const reviewCache = createCache({
   name: "reviews",
@@ -18,16 +19,17 @@ const calcRating = (reviews) => {
   return { count, avg };
 };
 
-const buildOwnerFilter = (user) => ({
-  $or: [{ userId: user._id }, { userEmail: user.email.toLowerCase() }],
-});
+const parseRecipeId = (rawId, res) => {
+  const recipeId = Number(rawId);
+  if (Number.isInteger(recipeId) && recipeId > 0) return recipeId;
+  res.status(400).json({ success: false, message: "Invalid dish ID" });
+  return null;
+};
 
 const getReviewsForRecipe = async (req, res) => {
   try {
-    const recipeId = Number(req.params.id);
-    if (!Number.isInteger(recipeId) || recipeId <= 0) {
-      return res.status(400).json({ success: false, message: "Invalid dish ID" });
-    }
+    const recipeId = parseRecipeId(req.params.id, res);
+    if (!recipeId) return;
 
     const payload = await reviewCache.getOrLoad(`reviews:${recipeId}`, async () => {
       const reviews = await Review.find({ recipeId }).sort({ createdAt: -1 }).lean();
@@ -37,16 +39,14 @@ const getReviewsForRecipe = async (req, res) => {
 
     return res.status(200).json(payload);
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to fetch reviews", error: error.message });
+    return sendServerError(res, "Failed to fetch reviews", error);
   }
 };
 
 const checkReviewEligibility = async (req, res) => {
   try {
-    const recipeId = Number(req.params.id);
-    if (!Number.isInteger(recipeId) || recipeId <= 0) {
-      return res.status(400).json({ success: false, message: "Invalid dish ID" });
-    }
+    const recipeId = parseRecipeId(req.params.id, res);
+    if (!recipeId) return;
 
     if (!req.user) {
       return res.status(200).json({
@@ -95,16 +95,14 @@ const checkReviewEligibility = async (req, res) => {
       message: "Only verified customers who have ordered and received this dish can write a review.",
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to check review eligibility", error: error.message });
+    return sendServerError(res, "Failed to check review eligibility", error);
   }
 };
 
 const addReviewForRecipe = async (req, res) => {
   try {
-    const recipeId = Number(req.params.id);
-    if (!Number.isInteger(recipeId) || recipeId <= 0) {
-      return res.status(400).json({ success: false, message: "Invalid dish ID" });
-    }
+    const recipeId = parseRecipeId(req.params.id, res);
+    if (!recipeId) return;
 
     const dish = await Recipe.findOne({ id: recipeId }).select("id").lean();
     if (!dish) {
@@ -163,8 +161,8 @@ const addReviewForRecipe = async (req, res) => {
       totalReviews: count,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to submit review", error: error.message });
+    return sendServerError(res, "Failed to submit review", error);
   }
 };
 
-module.exports = { getReviewsForRecipe, checkReviewEligibility, addReviewForRecipe, reviewCache };
+module.exports = { getReviewsForRecipe, checkReviewEligibility, addReviewForRecipe };

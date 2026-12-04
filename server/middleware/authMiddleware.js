@@ -57,7 +57,7 @@ const requireAuth = async (req, res, next) => {
       return next();
     }
     return res.status(result.status).json({ success: false, message: result.message });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ success: false, message: "Authentication check failed." });
   }
 };
@@ -88,7 +88,6 @@ const requireAdmin = (req, res, next) => {
 };
 
 module.exports = {
-  extractToken,
   requireAuth,
   optionalAuth,
   requireAdmin,

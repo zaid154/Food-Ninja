@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { LOGO } from "../utils/Constants";
+import { DEFAULT_DISH_IMAGE as FALLBACK_DISH_IMAGE, LOGO } from "../utils/Constants";
 import { AnimatePresence, FN_EASE, m, useSafeReducedMotion } from "./MotionPrimitives";
-
-const FALLBACK_DISH_IMAGE =
-  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=80";
 
 // Multi-cuisine visuals sourced directly from FoodNinja's existing catalog
 const INTRO_DISHES = [

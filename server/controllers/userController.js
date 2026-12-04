@@ -1,10 +1,8 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const mongoose = require("mongoose");
 const User = require("../models/userModel");
 const { getJwtSecret, getCookieOptions } = require("../middleware/securityMiddleware");
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { EMAIL_REGEX, sendServerError, validateObjectId } = require("../utils/controllerHelpers");
 
 const safeUserDto = (user) => ({
   id: user._id,
@@ -70,7 +68,7 @@ const register = async (req, res) => {
       user: safeUserDto(newUser),
     });
   } catch (error) {
-    return res.status(500).json({ message: "Registration failed", error: error.message });
+    return sendServerError(res, "Registration failed", error);
   }
 };
 
@@ -107,13 +105,11 @@ const login = async (req, res) => {
       user: safeUserDto(user),
     });
   } catch (error) {
-    return res.status(500).json({ message: "Login failed", error: error.message });
+    return sendServerError(res, "Login failed", error);
   }
 };
 
-const getMe = async (req, res) => {
-  return res.status(200).json({ success: true, user: safeUserDto(req.user) });
-};
+const getMe = async (req, res) => res.status(200).json({ success: true, user: safeUserDto(req.user) });
 
 const logout = async (_req, res) => {
   res.clearCookie("fn_token", getCookieOptions(true));
@@ -125,7 +121,7 @@ const getUsers = async (_req, res) => {
     const users = await User.find().sort({ createdAt: -1 });
     return res.status(200).json({ users });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to fetch users", error: error.message });
+    return sendServerError(res, "Failed to fetch users", error);
   }
 };
 
@@ -133,7 +129,7 @@ const updateUserBlockStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { isBlocked } = req.body || {};
-    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid customer ID." });
+    if (!validateObjectId(id, res, "Invalid customer ID.")) return;
     if (typeof isBlocked !== "boolean") return res.status(400).json({ message: "isBlocked must be true or false." });
 
     const user = await User.findById(id);
@@ -150,7 +146,7 @@ const updateUserBlockStatus = async (req, res) => {
       user: safeUserDto(user),
     });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to update customer status", error: error.message });
+    return sendServerError(res, "Failed to update customer status", error);
   }
 };
 

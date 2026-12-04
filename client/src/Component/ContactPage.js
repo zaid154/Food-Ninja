@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useInRouterContext } from "react-router-dom";
 import { API_BASE_URL } from "../utils/Constants";
-import { fetchStoreSettings } from "../utils/settingsClient";
 import { normalizeBrandName } from "../utils/brand";
-import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, RevealSection, m } from "./MotionPrimitives";
+import { AnimatePresence, CollapseSection, FN_EASE, FN_SPRING_BOUNCY, RevealSection, m } from "./MotionPrimitives";
+import { InlineSpinner, SafeLink, useStoreSettings } from "./SharedUI";
 import { useToast } from "./ToastContext";
 
 const buildFaqs = (brandName, supportEmail) => [
@@ -74,22 +73,6 @@ const validateContactForm = (values) => ({
   message: validateContactField("message", values),
 });
 
-const SafeRouterLink = ({ to, className, children }) => {
-  const inRouter = useInRouterContext();
-  if (inRouter) {
-    return (
-      <Link to={to} className={className}>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <a href={to} className={className}>
-      {children}
-    </a>
-  );
-};
-
 const baseInputClass =
   "w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition-all duration-200";
 
@@ -100,10 +83,47 @@ const getFieldClass = (hasError) =>
       : "border-slate-200 hover:border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
   }`;
 
-const InfoIconBadge = ({ children }) => (
-  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700">
-    {children}
-  </span>
+const ContactInputField = ({ id, label, required, type = "text", value, onChange, onBlur, placeholder, error }) => (
+  <div>
+    <label htmlFor={id} className="block text-xs font-bold text-slate-700 mb-1">
+      {label} {required && <span className="text-rose-500">*</span>}
+    </label>
+    <input
+      id={id}
+      type={type}
+      required={required}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      placeholder={placeholder}
+      aria-invalid={Boolean(error)}
+      className={getFieldClass(error)}
+    />
+    {error && (
+      <p role="alert" className="mt-1 text-[11px] font-medium text-rose-600">
+        {error}
+      </p>
+    )}
+  </div>
+);
+
+const ContactInfoRow = ({ icon, title, action, children }) => (
+  <div className="flex items-start gap-3">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700">
+      {icon}
+    </span>
+    <div className="min-w-0 flex-1">
+      {action ? (
+        <div className="flex items-center justify-between gap-2">
+          <strong className="text-slate-900 font-bold">{title}</strong>
+          {action}
+        </div>
+      ) : (
+        <strong className="text-slate-900 block font-bold">{title}</strong>
+      )}
+      {children}
+    </div>
+  </div>
 );
 
 const CopyButton = ({ copied, label, onClick }) => (
@@ -177,7 +197,7 @@ const ContactPage = () => {
   const [copiedField, setCopiedField] = useState(null);
   const copyTimerRef = useRef(null);
 
-  const [storeSettings, setStoreSettings] = useState({
+  const [storeSettings] = useStoreSettings({
     restaurantName: "FoodNinja",
     fssaiNumber: "10020011000123",
     gstinNumber: "07AAAAF1234A1Z5",
@@ -186,18 +206,6 @@ const ContactPage = () => {
     storeEmail: "support@foodninja.com",
     operatingHoursText: "6:00 AM – 8:00 PM",
   });
-
-  useEffect(() => {
-    const loadSettings = (force = false) => {
-      fetchStoreSettings({ force }).then((s) => {
-        if (s) setStoreSettings((prev) => ({ ...prev, ...s }));
-      });
-    };
-    const handleUpdated = () => loadSettings(true);
-    loadSettings(false);
-    window.addEventListener("store_settings_updated", handleUpdated);
-    return () => window.removeEventListener("store_settings_updated", handleUpdated);
-  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.scrollTo) {
@@ -449,72 +457,40 @@ const ContactPage = () => {
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="contact-name" className="block text-xs font-bold text-slate-700 mb-1">
-                          Full Name <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                          id="contact-name"
-                          type="text"
-                          required
-                          value={form.name}
-                          onChange={(e) => handleFieldChange("name", e.target.value)}
-                          onBlur={() => handleFieldBlur("name")}
-                          placeholder="Enter your full name"
-                          aria-invalid={Boolean(touched.name && fieldErrors.name)}
-                          className={getFieldClass(touched.name && fieldErrors.name)}
-                        />
-                        {touched.name && fieldErrors.name && (
-                          <p role="alert" className="mt-1 text-[11px] font-medium text-rose-600">
-                            {fieldErrors.name}
-                          </p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label htmlFor="contact-email" className="block text-xs font-bold text-slate-700 mb-1">
-                          Email Address <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                          id="contact-email"
-                          type="email"
-                          required
-                          value={form.email}
-                          onChange={(e) => handleFieldChange("email", e.target.value)}
-                          onBlur={() => handleFieldBlur("email")}
-                          placeholder="you@example.com"
-                          aria-invalid={Boolean(touched.email && fieldErrors.email)}
-                          className={getFieldClass(touched.email && fieldErrors.email)}
-                        />
-                        {touched.email && fieldErrors.email && (
-                          <p role="alert" className="mt-1 text-[11px] font-medium text-rose-600">
-                            {fieldErrors.email}
-                          </p>
-                        )}
-                      </div>
+                      <ContactInputField
+                        id="contact-name"
+                        label="Full Name"
+                        required
+                        value={form.name}
+                        onChange={(e) => handleFieldChange("name", e.target.value)}
+                        onBlur={() => handleFieldBlur("name")}
+                        placeholder="Enter your full name"
+                        error={touched.name ? fieldErrors.name : ""}
+                      />
+                      <ContactInputField
+                        id="contact-email"
+                        label="Email Address"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={(e) => handleFieldChange("email", e.target.value)}
+                        onBlur={() => handleFieldBlur("email")}
+                        placeholder="you@example.com"
+                        error={touched.email ? fieldErrors.email : ""}
+                      />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="contact-phone" className="block text-xs font-bold text-slate-700 mb-1">
-                          Contact Phone (Optional)
-                        </label>
-                        <input
-                          id="contact-phone"
-                          type="tel"
-                          value={form.phone}
-                          onChange={(e) => handleFieldChange("phone", e.target.value)}
-                          onBlur={() => handleFieldBlur("phone")}
-                          placeholder="+91 98XXX XXXXX"
-                          aria-invalid={Boolean(touched.phone && fieldErrors.phone)}
-                          className={getFieldClass(touched.phone && fieldErrors.phone)}
-                        />
-                        {touched.phone && fieldErrors.phone && (
-                          <p role="alert" className="mt-1 text-[11px] font-medium text-rose-600">
-                            {fieldErrors.phone}
-                          </p>
-                        )}
-                      </div>
+                      <ContactInputField
+                        id="contact-phone"
+                        label="Contact Phone (Optional)"
+                        type="tel"
+                        value={form.phone}
+                        onChange={(e) => handleFieldChange("phone", e.target.value)}
+                        onBlur={() => handleFieldBlur("phone")}
+                        placeholder="+91 98XXX XXXXX"
+                        error={touched.phone ? fieldErrors.phone : ""}
+                      />
 
                       <div>
                         <label htmlFor="contact-subject" className="block text-xs font-bold text-slate-700 mb-1">
@@ -572,10 +548,7 @@ const ContactPage = () => {
                       >
                         {submitting ? (
                           <>
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border-2 border-white/35 border-t-white animate-spin"
-                              aria-hidden="true"
-                            />
+                            <InlineSpinner className="h-3.5 w-3.5 border-white/35 border-t-white" />
                             <span>Submitting...</span>
                           </>
                         ) : (
@@ -590,13 +563,13 @@ const ContactPage = () => {
 
                       <p className="text-[11px] text-slate-400">
                         Protected under {brandName}&apos;s{" "}
-                        <SafeRouterLink to="/privacy" className="text-emerald-700 font-semibold hover:underline">
+                        <SafeLink to="/privacy" className="text-emerald-700 font-semibold hover:underline">
                           Privacy Policy
-                        </SafeRouterLink>{" "}
+                        </SafeLink>{" "}
                         and{" "}
-                        <SafeRouterLink to="/terms" className="text-emerald-700 font-semibold hover:underline">
+                        <SafeLink to="/terms" className="text-emerald-700 font-semibold hover:underline">
                           Terms of Service
-                        </SafeRouterLink>
+                        </SafeLink>
                         .
                       </p>
                     </div>
@@ -608,7 +581,6 @@ const ContactPage = () => {
 
           {/* Right Info + Legal Column Balanced to Match Ticket Form Height */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-5">
-            {/* Brand Contact Details Card */}
             <m.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -628,91 +600,77 @@ const ContactPage = () => {
               </div>
 
               <div className="mt-4 space-y-3.5 text-xs text-slate-600 border-t border-slate-200/70 pt-4">
-                {/* Address */}
-                <div className="flex items-start gap-3">
-                  <InfoIconBadge>
+                <ContactInfoRow
+                  title="Kitchen & Outlet Address"
+                  icon={
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z" />
                       <circle cx="12" cy="10" r="3" />
                     </svg>
-                  </InfoIconBadge>
-                  <div className="min-w-0 flex-1">
-                    <strong className="text-slate-900 block font-bold">Kitchen & Outlet Address</strong>
-                    <span className="text-slate-500 leading-relaxed">
-                      {storeSettings.storeAddress || "Shop 12, Food Street, Sector 62, Delhi NCR"}
-                    </span>
-                  </div>
-                </div>
+                  }
+                >
+                  <span className="text-slate-500 leading-relaxed">
+                    {storeSettings.storeAddress || "Shop 12, Food Street, Sector 62, Delhi NCR"}
+                  </span>
+                </ContactInfoRow>
 
-                {/* Helpline with Copy Button */}
-                <div className="flex items-start gap-3">
-                  <InfoIconBadge>
+                <ContactInfoRow
+                  title="Kitchen & Helpline Phone"
+                  icon={
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                     </svg>
-                  </InfoIconBadge>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <strong className="text-slate-900 font-bold">Kitchen & Helpline Phone</strong>
-                      <CopyButton
-                        copied={copiedField === "phone"}
-                        label="phone number"
-                        onClick={() => handleCopy("phone", supportPhone, "Helpline Number")}
-                      />
-                    </div>
-                    <a
-                      href={`tel:${supportPhone.replace(/\s/g, "")}`}
-                      className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5"
-                    >
-                      {supportPhone}
-                    </a>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">
-                      Kitchen Hours: {storeSettings.operatingHoursText ? `Mon–Sun, ${storeSettings.operatingHoursText}` : "Mon–Sun, 9:00 AM – 11:30 PM"}
-                    </span>
-                  </div>
-                </div>
+                  }
+                  action={
+                    <CopyButton
+                      copied={copiedField === "phone"}
+                      label="phone number"
+                      onClick={() => handleCopy("phone", supportPhone, "Helpline Number")}
+                    />
+                  }
+                >
+                  <a href={`tel:${supportPhone.replace(/\s/g, "")}`} className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5">
+                    {supportPhone}
+                  </a>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">
+                    Kitchen Hours: {storeSettings.operatingHoursText ? `Mon–Sun, ${storeSettings.operatingHoursText}` : "Mon–Sun, 9:00 AM – 11:30 PM"}
+                  </span>
+                </ContactInfoRow>
 
-                {/* Email with Copy Button */}
-                <div className="flex items-start gap-3">
-                  <InfoIconBadge>
+                <ContactInfoRow
+                  title="Priority Customer Support"
+                  icon={
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="2" y="4" width="20" height="16" rx="2" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
-                  </InfoIconBadge>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <strong className="text-slate-900 font-bold">Priority Customer Support</strong>
-                      <CopyButton
-                        copied={copiedField === "email"}
-                        label="support email"
-                        onClick={() => handleCopy("email", supportEmail, "Support Email")}
-                      />
-                    </div>
-                    <a
-                      href={`mailto:${supportEmail}`}
-                      className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5 break-all"
-                    >
-                      {supportEmail}
-                    </a>
-                  </div>
-                </div>
+                  }
+                  action={
+                    <CopyButton
+                      copied={copiedField === "email"}
+                      label="support email"
+                      onClick={() => handleCopy("email", supportEmail, "Support Email")}
+                    />
+                  }
+                >
+                  <a href={`mailto:${supportEmail}`} className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5 break-all">
+                    {supportEmail}
+                  </a>
+                </ContactInfoRow>
 
-                {/* Food Safety & Compliance */}
-                <div className="flex items-start gap-3">
-                  <InfoIconBadge>
+                <ContactInfoRow
+                  title="Food Safety & Compliance"
+                  icon={
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="m9 12 2 2 4-4" />
                     </svg>
-                  </InfoIconBadge>
-                  <div className="min-w-0 flex-1">
-                    <strong className="text-slate-900 block font-bold">Food Safety & Compliance</strong>
-                    <span className="text-slate-500 font-mono text-[11px] leading-relaxed block mt-0.5">
-                      FSSAI Lic. No. {storeSettings.fssaiNumber || "10020011000123"} • GSTIN: {storeSettings.gstinNumber || "07AAAAF1234A1Z5"}
-                    </span>
-                  </div>
-                </div>
+                  }
+                >
+                  <span className="text-slate-500 font-mono text-[11px] leading-relaxed block mt-0.5">
+                    FSSAI Lic. No. {storeSettings.fssaiNumber || "10020011000123"} • GSTIN: {storeSettings.gstinNumber || "07AAAAF1234A1Z5"}
+                  </span>
+                </ContactInfoRow>
               </div>
 
               {profile && (
@@ -737,7 +695,6 @@ const ContactPage = () => {
               )}
             </m.div>
 
-            {/* Legal & Compliance Documents Card */}
             <m.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -751,7 +708,7 @@ const ContactPage = () => {
                 { to: "/terms", label: "Terms & Conditions of Service" },
                 { to: "/privacy", label: "Privacy & Data Protection Policy" },
               ].map((doc) => (
-                <SafeRouterLink
+                <SafeLink
                   key={doc.to}
                   to={doc.to}
                   className="group flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-400 hover:bg-emerald-50/35 hover:shadow-xs active:scale-[0.99] transition-all duration-200 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
@@ -775,7 +732,7 @@ const ContactPage = () => {
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
                   </svg>
-                </SafeRouterLink>
+                </SafeLink>
               ))}
             </m.div>
           </div>
@@ -836,15 +793,12 @@ const ContactPage = () => {
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <m.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.24, ease: FN_EASE }}
-                        className="overflow-hidden border-t border-emerald-100 bg-slate-50/50"
+                      <CollapseSection
+                        duration={0.24}
+                        className="border-t border-emerald-100 bg-slate-50/50"
                       >
                         <div className="px-4 pb-4 pt-3 text-xs text-slate-600 leading-relaxed">{faq.a}</div>
-                      </m.div>
+                      </CollapseSection>
                     )}
                   </AnimatePresence>
                 </div>

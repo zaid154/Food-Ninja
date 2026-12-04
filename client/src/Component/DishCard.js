@@ -1,27 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Link, useInRouterContext } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
+import { DEFAULT_DISH_IMAGE } from "../utils/Constants";
 import { AnimatePresence, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
+import { SafeLink, VegBadge, useEscapeKey } from "./SharedUI";
 import { useToast } from "./ToastContext";
-
-const SafeLink = ({ to, className, onClick, children }) => {
-  const inRouter = useInRouterContext();
-  if (inRouter) {
-    return (
-      <Link to={to} className={className} onClick={onClick}>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <a href={to} className={className} onClick={onClick}>
-      {children}
-    </a>
-  );
-};
 
 const DishCard = ({ data }) => {
   const { id, name, image, price, rating, isVeg, description, inStock } = data;
@@ -56,16 +42,7 @@ const DishCard = ({ data }) => {
     return () => clearTimeout(burstTimerRef.current);
   }, []);
 
-  useEffect(() => {
-    if (!modalOpen) return undefined;
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setModalOpen(false);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [modalOpen]);
+  useEscapeKey(modalOpen, () => setModalOpen(false));
 
   const wishlistItems = useSelector((store) => store.wishlist.item);
   const isLiked = wishlistItems.some((i) => String(i.id) === String(id));
@@ -182,28 +159,12 @@ const DishCard = ({ data }) => {
                   className="h-14 w-14 shrink-0 rounded-xl object-cover border border-slate-200/80 shadow-2xs bg-white"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src =
-                      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=80";
+                    e.currentTarget.src = DEFAULT_DISH_IMAGE;
                   }}
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold border ${
-                        isVeg
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          : "bg-rose-50 text-rose-800 border-rose-200"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-2.5 w-2.5 items-center justify-center rounded-2xs border bg-white ${
-                          isVeg ? "border-emerald-600" : "border-rose-600"
-                        }`}
-                      >
-                        <span className={`h-1 w-1 rounded-full ${isVeg ? "bg-emerald-600" : "bg-rose-600"}`} />
-                      </span>
-                      <span>{isVeg ? "Veg" : "Non-Veg"}</span>
-                    </span>
+                    <VegBadge isVeg={isVeg} showLabel size="xs" />
                     {data.category && (
                       <span className="text-[10px] font-semibold text-slate-400 truncate">
                         {data.category}
@@ -367,21 +328,15 @@ const DishCard = ({ data }) => {
             loading="lazy"
             onError={(e) => {
               e.target.onerror = null;
-              e.target.src =
-                "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=80";
+              e.target.src = DEFAULT_DISH_IMAGE;
             }}
           />
 
           {/* Veg / Non-Veg Indicator */}
-          <div className="absolute left-3 top-3 rounded-md bg-white/95 p-1 shadow-xs backdrop-blur-sm">
-            <div
-              className={`flex items-center justify-center h-3 w-3 rounded-xs border ${
-                isVeg ? "border-emerald-600" : "border-rose-600"
-              } p-[2px]`}
-            >
-              <div className={`h-1.5 w-1.5 rounded-full ${isVeg ? "bg-emerald-600" : "bg-rose-600"}`} />
-            </div>
-          </div>
+          <VegBadge
+            isVeg={isVeg}
+            className="absolute left-3 top-3 inline-flex rounded-md bg-white/95 p-1 shadow-xs backdrop-blur-sm"
+          />
 
           {/* Wishlist Button with Pop Burst */}
           <m.button

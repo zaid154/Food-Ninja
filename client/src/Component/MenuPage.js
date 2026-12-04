@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import DishCard from "./DishCard";
 import { API_BASE_URL } from "../utils/Constants";
+import { DishCardSkeletonGrid, InlineSpinner } from "./SharedUI";
 import {
   AnimatePresence,
   CAN_USE_IN_VIEW,
@@ -312,7 +313,7 @@ const MenuPage = () => {
                     transition={{ duration: 0.16 }}
                     className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-2xs"
                   >
-                    <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-emerald-200 border-t-emerald-600 animate-spin" aria-hidden="true" />
+                    <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-emerald-200 border-t-emerald-600" />
                     <span>Updating menu...</span>
                   </m.span>
                 )}
@@ -523,21 +524,10 @@ const MenuPage = () => {
         {/* Dishes Grid + Anti-Layout-Shift Container */}
         <div className="relative min-h-[540px]">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-              {Array.from({ length: 12 }).map((_, idx) => (
-                <div key={idx} className="rounded-2xl bg-white border border-slate-100 overflow-hidden shadow-xs">
-                  <div className="aspect-[16/10] w-full skeleton" />
-                  <div className="p-4 space-y-2.5">
-                    <div className="h-4 w-3/4 rounded skeleton" />
-                    <div className="h-3 w-5/6 rounded skeleton" />
-                    <div className="flex items-center justify-between pt-2.5 border-t border-slate-100/80">
-                      <div className="h-5 w-14 rounded skeleton" />
-                      <div className="h-8 w-24 rounded-lg skeleton" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <DishCardSkeletonGrid
+              count={12}
+              gridClass="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"
+            />
           ) : error ? (
             <RevealSection className="rounded-2xl border border-rose-200 bg-rose-50/50 p-12 text-center my-6">
               <h3 className="text-base font-bold text-rose-800">Unable to Load Dishes</h3>

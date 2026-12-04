@@ -41,7 +41,7 @@ const getMyCart = async (req, res) => {
     const items = cart?.items || [];
     const recipes = await Recipe.find({ id: { $in: items.map((item) => item.recipeId) } }).lean();
     return res.status(200).json({ success: true, items: formatCartItems(items, recipes) });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ success: false, message: "Failed to load cart." });
   }
 };
@@ -90,7 +90,7 @@ const saveMyCart = async (req, res) => {
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     ).lean();
     return res.status(200).json({ success: true, items: formatCartItems(cart.items, recipes) });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ success: false, message: "Failed to save cart." });
   }
 };

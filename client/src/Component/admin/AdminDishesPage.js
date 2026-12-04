@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { API_BASE_URL } from "../../utils/Constants";
+import { API_BASE_URL, DEFAULT_DISH_IMAGE } from "../../utils/Constants";
 import { authFetch } from "../../utils/authClient";
 import { useAppDialog } from "../AppDialog";
 
@@ -198,7 +198,7 @@ const AdminDishesPage = (props) => {
                           src={f.image}
                           alt={f.name}
                           className={`h-11 w-11 rounded-xl ${f.imageFit === "contain" ? "object-contain p-0.5 bg-white" : "object-cover"} border border-slate-200 shrink-0`}
-                          onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=80"; }}
+                          onError={(e) => { e.target.src = DEFAULT_DISH_IMAGE; }}
                         />
                         <div className="min-w-0">
                           <Link to={`/restaurant/${f.id}`} target="_blank" className="font-bold text-slate-900 hover:text-emerald-600 truncate block text-xs" title="Open preview in new tab">

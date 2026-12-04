@@ -1,8 +1,8 @@
-const mongoose = require("mongoose");
 const Order = require("../models/orderModel");
 const Settings = require("../models/settingsModel");
 const { getStoreStatus } = require("./settingsController");
 const { resolveItemPricing } = require("../utils/calculateServerOrderTotal");
+const { buildOwnerFilter, resolveIdOrNumericQuery, sendServerError } = require("../utils/controllerHelpers");
 const {
   isRazorpayConfigured,
   isDemoPaymentAllowed,
@@ -10,14 +10,6 @@ const {
 } = require("./paymentController");
 
 const ALLOWED_ORDER_STATUSES = ["Placed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
-
-const resolveOrderQuery = (rawId) => {
-  if (typeof rawId !== "string" && typeof rawId !== "number") return null;
-  const trimmed = String(rawId).trim();
-  if (/^\d+$/.test(trimmed)) return { id: Number(trimmed) };
-  if (mongoose.isValidObjectId(trimmed)) return { _id: trimmed };
-  return null;
-};
 
 const isOrderOwner = (order, user) => {
   if (!order || !user) return false;
@@ -35,19 +27,16 @@ const getOrders = async (req, res) => {
       return res.status(200).json({ orders });
     }
 
-    const orders = await Order.find({
-      $or: [{ userId: req.user._id }, { userEmail: req.user.email }],
-    }).sort({ createdAt: -1 });
-
+    const orders = await Order.find(buildOwnerFilter(req.user)).sort({ createdAt: -1 });
     return res.status(200).json({ orders });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to fetch orders", error: error.message });
+    return sendServerError(res, "Failed to fetch orders", error);
   }
 };
 
 const getOrderById = async (req, res) => {
   try {
-    const query = resolveOrderQuery(req.params.id);
+    const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Order not found." });
 
     const order = await Order.findOne(query);
@@ -59,7 +48,7 @@ const getOrderById = async (req, res) => {
 
     return res.status(200).json({ order });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to fetch order", error: error.message });
+    return sendServerError(res, "Failed to fetch order", error);
   }
 };
 
@@ -184,13 +173,13 @@ const createOrder = async (req, res) => {
     if (error && error.code === 11000) {
       return res.status(409).json({ message: "Duplicate order or payment ID detected." });
     }
-    return res.status(500).json({ message: "Failed to create order", error: error.message });
+    return sendServerError(res, "Failed to create order", error);
   }
 };
 
 const updateOrderStatus = async (req, res) => {
   try {
-    const query = resolveOrderQuery(req.params.id);
+    const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Order not found." });
 
     const { status } = req.body || {};
@@ -229,7 +218,7 @@ const updateOrderStatus = async (req, res) => {
 
     return res.status(200).json({ message: "Order cancelled successfully.", order: cancelled });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to update order status", error: error.message });
+    return sendServerError(res, "Failed to update order status", error);
   }
 };
 

@@ -1,5 +1,5 @@
 const DEFAULT_OPERATING_HOURS = "6:00 AM – 8:00 PM";
-export const STORE_TIME_ZONE = "Asia/Kolkata";
+const STORE_TIME_ZONE = "Asia/Kolkata";
 
 export const getStoreCurrentMinutes = (now = new Date()) => {
   const parts = new Intl.DateTimeFormat("en-GB", {

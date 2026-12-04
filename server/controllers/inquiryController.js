@@ -1,7 +1,6 @@
-const mongoose = require("mongoose");
 const Inquiry = require("../models/inquiryModel");
+const { EMAIL_REGEX, sendServerError, validateObjectId } = require("../utils/controllerHelpers");
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VALID_TYPES = new Set(["general", "order_issue"]);
 const VALID_PRIORITIES = new Set(["normal", "high", "urgent"]);
 
@@ -58,7 +57,7 @@ const createInquiry = async (req, res) => {
       inquiry: newInquiry,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return sendServerError(res, "Failed to submit inquiry.", error);
   }
 };
 
@@ -67,28 +66,24 @@ const getInquiries = async (_req, res) => {
     const inquiries = await Inquiry.find().sort({ createdAt: -1 });
     return res.status(200).json({ success: true, inquiries });
   } catch (error) {
-    return res.status(500).json({ success: false, inquiries: [], message: error.message });
+    return sendServerError(res, "Failed to fetch inquiries.", error, { inquiries: [] });
   }
 };
 
 const deleteInquiry = async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid inquiry ID." });
-    }
+    if (!validateObjectId(req.params.id, res, "Invalid inquiry ID.")) return;
     const inquiry = await Inquiry.findByIdAndDelete(req.params.id);
     if (!inquiry) return res.status(404).json({ success: false, message: "Inquiry not found" });
     return res.status(200).json({ success: true, message: "Inquiry deleted successfully" });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return sendServerError(res, "Failed to delete inquiry.", error);
   }
 };
 
 const replyInquiry = async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid inquiry ID." });
-    }
+    if (!validateObjectId(req.params.id, res, "Invalid inquiry ID.")) return;
     const { replyMessage } = req.body || {};
     if (typeof replyMessage !== "string" || !replyMessage.trim() || replyMessage.trim().length > 2000) {
       return res.status(400).json({ success: false, message: "Reply message must be 1–2000 characters." });
@@ -102,15 +97,13 @@ const replyInquiry = async (req, res) => {
     if (!updated) return res.status(404).json({ success: false, message: "Inquiry not found." });
     return res.status(200).json({ success: true, message: "Reply recorded successfully", inquiry: updated });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return sendServerError(res, "Failed to record reply.", error);
   }
 };
 
 const resolveInquiry = async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid inquiry ID." });
-    }
+    if (!validateObjectId(req.params.id, res, "Invalid inquiry ID.")) return;
     const existing = await Inquiry.findById(req.params.id);
     if (!existing) return res.status(404).json({ success: false, message: "Inquiry not found." });
 
@@ -125,7 +118,7 @@ const resolveInquiry = async (req, res) => {
       inquiry: existing,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return sendServerError(res, "Failed to update inquiry status.", error);
   }
 };
 

@@ -8,9 +8,9 @@ import UserContext from "./Usercontext";
 import { LOGO } from "../utils/Constants";
 import { getClosedStoreNotice } from "../utils/storeNotices";
 import { logoutFromServer } from "../utils/authClient";
-import { fetchStoreSettings } from "../utils/settingsClient";
 import { BrandWordmark, normalizeBrandName } from "../utils/brand";
-import { AnimatePresence, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
+import { AnimatePresence, CollapseSection, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
+import { useStoreSettings } from "./SharedUI";
 
 const Header = () => {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -41,23 +41,10 @@ const Header = () => {
     }
   }, [location.search]);
 
-  const [storeSettings, setStoreSettings] = useState(null);
-
-  useEffect(() => {
-    const refreshSettings = (force = false) => {
-      fetchStoreSettings({ force }).then((s) => {
-        if (s) setStoreSettings(s);
-      });
-    };
-    const handleUpdated = () => refreshSettings(true);
-    refreshSettings(false);
-    const interval = setInterval(() => refreshSettings(false), 60_000);
-    window.addEventListener("store_settings_updated", handleUpdated);
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener("store_settings_updated", handleUpdated);
-    };
-  }, [location.pathname]);
+  const [storeSettings] = useStoreSettings(null, {
+    pollIntervalMs: 60_000,
+    watchKey: location.pathname,
+  });
 
   useEffect(() => {
     setIsAdmin(Boolean(user && user.role === "admin"));
@@ -170,32 +157,26 @@ const Header = () => {
     >
       <AnimatePresence initial={false}>
         {storeSettings && (storeSettings.isEffectiveOpen === false || storeSettings.restaurantOpen === false) ? (
-          <m.div
+          <CollapseSection
             key="store-closed-banner"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: FN_EASE }}
-            className="overflow-hidden bg-rose-600 text-white text-[11px] font-bold shadow-xs"
+            duration={0.25}
+            className="bg-rose-600 text-white text-[11px] font-bold shadow-xs"
           >
             <div className="py-1.5 px-4 text-center tracking-wide flex items-center justify-center gap-2">
               <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
               <span>{getClosedStoreNotice(storeSettings)}</span>
             </div>
-          </m.div>
+          </CollapseSection>
         ) : storeSettings?.announcement ? (
-          <m.div
+          <CollapseSection
             key="store-announcement-banner"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: FN_EASE }}
-            className="overflow-hidden bg-emerald-700 text-white text-[11px] font-semibold"
+            duration={0.25}
+            className="bg-emerald-700 text-white text-[11px] font-semibold"
           >
             <div className="py-1 px-4 text-center tracking-wide">
               <span>{storeSettings.announcement}</span>
             </div>
-          </m.div>
+          </CollapseSection>
         ) : null}
       </AnimatePresence>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 py-3.5">
@@ -466,13 +447,10 @@ const Header = () => {
       {/* Animated Search Panel for tablet/mobile (< lg) */}
       <AnimatePresence initial={false}>
         {searchOpen && (
-          <m.div
+          <CollapseSection
             ref={mobileSearchBarRef}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: FN_EASE }}
-            className="lg:hidden overflow-hidden border-t border-slate-100 bg-slate-50/80"
+            duration={0.2}
+            className="lg:hidden border-t border-slate-100 bg-slate-50/80"
           >
             <form onSubmit={handleSearchSubmit} className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-2.5">
               <div className="relative flex-1">
@@ -502,18 +480,14 @@ const Header = () => {
                 Search
               </button>
             </form>
-          </m.div>
+          </CollapseSection>
         )}
       </AnimatePresence>
 
       <AnimatePresence initial={false}>
         {mobileMenuOpen && (
-          <m.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: FN_EASE }}
-            className="md:hidden overflow-hidden border-t border-slate-100 bg-white"
+          <CollapseSection
+            className="md:hidden border-t border-slate-100 bg-white"
           >
             <div className="px-6 py-4 space-y-3">
               <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 pb-2">
@@ -563,7 +537,7 @@ const Header = () => {
                 </Link>
               )}
             </div>
-          </m.div>
+          </CollapseSection>
         )}
       </AnimatePresence>
     </header>

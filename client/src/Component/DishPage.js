@@ -3,19 +3,19 @@ import { useParams, useLocation, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
-import { API_BASE_URL } from "../utils/Constants";
-import { authFetch, getAuthToken } from "../utils/authClient";
+import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
+import { authFetch, getAuthToken, getStoredUser } from "../utils/authClient";
 import UserContext from "./Usercontext";
-import { AnimatePresence, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, RevealSection, m } from "./MotionPrimitives";
+import {
+  AnimatePresence,
+  FN_EASE,
+  FN_SPRING,
+  FN_SPRING_BOUNCY,
+  RevealSection,
+  m,
+} from "./MotionPrimitives";
+import { VegBadge } from "./SharedUI";
 import { useToast } from "./ToastContext";
-
-const getLoggedUser = () => {
-  try {
-    return JSON.parse(localStorage.getItem("loggedUser") || "{}");
-  } catch {
-    return {};
-  }
-};
 
 const formatTimeAgo = (dateStr) => {
   if (!dateStr) return "Recently";
@@ -54,22 +54,10 @@ const DishPage = () => {
     orderId: null,
   });
 
-  const rawName = user?.name || getLoggedUser().name || "Customer";
+  const storedUser = getStoredUser() || {};
+  const rawName = user?.name || storedUser.name || "Customer";
   const displayName = rawName.includes(" ") ? rawName.trim() : rawName.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
-  const userEmail = (getLoggedUser().email || user?.email || "").trim().toLowerCase();
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("loggedUser");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.name && !parsed.name.includes(" ") && /([a-z])([A-Z])/.test(parsed.name)) {
-          parsed.name = parsed.name.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
-          localStorage.setItem("loggedUser", JSON.stringify(parsed));
-        }
-      }
-    } catch {}
-  }, []);
+  const userEmail = (storedUser.email || user?.email || "").trim().toLowerCase();
 
   useEffect(() => {
     if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
@@ -198,8 +186,7 @@ const DishPage = () => {
     );
   }
 
-  const mainDishImg =
-    product.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80";
+  const mainDishImg = product.image || getDishFallbackImage(800);
   const portionOptions = product.hasPortions
     ? [
         { value: "Full", label: "Full Plate", price: Number(product.price) },
@@ -490,22 +477,7 @@ const DishPage = () => {
           >
             {/* Dietary + Cuisine/Category */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold border shadow-2xs ${
-                  isVegDish
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                    : "bg-rose-50 text-rose-800 border-rose-200"
-                }`}
-              >
-                <span
-                  className={`flex items-center justify-center h-3.5 w-3.5 rounded-xs border-2 bg-white ${
-                    isVegDish ? "border-emerald-600" : "border-rose-600"
-                  } p-[1.5px]`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${isVegDish ? "bg-emerald-600" : "bg-rose-600"}`} />
-                </span>
-                <span>{isVegDish ? "Veg" : "Non-Veg"}</span>
-              </span>
+              <VegBadge isVeg={isVegDish} showLabel size="md" />
               {(product.cuisine || product.category) && (
                 <span className="text-xs font-semibold text-slate-500">
                   {product.cuisine && product.category
@@ -770,18 +742,13 @@ const DishPage = () => {
                       {nutritionRows.length > 0 ? "Nutrition & Kitchen Details" : "Kitchen Details"}
                     </h3>
                     <div className="text-xs divide-y divide-slate-100">
-                      {nutritionRows.map(({ label, value, unit }) => (
+                      {[
+                        ...nutritionRows.map(({ label, value, unit }) => ({ label, val: `${value} ${unit}`, tabular: true })),
+                        ...dishSpecsRows,
+                      ].map(({ label, val, tabular }) => (
                         <div key={label} className="flex items-center justify-between py-2">
                           <span className="text-slate-600">{label}</span>
-                          <span className="font-bold text-slate-900 tabular-nums">
-                            {value} {unit}
-                          </span>
-                        </div>
-                      ))}
-                      {dishSpecsRows.map(({ label, val }) => (
-                        <div key={label} className="flex items-center justify-between py-2">
-                          <span className="text-slate-600">{label}</span>
-                          <span className="font-bold text-slate-900">{val}</span>
+                          <span className={`font-bold text-slate-900${tabular ? " tabular-nums" : ""}`}>{val}</span>
                         </div>
                       ))}
                     </div>

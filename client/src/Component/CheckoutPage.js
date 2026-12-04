@@ -1,15 +1,15 @@
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { clearCart } from "../utils/cartSlice";
 import { addOrder } from "../utils/ordersSlice";
 import UserContext from "./Usercontext";
-import { API_BASE_URL } from "../utils/Constants";
+import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import { getClosedStoreNotice } from "../utils/storeNotices";
 import { calculateOrderPricing } from "../utils/orderPricing";
-import { fetchStoreSettings } from "../utils/settingsClient";
 import { readArrayStorage, writeStorage } from "../utils/storage";
+import { useStoreSettings } from "./SharedUI";
 
 const FIELD_LABEL_CLASS = "text-[10px] font-bold uppercase text-slate-600";
 const FIELD_INPUT_CLASS = "mt-0.5 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500";
@@ -246,7 +246,7 @@ const CheckoutOrderSummary = ({ items, pricing, settings, submitting }) => {
 
             <ul className="my-4 max-h-[300px] space-y-3.5 overflow-y-auto pr-1">
                 {items.map((item, idx) => {
-                    const imageFallback = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150&auto=format&fit=crop&q=80";
+                    const imageFallback = getDishFallbackImage(150);
                     return (
                         <li key={idx} className="flex items-center justify-between gap-3 text-xs">
                             <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -340,33 +340,24 @@ const CheckoutPage = () => {
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
-    // Load saved address from localStorage on mount
-    const [settings, setSettings] = useState({
-        deliveryFee: 30,
-        freeDeliveryThreshold: 499,
-        packagingFee: 15,
-        taxRate: 5,
-        restaurantOpen: true,
-        minOrderValue: 99,
-        operatingHoursText: "6:00 AM – 8:00 PM",
-        restaurantName: "Food Ninja",
-        fssaiNumber: "10020011000123",
-        gstinNumber: "07AAAAF1234A1Z5",
-    });
-
-    useEffect(() => {
-        const refreshSettings = () => {
-            fetchStoreSettings().then((s) => {
-                if (s) setSettings(s);
-            });
-        };
-        refreshSettings();
-        const interval = setInterval(refreshSettings, 60_000);
-        return () => clearInterval(interval);
-    }, []);
+    const [settings] = useStoreSettings(
+        {
+            deliveryFee: 30,
+            freeDeliveryThreshold: 499,
+            packagingFee: 15,
+            taxRate: 5,
+            restaurantOpen: true,
+            minOrderValue: 99,
+            operatingHoursText: "6:00 AM – 8:00 PM",
+            restaurantName: "Food Ninja",
+            fssaiNumber: "10020011000123",
+            gstinNumber: "07AAAAF1234A1Z5",
+        },
+        { pollIntervalMs: 60_000, listenUpdates: false }
+    );
 
     const pricing = calculateOrderPricing({ items, settings });
-    const { itemCount: totalItems, subtotal, deliveryFee, packagingFee, taxes, discountAmount, grandTotal } = pricing;
+    const { subtotal } = pricing;
     const addressState = {
         name, setName, phone, setPhone, house, setHouse, street, setStreet,
         landmark, setLandmark, city, setCity, pincode, setPincode,
@@ -432,7 +423,6 @@ const CheckoutPage = () => {
         }
 
         const fullAddress = `${house.trim()}, ${street.trim()}${landmark.trim() ? `, Near ${landmark.trim()}` : ""}, ${city.trim()} - ${cleanPincode}`;
-        const estDelivery = totalItems > 4 ? "40–50 mins" : "25–30 mins";
 
         const baseOrder = {
             customerName: name.trim(),

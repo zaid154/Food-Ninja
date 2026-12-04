@@ -104,7 +104,6 @@ module.exports = {
   escapeRegex,
   getJwtSecret,
   getCookieOptions,
-  sanitizeMongoOperators,
   sanitizeRequest,
   isValidHttpUrl,
   authLimiter,

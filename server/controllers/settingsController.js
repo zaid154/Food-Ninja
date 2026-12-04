@@ -1,5 +1,6 @@
 const Settings = require("../models/settingsModel");
 const { createCache } = require("../utils/cacheManager");
+const { sendServerError } = require("../utils/controllerHelpers");
 
 const settingsCache = createCache({
   name: "settings",
@@ -80,7 +81,7 @@ const getSettings = async (_req, res) => {
     }
     return res.status(200).json({ success: true, settings: serializeSettingsWithStatus(settings) });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to fetch settings", error: error.message });
+    return sendServerError(res, "Failed to fetch settings", error);
   }
 };
 
@@ -132,8 +133,8 @@ const updateSettings = async (req, res) => {
       settings: serializeSettingsWithStatus(settings),
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to update settings", error: error.message });
+    return sendServerError(res, "Failed to update settings", error);
   }
 };
 
-module.exports = { getSettings, updateSettings, getStoreStatus, getCachedRawSettings, settingsCache };
+module.exports = { getSettings, updateSettings, getStoreStatus };

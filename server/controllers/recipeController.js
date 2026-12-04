@@ -1,9 +1,9 @@
-const mongoose = require("mongoose");
 const Recipe = require("../models/recipeModel");
 const { escapeRegex, isValidHttpUrl } = require("../middleware/securityMiddleware");
 const { createCache } = require("../utils/cacheManager");
 const { invalidateCategoryCache } = require("./categoryController");
 const { INDIAN_CUISINES } = require("../utils/cuisineConstants");
+const { resolveIdOrNumericQuery, sendServerError } = require("../utils/controllerHelpers");
 
 const recipeCache = createCache({
   name: "recipes",
@@ -25,17 +25,24 @@ const optionalNumber = (v) => {
   return Number.isFinite(num) && num >= 0 ? num : null;
 };
 
-const normalizeList = (v) =>
+const normalizeList = (v, separator = /[\n,]/) =>
   Array.isArray(v)
     ? v.map((item) => String(item || "").trim()).filter(Boolean)
-    : String(v || "").split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
+    : String(v || "").split(separator).map((s) => s.trim()).filter(Boolean);
 
-const resolveDishQuery = (rawId) => {
-  if (typeof rawId !== "string" && typeof rawId !== "number") return null;
-  const trimmed = String(rawId).trim();
-  if (/^\d+$/.test(trimmed)) return { id: Number(trimmed) };
-  if (mongoose.isValidObjectId(trimmed)) return { _id: trimmed };
-  return null;
+const createValidationError = (message) => {
+  const err = new Error(message);
+  err.status = 400;
+  return err;
+};
+
+const buildCategoryConditions = (categoryName) => {
+  if (categoryName.toLowerCase() === "indian") {
+    const regexes = INDIAN_CUISINES.map((cuisine) => new RegExp(`^${escapeRegex(cuisine)}$`, "i"));
+    return [{ category: /indian/i }, { cuisine: { $in: regexes } }];
+  }
+  const regex = new RegExp(`^${escapeRegex(categoryName)}$`, "i");
+  return [{ category: regex }, { cuisine: regex }];
 };
 
 const parseDishPayload = (body) => {
@@ -43,9 +50,7 @@ const parseDishPayload = (body) => {
   if (body.name !== undefined) {
     const cleanName = String(body.name).trim();
     if (!cleanName || cleanName.length > 140) {
-      const err = new Error("Dish name must be between 1 and 140 characters.");
-      err.status = 400;
-      throw err;
+      throw createValidationError("Dish name must be between 1 and 140 characters.");
     }
     d.name = cleanName;
   }
@@ -53,18 +58,14 @@ const parseDishPayload = (body) => {
   if (body.price !== undefined) {
     const price = Number(body.price);
     if (!Number.isFinite(price) || price <= 0 || price > 100000) {
-      const err = new Error("Dish price must be a positive number.");
-      err.status = 400;
-      throw err;
+      throw createValidationError("Dish price must be a positive number.");
     }
     d.price = price;
   }
   if (body.image !== undefined) {
     const imgUrl = String(body.image).trim();
     if (!isValidHttpUrl(imgUrl, { allowEmpty: false })) {
-      const err = new Error("Image must be a valid http:// or https:// URL.");
-      err.status = 400;
-      throw err;
+      throw createValidationError("Image must be a valid http:// or https:// URL.");
     }
     d.image = imgUrl;
   }
@@ -80,9 +81,7 @@ const parseDishPayload = (body) => {
     if (body[k] !== undefined) {
       const val = Number(body[k] || 0);
       if (!Number.isFinite(val) || val < 0 || val > 100000) {
-        const err = new Error(`${k} must be a non-negative number.`);
-        err.status = 400;
-        throw err;
+        throw createValidationError(`${k} must be a non-negative number.`);
       }
       d[k] = val;
     }
@@ -93,11 +92,7 @@ const parseDishPayload = (body) => {
   if (body.cuisine !== undefined) d.cuisine = String(body.cuisine).trim().slice(0, 60) || "Indian";
   if (body.description !== undefined) d.description = String(body.description).trim().slice(0, 1500) || "Freshly made restaurant preparation.";
   if (body.inStock !== undefined) d.inStock = Boolean(body.inStock);
-  if (body.ingredients !== undefined) {
-    d.ingredients = Array.isArray(body.ingredients)
-      ? body.ingredients.map((i) => String(i || "").trim()).filter(Boolean)
-      : String(body.ingredients).split(",").map((s) => s.trim()).filter(Boolean);
-  }
+  if (body.ingredients !== undefined) d.ingredients = normalizeList(body.ingredients, ",");
   if (body.keyFeatures !== undefined) d.keyFeatures = normalizeList(body.keyFeatures);
   return d;
 };
@@ -112,29 +107,8 @@ const getRecipes = async (req, res) => {
       ? category.slice(0, 200).split(",").map((c) => c.trim()).filter(Boolean).slice(0, 20)
       : [];
 
-    if (catList.length === 1) {
-      const catTrim = catList[0];
-      if (catTrim.toLowerCase() === "indian") {
-        const regexes = INDIAN_CUISINES.map((c) => new RegExp(`^${escapeRegex(c)}$`, "i"));
-        filter.$or = [{ category: /indian/i }, { cuisine: { $in: regexes } }];
-      } else {
-        const catRegex = new RegExp(`^${escapeRegex(catTrim)}$`, "i");
-        filter.$or = [{ category: catRegex }, { cuisine: catRegex }];
-      }
-    } else if (catList.length > 1) {
-      const orConditions = [];
-      catList.forEach((c) => {
-        if (c.toLowerCase() === "indian") {
-          const regexes = INDIAN_CUISINES.map((cuis) => new RegExp(`^${escapeRegex(cuis)}$`, "i"));
-          orConditions.push({ category: /indian/i });
-          orConditions.push({ cuisine: { $in: regexes } });
-        } else {
-          const r = new RegExp(`^${escapeRegex(c)}$`, "i");
-          orConditions.push({ category: r });
-          orConditions.push({ cuisine: r });
-        }
-      });
-      filter.$or = orConditions;
+    if (catList.length > 0) {
+      filter.$or = catList.flatMap(buildCategoryConditions);
     }
 
     if (searchTrim) {
@@ -148,11 +122,14 @@ const getRecipes = async (req, res) => {
       }
     }
 
-    let sortObj = { id: -1 };
     const normalizedSort = typeof sort === "string" && ["price_asc", "price_desc", "rating", "rating_desc"].includes(sort) ? sort : "default";
-    if (normalizedSort === "price_asc") sortObj = { price: 1, id: 1 };
-    else if (normalizedSort === "price_desc") sortObj = { price: -1, id: -1 };
-    else if (normalizedSort === "rating" || normalizedSort === "rating_desc") sortObj = { rating: -1, id: -1 };
+    const sortByKey = {
+      price_asc: { price: 1, id: 1 },
+      price_desc: { price: -1, id: -1 },
+      rating: { rating: -1, id: -1 },
+      rating_desc: { rating: -1, id: -1 },
+    };
+    const sortObj = sortByKey[normalizedSort] || { id: -1 };
 
     const canonicalCats = [...catList].map((c) => c.toLowerCase()).sort().join(",") || "all";
     const isAll = all === "true";
@@ -198,13 +175,13 @@ const getRecipes = async (req, res) => {
 
     return res.status(200).json(payload);
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to fetch food items", error: error.message });
+    return sendServerError(res, "Failed to fetch food items", error);
   }
 };
 
 const getRecipe = async (req, res) => {
   try {
-    const query = resolveDishQuery(req.params.id);
+    const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Food item not found." });
 
     const itemKey = query.id !== undefined ? `recipe:id:${query.id}` : `recipe:_id:${query._id}`;
@@ -216,7 +193,7 @@ const getRecipe = async (req, res) => {
     if (!recipe) return res.status(404).json({ message: "Food item not found." });
     return res.status(200).json(recipe);
   } catch (error) {
-    return res.status(500).json({ message: "Failed to fetch food item", error: error.message });
+    return sendServerError(res, "Failed to fetch food item", error);
   }
 };
 
@@ -243,13 +220,14 @@ const addRecipe = async (req, res) => {
     invalidateRecipeCaches();
     return res.status(201).json({ message: "Dish added successfully!", food: newFood });
   } catch (error) {
-    return res.status(error.status || 500).json({ message: error.message || "Failed to add dish" });
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    return sendServerError(res, "Failed to add dish", error);
   }
 };
 
 const updateRecipe = async (req, res) => {
   try {
-    const query = resolveDishQuery(req.params.id);
+    const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Dish not found" });
 
     const updateData = parseDishPayload(req.body || {});
@@ -258,13 +236,14 @@ const updateRecipe = async (req, res) => {
     invalidateRecipeCaches();
     return res.status(200).json({ message: "Dish updated successfully!", food: updated });
   } catch (error) {
-    return res.status(error.status || 500).json({ message: error.message || "Failed to update dish" });
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    return sendServerError(res, "Failed to update dish", error);
   }
 };
 
 const updateRecipeStock = async (req, res) => {
   try {
-    const query = resolveDishQuery(req.params.id);
+    const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Dish not found" });
 
     const existing = await Recipe.findOne(query);
@@ -281,13 +260,13 @@ const updateRecipeStock = async (req, res) => {
       food: existing,
     });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to update stock status", error: error.message });
+    return sendServerError(res, "Failed to update stock status", error);
   }
 };
 
 const deleteRecipe = async (req, res) => {
   try {
-    const query = resolveDishQuery(req.params.id);
+    const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Dish not found" });
 
     const deleted = await Recipe.findOneAndDelete(query);
@@ -295,8 +274,8 @@ const deleteRecipe = async (req, res) => {
     invalidateRecipeCaches();
     return res.status(200).json({ message: "Dish deleted successfully!" });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to delete dish", error: error.message });
+    return sendServerError(res, "Failed to delete dish", error);
   }
 };
 
-module.exports = { getRecipes, getRecipe, addRecipe, updateRecipe, updateRecipeStock, deleteRecipe, invalidateRecipeCaches, recipeCache };
+module.exports = { getRecipes, getRecipe, addRecipe, updateRecipe, updateRecipeStock, deleteRecipe, invalidateRecipeCaches };

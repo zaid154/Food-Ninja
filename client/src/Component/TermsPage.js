@@ -1,6 +1,4 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { fetchStoreSettings } from "../utils/settingsClient";
+import LegalDocumentLayout from "./LegalDocumentLayout";
 
 const TERMS_SECTIONS = [
   {
@@ -72,97 +70,42 @@ const TERMS_SECTIONS = [
   }
 ];
 
-const TermsPage = () => {
-  const [settings, setSettings] = useState({
-    restaurantName: "Food Ninja",
-    storeEmail: "support@foodninja.com",
-    storeAddress: "Shop 12, Food Street, Sector 62, Delhi NCR",
-  });
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    const loadSettings = (force = false) => {
-      fetchStoreSettings({ force }).then((s) => {
-        if (s) setSettings((prev) => ({ ...prev, ...s }));
-      });
-    };
-    const handleUpdated = () => loadSettings(true);
-    loadSettings(false);
-    window.addEventListener("store_settings_updated", handleUpdated);
-    return () => window.removeEventListener("store_settings_updated", handleUpdated);
-  }, []);
-
-  return (
-    <div className="bg-white min-h-[85vh] pt-4 sm:pt-6 pb-16 text-slate-800">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="pb-5 border-b border-slate-100 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Terms & Conditions of Service</h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">FoodNinja Restaurant & Kitchen • Customer Operating Agreement</p>
+const TermsPage = () => (
+  <LegalDocumentLayout
+    title="Terms & Conditions of Service"
+    subtitle="FoodNinja Restaurant & Kitchen • Customer Operating Agreement"
+    badgeText="Last Updated: October 2025"
+    introParagraphs={[
+      { text: "Welcome to FoodNinja. We operate a direct chef-crafted restaurant and gourmet kitchen offering fresh artisan pizzas, aromatic dum biryanis, gourmet burgers, salads, and chilled beverages delivered fresh to your doorstep." },
+      { text: "By creating an account, browsing our menu, or ordering meals, you confirm that you accept and agree to be bound by these service terms.", bold: true }
+    ]}
+    sections={TERMS_SECTIONS}
+    grievance={{
+      num: "09",
+      title: "Customer Care & Statutory Grievance Officer",
+      lead: "In compliance with the Consumer Protection (E-Commerce) Rules, 2020:",
+      designationLabel: "Desk",
+      designationValue: "Customer Care & Grievance Redressal Officer",
+      entityLabel: "Restaurant Entity",
+      addressLabel: "Kitchen Hub",
+      turnaroundLabel: "Turnaround",
+      turnaroundValue: "Acknowledgment within 24–48 hours; prompt resolution within 7 working days.",
+    }}
+    footerPrompt="Have questions about ingredients or orders? Visit our"
+    renderSectionContent={(sec) => (
+      <>
+        {sec.rawContent && <p>{sec.rawContent}</p>}
+        {sec.items?.map((item, idx) => (
+          <p key={idx}><strong>{item.prefix}</strong> {item.text}</p>
+        ))}
+        {sec.highlightBox && (
+          <div className="rounded-xl bg-[#f0f9ff] border border-sky-200/80 p-3.5 text-xs text-sky-950 font-semibold">
+            {sec.highlightBox}
           </div>
-          <span className="self-start sm:self-auto rounded-full bg-emerald-50 border border-emerald-200/80 px-3.5 py-1 text-xs font-bold text-emerald-800">
-            Last Updated: October 2025
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-slate-100 bg-[#f8fafc] p-5 sm:p-6 mb-8 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
-          <p>Welcome to FoodNinja. We operate a direct chef-crafted restaurant and gourmet kitchen offering fresh artisan pizzas, aromatic dum biryanis, gourmet burgers, salads, and chilled beverages delivered fresh to your doorstep.</p>
-          <p className="font-semibold text-slate-800">By creating an account, browsing our menu, or ordering meals, you confirm that you accept and agree to be bound by these service terms.</p>
-        </div>
-
-        <div className="space-y-6">
-          {TERMS_SECTIONS.map((sec) => (
-            <article key={sec.num} className="rounded-2xl border border-slate-100 bg-white p-6 sm:p-7 shadow-xs">
-              <div className="flex items-center gap-2.5 mb-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f4faee] text-emerald-800 text-xs font-mono font-bold">
-                  {sec.num}
-                </span>
-                <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">{sec.title}</h2>
-              </div>
-              <div className="text-xs sm:text-sm text-slate-600 space-y-3 leading-relaxed">
-                {sec.rawContent && <p>{sec.rawContent}</p>}
-                {sec.items?.map((item, idx) => (
-                  <p key={idx}><strong>{item.prefix}</strong> {item.text}</p>
-                ))}
-                {sec.highlightBox && (
-                  <div className="rounded-xl bg-[#f0f9ff] border border-sky-200/80 p-3.5 text-xs text-sky-950 font-semibold">
-                    {sec.highlightBox}
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
-
-          {/* Section 09: Statutory Grievance Redressal Card */}
-          <article className="rounded-2xl border border-emerald-200/80 bg-[#f4faee] p-6 sm:p-7 shadow-xs">
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-white text-xs font-mono font-bold">09</span>
-              <h2 className="text-base sm:text-lg font-black text-emerald-950 tracking-tight">Customer Care & Statutory Grievance Officer</h2>
-            </div>
-            <div className="text-xs sm:text-sm text-emerald-900 space-y-2 leading-relaxed">
-              <p>In compliance with the Consumer Protection (E-Commerce) Rules, 2020:</p>
-              <div className="mt-3 rounded-xl bg-white p-4 border border-emerald-200 text-xs space-y-1 text-slate-700">
-                <p><strong>Desk:</strong> Customer Care & Grievance Redressal Officer</p>
-                <p><strong>Restaurant Entity:</strong> {settings.restaurantName || "Food Ninja"}</p>
-                <p><strong>Official Email:</strong> <a href={`mailto:${settings.storeEmail || "support@foodninja.com"}`} className="text-emerald-700 font-bold hover:underline">{settings.storeEmail || "support@foodninja.com"}</a></p>
-                <p><strong>Kitchen Hub:</strong> {settings.storeAddress || "Food Ninja Central Kitchen, Delhi NCR, India"}</p>
-                <p><strong>Turnaround:</strong> Acknowledgment within 24–48 hours; prompt resolution within 7 working days.</p>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div className="mt-12 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xs text-slate-500">
-            Have questions about ingredients or orders? Visit our <Link to="/contact" className="text-emerald-700 font-bold hover:underline">Help Center</Link>.
-          </p>
-          <Link to="/menu" className="rounded-full bg-emerald-700 px-7 py-2.5 text-xs font-bold text-white hover:bg-emerald-800 transition shadow-xs">
-            Explore Menu →
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-};
+        )}
+      </>
+    )}
+  />
+);
 
 export default TermsPage;

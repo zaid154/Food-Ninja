@@ -1,36 +1,28 @@
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, clearCart, removeCart } from "../utils/cartSlice";
 import { getClosedStoreNotice } from "../utils/storeNotices";
 import { calculateOrderPricing } from "../utils/orderPricing";
-import { fetchStoreSettings } from "../utils/settingsClient";
+import { DEFAULT_DISH_IMAGE } from "../utils/Constants";
 import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
+import { VegBadge, useStoreSettings } from "./SharedUI";
 
 const CartPage = () => {
   const cartItems = useSelector((store) => store.cart.item);
   const dispatch = useDispatch();
 
-  const [settings, setSettings] = useState({
-    deliveryFee: 30,
-    freeDeliveryThreshold: 499,
-    packagingFee: 15,
-    taxRate: 5,
-    restaurantOpen: true,
-    minOrderValue: 99,
-    operatingHoursText: "6:00 AM – 8:00 PM",
-  });
-
-  useEffect(() => {
-    const refreshSettings = () => {
-      fetchStoreSettings().then((s) => {
-        if (s) setSettings(s);
-      });
-    };
-    refreshSettings();
-    const interval = setInterval(refreshSettings, 60_000);
-    return () => clearInterval(interval);
-  }, []);
+  const [settings] = useStoreSettings(
+    {
+      deliveryFee: 30,
+      freeDeliveryThreshold: 499,
+      packagingFee: 15,
+      taxRate: 5,
+      restaurantOpen: true,
+      minOrderValue: 99,
+      operatingHoursText: "6:00 AM – 8:00 PM",
+    },
+    { pollIntervalMs: 60_000, listenUpdates: false }
+  );
 
   const pricing = calculateOrderPricing({ items: cartItems, settings });
   const {
@@ -192,16 +184,14 @@ const CartPage = () => {
                             loading="lazy"
                             className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
                             onError={(e) => {
-                              e.target.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=80";
+                              e.target.src = DEFAULT_DISH_IMAGE;
                             }}
                           />
                         </Link>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className={`inline-flex items-center justify-center h-3 w-3 rounded-xs border p-[1px] shrink-0 ${isVeg ? "border-green-600" : "border-red-600"}`}>
-                              <span className={`h-1.5 w-1.5 rounded-full ${isVeg ? "bg-green-600" : "bg-red-600"}`} />
-                            </span>
+                            <VegBadge isVeg={isVeg} className="inline-flex shrink-0" />
 
                             <Link
                               to={`/restaurant/${item.id}`}
