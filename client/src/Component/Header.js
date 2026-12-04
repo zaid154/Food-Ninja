@@ -9,6 +9,7 @@ import { LOGO } from "../utils/Constants";
 import { getClosedStoreNotice } from "../utils/storeNotices";
 import { logoutFromServer } from "../utils/authClient";
 import { fetchStoreSettings } from "../utils/settingsClient";
+import { BrandWordmark, normalizeBrandName } from "../utils/brand";
 import { AnimatePresence, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
 
 const Header = () => {
@@ -199,23 +200,9 @@ const Header = () => {
       </AnimatePresence>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 py-3.5">
         <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-          <img src={LOGO} alt={storeSettings?.restaurantName || "Food Ninja"} className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover shadow-2xs group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300" />
+          <img src={LOGO} alt={normalizeBrandName(storeSettings?.restaurantName)} className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover shadow-2xs group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300" />
           <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 whitespace-nowrap">
-            {storeSettings?.restaurantName ? (
-              (() => {
-                const parts = storeSettings.restaurantName.trim().split(/\s+/);
-                if (parts.length > 1) {
-                  return (
-                    <>
-                      {parts[0]} <span className="text-emerald-600">{parts.slice(1).join(" ")}</span>
-                    </>
-                  );
-                }
-                return storeSettings.restaurantName;
-              })()
-            ) : (
-              <>Food<span className="text-emerald-600">Ninja</span></>
-            )}
+            <BrandWordmark name={storeSettings?.restaurantName} accentClass="text-emerald-600" />
           </span>
         </Link>
 

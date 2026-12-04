@@ -3,6 +3,7 @@ const Category = require("../models/categoryModel");
 const Recipe = require("../models/recipeModel");
 const { escapeRegex, isValidHttpUrl } = require("../middleware/securityMiddleware");
 const { createCache } = require("../utils/cacheManager");
+const { countDishesForCategory } = require("../utils/cuisineConstants");
 
 const categoryCache = createCache({
   name: "categories",
@@ -28,18 +29,10 @@ const getCategories = async (req, res) => {
 
       const categories = await Category.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean();
 
-      // Featured homepage cards do not display dish counts, so avoid scanning the
-      // full recipes collection for this request.
-      if (featured) return categories;
-
-      const dishCounts = await Recipe.aggregate([
-        { $group: { _id: { $toLower: "$category" }, count: { $sum: 1 } } },
-      ]);
-
-      const countMap = Object.fromEntries(dishCounts.filter((d) => d._id).map((d) => [d._id, d.count]));
+      const recipes = await Recipe.find({}, { category: 1, cuisine: 1 }).lean();
       return categories.map((cat) => ({
         ...cat,
-        dishCount: countMap[cat.name.toLowerCase()] || 0,
+        dishCount: countDishesForCategory(cat.name, recipes),
       }));
     });
 

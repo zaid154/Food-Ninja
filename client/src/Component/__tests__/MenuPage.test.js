@@ -9,10 +9,26 @@ import { MotionRoot } from "../MotionPrimitives";
 import { ToastProvider } from "../ToastContext";
 import MenuPage, { clearMenuCache } from "../MenuPage";
 
-const ALL_11_CATEGORIES = [
-  "Biryani", "Pizza", "Burgers", "Chinese", "Indian", "Rolls",
-  "Momos", "Desserts", "Beverages", "Snacks", "Healthy",
-].map((name) => ({ name, isActive: true, bg: "bg-slate-50", img: "https://example.com/cat.jpg" }));
+const CATEGORY_THEMES = {
+  Biryani: "bg-[#f4faee]",
+  Pizza: "bg-[#fff3eb]",
+  Burgers: "bg-[#fff8e7]",
+  Chinese: "bg-[#fef2f2]",
+  Indian: "bg-[#fef9c3]",
+  Rolls: "bg-[#f0fdf4]",
+  Momos: "bg-[#fdf2f8]",
+  Desserts: "bg-[#faf5ff]",
+  Beverages: "bg-[#eff6ff]",
+  Snacks: "#fef3c7",
+  Healthy: "bg-emerald-50",
+};
+
+const ALL_11_CATEGORIES = Object.entries(CATEGORY_THEMES).map(([name, bg]) => ({
+  name,
+  isActive: true,
+  bg,
+  img: "https://example.com/cat.jpg",
+}));
 
 const makeDishes = (count, offset = 0, labelPrefix = "Dish") =>
   Array.from({ length: count }, (_, idx) => ({
@@ -76,9 +92,22 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
 
     expect(await screen.findByText("128 Dishes")).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Biryani" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    const allBtn = screen.getByRole("button", { name: "All" });
+    expect(allBtn).toHaveAttribute("aria-pressed", "true");
+    expect(allBtn).toHaveClass("bg-emerald-50/70");
     ALL_11_CATEGORIES.forEach((cat) => {
-      expect(screen.getByRole("button", { name: cat.name })).toBeInTheDocument();
+      const catBtn = screen.getByRole("button", { name: cat.name });
+      expect(catBtn).toBeInTheDocument();
+      expect(catBtn).not.toHaveClass("bg-gray-50/80");
+      if (cat.bg.startsWith("#")) {
+        expect(catBtn).toHaveStyle({ backgroundColor: cat.bg });
+      } else {
+        expect(catBtn).toHaveClass(cat.bg);
+        const arbitraryMatch = cat.bg.match(/^bg-\[([^\]]+)\]$/);
+        if (arbitraryMatch) {
+          expect(catBtn).toHaveStyle({ backgroundColor: arbitraryMatch[1] });
+        }
+      }
     });
     expect(screen.getByText("Menu Dish 1")).toBeInTheDocument();
     expect(screen.getByText("Menu Dish 12")).toBeInTheDocument();
@@ -86,7 +115,10 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Biryani" }));
     expect(await screen.findByText("Hyderabadi Biryani 501")).toBeInTheDocument();
     expect(screen.getByText("2 Dishes")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Biryani" })).toHaveAttribute("aria-pressed", "true");
+    const activeBiryani = screen.getByRole("button", { name: "Biryani" });
+    expect(activeBiryani).toHaveAttribute("aria-pressed", "true");
+    expect(activeBiryani).toHaveClass("border-emerald-600", "ring-2", "ring-emerald-500/35", "bg-[#f4faee]");
+    expect(activeBiryani).toHaveStyle({ backgroundColor: "#f4faee" });
 
     fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(await screen.findByText("Menu Dish 1")).toBeInTheDocument();

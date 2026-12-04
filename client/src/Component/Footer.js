@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { LOGO } from "../utils/Constants";
 import { fetchStoreSettings } from "../utils/settingsClient";
+import { BrandWordmark, normalizeBrandName } from "../utils/brand";
 import { FN_SPRING_BOUNCY, RevealSection, StaggerGrid, StaggerItem, m } from "./MotionPrimitives";
 
 const Footer = () => {
@@ -32,23 +33,9 @@ const Footer = () => {
           {/* Col 1: Brand Info */}
           <StaggerItem>
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <img src={LOGO} alt={settings.restaurantName || "Food Ninja"} className="h-10 w-10 rounded-full object-cover p-0.5 bg-white shadow-xs group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300" />
+              <img src={LOGO} alt={normalizeBrandName(settings.restaurantName)} className="h-10 w-10 rounded-full object-cover p-0.5 bg-white shadow-xs group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300" />
               <span className="font-black text-xl tracking-tight text-white">
-                {settings.restaurantName ? (
-                  (() => {
-                    const parts = settings.restaurantName.trim().split(/\s+/);
-                    if (parts.length > 1) {
-                      return (
-                        <>
-                          {parts[0]} <span className="text-emerald-400">{parts.slice(1).join(" ")}</span>
-                        </>
-                      );
-                    }
-                    return settings.restaurantName;
-                  })()
-                ) : (
-                  <>Food<span className="text-emerald-400">Ninja</span></>
-                )}
+                <BrandWordmark name={settings.restaurantName} accentClass="text-emerald-400" />
               </span>
             </Link>
             <p className="mt-4 text-xs text-slate-400 leading-relaxed max-w-xs">
@@ -169,7 +156,7 @@ const Footer = () => {
         {/* Bottom Legal / Copyright Row */}
         <RevealSection y={14} delay={0.08} className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 text-[11px] text-slate-500">
           <div>
-            <p>© {new Date().getFullYear()} {settings.restaurantName || "Food Ninja"}. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {normalizeBrandName(settings.restaurantName)}. All rights reserved.</p>
             <p className="text-[10px] text-slate-400 mt-1 font-mono">
               FSSAI Lic. No: {settings.fssaiNumber || "10020011000123"} • GSTIN: {settings.gstinNumber || "07AAAAF1234A1Z5"}
             </p>

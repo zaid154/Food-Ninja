@@ -252,13 +252,44 @@ const MenuPage = () => {
   const gridKey = `${currentPage}-${categoryParam}-${currentSort}-${currentSearch}`;
   const slideDir = prefersReduced ? 0 : pageDirectionRef.current;
 
+  const getCategoryThemeProps = (active, rawBg) => {
+    const trimmed = typeof rawBg === "string" ? rawBg.trim() : "";
+    const arbitraryMatch = trimmed.match(/^bg-\[((?:#|rgb|hsl|oklch|var)[^\]]+)\]$/i);
+    const isRawCssColor = /^(#|rgb\(|rgba\(|hsl\(|hsla\(|var\()/i.test(trimmed);
+
+    const dynamicClass = !trimmed
+      ? active
+        ? "bg-emerald-50/70"
+        : "bg-gray-50/80 hover:bg-white"
+      : isRawCssColor
+      ? ""
+      : trimmed;
+
+    const style = arbitraryMatch
+      ? { backgroundColor: arbitraryMatch[1] }
+      : isRawCssColor
+      ? { backgroundColor: trimmed }
+      : undefined;
+
+    const stateClass = active
+      ? "border-emerald-600 text-emerald-900 font-semibold shadow-sm shadow-emerald-950/10 ring-2 ring-emerald-500/35"
+      : "border-slate-200/80 text-slate-800 hover:border-emerald-400/80 hover:shadow-md";
+
+    return {
+      className: `group relative flex w-full flex-col items-center justify-center rounded-xl border p-2 sm:p-2.5 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${dynamicClass} ${stateClass}`,
+      style,
+    };
+  };
+
+  const allCategoryTheme = getCategoryThemeProps(selectedCategories.length === 0);
+
   return (
     <div className="bg-white min-h-[85vh] pt-1 pb-8" ref={menuTopRef}>
       <div className="mx-auto max-w-7xl px-3 sm:px-6">
-        {/* Sleek Compact Header Bar */}
-        <RevealSection y={12} duration={0.4} className="relative overflow-visible rounded-xl border border-emerald-100/90 bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/40 px-3 py-1.5 sm:px-4 sm:py-2 mb-2 shadow-2xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
+        {/* Sleek Compact Header & Sort Bar */}
+        <RevealSection y={12} duration={0.4} className="relative z-20 overflow-visible rounded-2xl border border-slate-200/80 bg-gradient-to-r from-emerald-50/55 via-white to-slate-50/60 px-4 py-3.5 sm:px-5 sm:py-4 mb-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
               <h1 className="text-sm sm:text-base font-black text-slate-900 tracking-tight whitespace-nowrap">
                 Explore Food<span className="text-emerald-600">Ninja</span> Menu
               </h1>
@@ -279,7 +310,7 @@ const MenuPage = () => {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -4 }}
                     transition={{ duration: 0.16 }}
-                    className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-2xs"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-2xs"
                   >
                     <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-emerald-200 border-t-emerald-600 animate-spin" aria-hidden="true" />
                     <span>Updating menu...</span>
@@ -295,21 +326,24 @@ const MenuPage = () => {
                   onClick={() => setSortOpen((p) => !p)}
                   aria-expanded={sortOpen}
                   aria-haspopup="listbox"
-                  className={`group flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-all duration-150 cursor-pointer shadow-xs ${
+                  className={`group flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition-all duration-200 cursor-pointer shadow-2xs ${
                     sortOpen
-                      ? "border-emerald-600 bg-white ring-2 ring-emerald-500/15 text-slate-900"
+                      ? "border-emerald-600 bg-white ring-2 ring-emerald-500/20 text-slate-900"
                       : currentSort !== "recommended"
-                      ? "border-emerald-500/70 bg-emerald-50/60 text-emerald-950 font-semibold"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-emerald-600 bg-emerald-50/80 text-emerald-900 font-semibold shadow-xs"
+                      : "border-slate-200/90 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/25 hover:shadow-xs"
                   }`}
                   title="Sort dishes"
                 >
+                  {currentSort !== "recommended" && (
+                    <span className="h-2 w-2 rounded-full bg-emerald-600 shrink-0" aria-hidden="true" />
+                  )}
                   <SortIcon value={currentSort} isSelected={sortOpen || currentSort !== "recommended"} />
                   <span className="text-slate-400 font-normal hidden md:inline">Sort:</span>
                   <span className="font-semibold text-slate-800 tracking-tight text-[11px] sm:text-xs">
                     {SORT_OPTIONS.find((o) => o.value === currentSort)?.label || "Recommended"}
                   </span>
-                  <svg className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${sortOpen ? "rotate-180 text-emerald-600" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9" /></svg>
+                  <svg className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${sortOpen ? "rotate-180 text-emerald-600" : "group-hover:text-emerald-600"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9" /></svg>
                 </button>
 
                 <AnimatePresence>
@@ -379,110 +413,105 @@ const MenuPage = () => {
           </div>
         </RevealSection>
 
-        {/* Compact Categories Selection Bar (All + 11 Multi-Cuisine Categories) */}
+        {/* Full-Width Balanced Category Strip (All + 11 Categories) */}
         {categoriesLoading ? (
-          <div className="flex gap-2 overflow-hidden py-1 mb-2.5">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <div key={idx} className="h-16 w-[66px] sm:w-[74px] shrink-0 rounded-lg skeleton" />
+          <div className="grid w-full grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2 sm:gap-2.5 mb-5">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <div key={idx} className="flex flex-col items-center rounded-xl border border-gray-200/80 bg-gray-50/80 p-2.5">
+                <div className="mb-1.5 h-12 w-12 xl:h-14 xl:w-14 rounded-full skeleton" />
+                <div className="h-3 w-12 rounded skeleton" />
+              </div>
             ))}
           </div>
         ) : menuCategories.length > 0 ? (
-          <div className="flex gap-1.5 sm:gap-2 overflow-x-auto scroll-smooth py-1.5 mb-2.5 scrollbar-none">
+          <div className="grid w-full grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2 sm:gap-2.5 mb-5">
             <m.button
               type="button"
               whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              whileTap={{ scale: 0.96 }}
               onClick={handleSelectAllCategories}
               aria-pressed={selectedCategories.length === 0}
-              className={`group relative flex flex-col items-center justify-center p-1 sm:p-1.5 rounded-lg transition-all duration-150 border text-center cursor-pointer w-[62px] sm:w-[68px] shrink-0 ${
-                selectedCategories.length === 0
-                  ? "border-emerald-600 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/20"
-                  : "border-slate-200/70 bg-slate-50/80 hover:border-slate-300 hover:shadow-xs"
-              }`}
+              className={allCategoryTheme.className}
               title="Show all dishes"
             >
-              <div className={`h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center mb-1 shrink-0 transition-transform duration-300 group-hover:scale-108 ${
-                selectedCategories.length === 0 ? "bg-emerald-600 text-white shadow-xs" : "bg-white text-slate-600 shadow-2xs"
-              }`}>
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <div
+                className={`mb-1.5 flex h-12 w-12 xl:h-14 xl:w-14 shrink-0 items-center justify-center rounded-full shadow-xs transition-all duration-300 group-hover:scale-105 ${
+                  selectedCategories.length === 0
+                    ? "bg-emerald-600 text-white shadow-emerald-600/20"
+                    : "bg-white text-slate-600 border border-slate-200/70"
+                }`}
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1">
                   <rect x="3" y="3" width="7" height="7" rx="1.5" />
                   <rect x="14" y="3" width="7" height="7" rx="1.5" />
                   <rect x="3" y="14" width="7" height="7" rx="1.5" />
                   <rect x="14" y="14" width="7" height="7" rx="1.5" />
                 </svg>
               </div>
-              <span className={`text-[10px] sm:text-[11px] font-bold tracking-tight ${selectedCategories.length === 0 ? "text-emerald-800" : "text-slate-700"}`}>
+              <span
+                className={`text-[11px] leading-tight tracking-tight ${
+                  selectedCategories.length === 0 ? "font-bold text-emerald-900" : "font-semibold text-slate-700 group-hover:text-slate-900"
+                }`}
+              >
                 All
               </span>
-              {selectedCategories.length === 0 && (
-                <m.span
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.22, ease: FN_EASE }}
-                  className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-emerald-600"
-                />
-              )}
             </m.button>
 
             {menuCategories.map((cat) => {
               const isActive = selectedCategories.some((c) => c.toLowerCase() === cat.name.toLowerCase());
+              const catTheme = getCategoryThemeProps(isActive, cat.bg);
               return (
                 <m.button
                   key={cat.name}
                   type="button"
                   whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => handleToggleCategory(cat.name)}
                   aria-pressed={isActive}
-                  className={`group relative flex flex-col items-center justify-center p-1 sm:p-1.5 rounded-lg transition-all duration-150 border text-center cursor-pointer w-[66px] sm:w-[74px] shrink-0 ${cat.bg || "bg-slate-50"} ${
-                    isActive
-                      ? "border-emerald-600 shadow-xs bg-white/95 ring-2 ring-emerald-500/20"
-                      : "border-transparent hover:border-slate-300/80 hover:shadow-xs"
-                  }`}
+                  className={catTheme.className}
+                  style={catTheme.style}
                   title={isActive ? `Deselect ${cat.name}` : `Select ${cat.name}`}
                 >
-                  <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full overflow-hidden bg-white shadow-2xs p-0.5 mb-1 shrink-0">
+                  <div
+                    className={`mb-1.5 h-12 w-12 xl:h-14 xl:w-14 shrink-0 overflow-hidden rounded-full bg-white p-0.5 shadow-xs transition-all duration-300 ${
+                      isActive ? "ring-2 ring-emerald-500" : "ring-1 ring-slate-200/80 group-hover:ring-emerald-300"
+                    }`}
+                  >
                     {cat.img ? (
                       <img
                         src={cat.img}
                         alt=""
-                        className="h-full w-full rounded-full object-cover transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
+                        className="h-full w-full rounded-full object-cover transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transform-none"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.style.display = "none";
                         }}
                       />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center rounded-full text-xs font-bold text-emerald-700">
+                      <span className="flex h-full w-full items-center justify-center rounded-full bg-emerald-50 text-xs font-bold text-emerald-700">
                         {cat.name?.charAt(0)}
                       </span>
                     )}
                   </div>
-                  <span className={`text-[10px] sm:text-[11px] font-bold tracking-tight truncate w-full px-0.5 ${isActive ? "text-emerald-800" : "text-slate-800"}`}>
+                  <span
+                    className={`w-full truncate px-0.5 text-[11px] leading-tight tracking-tight ${
+                      isActive ? "font-bold text-emerald-900" : "font-semibold text-slate-800 group-hover:text-slate-950"
+                    }`}
+                  >
                     {cat.name}
                   </span>
                   <AnimatePresence>
                     {isActive && (
-                      <>
-                        <m.span
-                          aria-hidden="true"
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          exit={{ scaleX: 0 }}
-                          transition={{ duration: 0.2, ease: FN_EASE }}
-                          className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-emerald-600"
-                        />
-                        <m.span
-                          aria-hidden="true"
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          exit={{ scale: 0 }}
-                          transition={FN_SPRING_BOUNCY}
-                          className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs text-[8px] font-bold"
-                        >
-                          ✓
-                        </m.span>
-                      </>
+                      <m.span
+                        aria-hidden="true"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        transition={FN_SPRING_BOUNCY}
+                        className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs text-[9px] font-bold ring-2 ring-white"
+                      >
+                        ✓
+                      </m.span>
                     )}
                   </AnimatePresence>
                 </m.button>
@@ -497,11 +526,11 @@ const MenuPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
               {Array.from({ length: 12 }).map((_, idx) => (
                 <div key={idx} className="rounded-2xl bg-white border border-slate-100 overflow-hidden shadow-xs">
-                  <div className="h-38 w-full skeleton" />
-                  <div className="p-3.5 space-y-2.5">
+                  <div className="aspect-[16/10] w-full skeleton" />
+                  <div className="p-4 space-y-2.5">
                     <div className="h-4 w-3/4 rounded skeleton" />
                     <div className="h-3 w-5/6 rounded skeleton" />
-                    <div className="flex items-center justify-between pt-2">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-slate-100/80">
                       <div className="h-5 w-14 rounded skeleton" />
                       <div className="h-8 w-24 rounded-lg skeleton" />
                     </div>

@@ -3,6 +3,7 @@ const Recipe = require("../models/recipeModel");
 const { escapeRegex, isValidHttpUrl } = require("../middleware/securityMiddleware");
 const { createCache } = require("../utils/cacheManager");
 const { invalidateCategoryCache } = require("./categoryController");
+const { INDIAN_CUISINES } = require("../utils/cuisineConstants");
 
 const recipeCache = createCache({
   name: "recipes",
@@ -36,12 +37,6 @@ const resolveDishQuery = (rawId) => {
   if (mongoose.isValidObjectId(trimmed)) return { _id: trimmed };
   return null;
 };
-
-const INDIAN_CUISINES = [
-  "indian", "north indian", "south indian", "punjabi", "awadhi", "mughlai", "rajasthani", "kashmiri",
-  "himachali", "bihari", "gujarati", "maharashtrian", "goan", "chettinad", "kerala", "hyderabadi",
-  "andhra", "karnataka", "bengali", "odisha", "assamese", "naga", "khasi / meghalaya", "kolkata street food", "indo-chinese",
-];
 
 const parseDishPayload = (body) => {
   const d = {};

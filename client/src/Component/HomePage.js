@@ -42,7 +42,23 @@ const HERO_ACCENT_DISHES = [
   },
 ];
 
-const HOME_CACHE_KEY = "foodninja:home:v1";
+const CATEGORY_GLOWS = {
+  biryani: "from-amber-200/75 via-emerald-100/60 to-transparent",
+  pizza: "from-orange-200/75 via-rose-100/50 to-transparent",
+  burgers: "from-amber-200/80 via-yellow-100/60 to-transparent",
+  chinese: "from-rose-200/70 via-orange-100/55 to-transparent",
+  indian: "from-emerald-200/75 via-amber-100/60 to-transparent",
+  rolls: "from-emerald-200/80 via-teal-100/55 to-transparent",
+};
+
+const DEFAULT_CATEGORY_GLOW = "from-emerald-200/70 via-teal-100/50 to-transparent";
+
+const enhanceCategoryImage = (url) => {
+  if (!url || typeof url !== "string") return "";
+  return url.includes("images.unsplash.com") ? url.replace(/([?&])w=\d+/, "$1w=420") : url;
+};
+
+const HOME_CACHE_KEY = "foodninja:home:v2";
 
 const readHomeCache = () => {
   try {
@@ -114,7 +130,7 @@ const HomePage = () => {
           catRes?.ok ? catRes.json() : null,
         ]);
         const nextDishes = Array.isArray(dishesJson?.recipes) ? dishesJson.recipes.slice(0, 4) : null;
-        const nextCategories = Array.isArray(catJson?.categories) ? catJson.categories.slice(0, 8) : null;
+        const nextCategories = Array.isArray(catJson?.categories) ? catJson.categories.slice(0, 6) : null;
 
         if (isMounted) {
           if (nextDishes) setRawDishes(nextDishes);
@@ -400,48 +416,82 @@ const HomePage = () => {
           </RevealSection>
 
           {loading ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-              {Array.from({ length: 7 }).map((_, idx) => (
-                <div key={idx} className="flex flex-col items-center rounded-2xl bg-slate-50 p-4">
-                  <div className="mb-3 h-20 w-20 rounded-full skeleton" />
-                  <div className="mb-3 h-3 w-14 rounded skeleton" />
-                  <div className="h-6 w-6 rounded-full skeleton" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="flex flex-col items-center rounded-2xl border border-gray-100 bg-white px-4 py-5 shadow-2xs">
+                  <div className="mb-3.5 h-24 w-24 rounded-full skeleton" />
+                  <div className="mb-1.5 h-3.5 w-16 rounded skeleton" />
+                  <div className="mb-3 h-2.5 w-12 rounded skeleton" />
+                  <div className="h-6 w-20 rounded-full skeleton" />
                 </div>
               ))}
             </div>
           ) : featuredCategories.length > 0 ? (
-            <StaggerGrid stagger={0.055} className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-              {featuredCategories.map((cat) => (
-                <StaggerItem key={cat._id || cat.name}>
-                  <m.button
-                    type="button"
-                    whileHover={{ y: -5 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={FN_SPRING}
-                    onClick={() => handleCategoryClick(cat.name)}
-                    className={`group flex w-full h-full flex-col items-center justify-between rounded-2xl border border-transparent p-4 text-center transition-all duration-300 hover:border-slate-200/90 hover:shadow-[0_14px_26px_-14px_rgba(15,23,42,0.18)] cursor-pointer ${cat.bg || "bg-slate-50"}`}
-                  >
-                    <div className="mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs">
-                      {cat.img ? (
-                        <img
-                          src={cat.img}
-                          alt={cat.name}
-                          className="h-full w-full rounded-full object-cover transition-transform duration-400 group-hover:scale-110"
-                          onError={(event) => { event.currentTarget.style.display = "none"; }}
-                        />
-                      ) : (
-                        <span className="text-lg font-bold text-emerald-700">{cat.name?.charAt(0)}</span>
-                      )}
-                    </div>
-                    <span className="mb-3 text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors">{cat.name}</span>
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-slate-600 shadow-xs transition-all duration-300 group-hover:bg-emerald-600 group-hover:text-white group-hover:translate-x-0.5">
-                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M5 12h14M12 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                  </m.button>
-                </StaggerItem>
-              ))}
+            <StaggerGrid stagger={0.06} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+              {featuredCategories.slice(0, 6).map((cat) => {
+                const catKey = String(cat.name || "").trim().toLowerCase();
+                const glowClass = CATEGORY_GLOWS[catKey] || DEFAULT_CATEGORY_GLOW;
+                const countText =
+                  typeof cat.dishCount === "number"
+                    ? `${cat.dishCount} ${cat.dishCount === 1 ? "Dish" : "Dishes"}`
+                    : "Explore Menu";
+
+                return (
+                  <StaggerItem key={cat._id || cat.name}>
+                    <m.button
+                      type="button"
+                      whileHover={{ y: -6 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={FN_SPRING}
+                      onClick={() => handleCategoryClick(cat.name)}
+                      className="group relative flex w-full h-full flex-col items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-4 py-5 text-center shadow-[0_6px_22px_-10px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out hover:border-emerald-500/75 hover:shadow-[0_18px_32px_-12px_rgba(16,185,129,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 cursor-pointer motion-reduce:transform-none"
+                    >
+                      {/* Warm/vibrant radial tint framing the dish photo */}
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 h-24 w-24 rounded-full bg-gradient-to-br ${glowClass} blur-lg opacity-75 transition-all duration-300 group-hover:scale-125 group-hover:opacity-100`}
+                      />
+
+                      {/* Larger, sharper dish medallion */}
+                      <div className="relative z-10 mb-3.5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white p-1.5 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.22)] ring-2 ring-slate-100/90 transition-all duration-300 group-hover:ring-emerald-400/70 group-hover:shadow-[0_14px_26px_-8px_rgba(16,185,129,0.28)]">
+                        {cat.img ? (
+                          <img
+                            src={enhanceCategoryImage(cat.img)}
+                            alt={cat.name}
+                            className="h-full w-full rounded-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-hover:rotate-2 motion-reduce:transform-none"
+                            onError={(event) => { event.currentTarget.style.display = "none"; }}
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center rounded-full bg-emerald-50 text-xl font-black text-emerald-700">
+                            {cat.name?.charAt(0)}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Category title & real dish count */}
+                      <div className="relative z-10">
+                        <span className="block text-sm font-extrabold text-slate-900 tracking-tight group-hover:text-emerald-800 transition-colors">
+                          {cat.name}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] font-medium text-slate-500 tabular-nums group-hover:text-slate-600 transition-colors">
+                          {countText}
+                        </span>
+                      </div>
+
+                      {/* Interactive animated pill arrow */}
+                      <span className="relative z-10 mt-3 inline-flex items-center gap-1 rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600 transition-all duration-300 group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                        <span>Explore</span>
+                        <span
+                          aria-hidden="true"
+                          className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transform-none"
+                        >
+                          →
+                        </span>
+                      </span>
+                    </m.button>
+                  </StaggerItem>
+                );
+              })}
             </StaggerGrid>
           ) : (
             <p className="py-8 text-center text-xs text-slate-400">No featured categories are available right now.</p>
@@ -469,11 +519,11 @@ const HomePage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((n) => (
                 <div key={n} className="rounded-2xl border border-slate-100 bg-white overflow-hidden shadow-xs">
-                  <div className="h-38 w-full skeleton" />
-                  <div className="p-3.5 space-y-2.5">
+                  <div className="aspect-[16/10] w-full skeleton" />
+                  <div className="p-4 space-y-2.5">
                     <div className="h-4 w-3/4 rounded skeleton" />
                     <div className="h-3 w-5/6 rounded skeleton" />
-                    <div className="pt-2 flex items-center justify-between">
+                    <div className="pt-2.5 flex items-center justify-between border-t border-slate-100/80">
                       <div className="h-5 w-14 rounded skeleton" />
                       <div className="h-8 w-24 rounded-lg skeleton" />
                     </div>
