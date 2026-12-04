@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { AnimatePresence, FN_SPRING, m } from "./MotionPrimitives";
 
 const AppDialogContext = createContext(null);
 
@@ -56,18 +57,26 @@ const AppDialogView = ({ dialog, onClose }) => {
   }, [onClose]);
 
   return (
-    <div
+    <m.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.16 }}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose(false);
       }}
     >
-      <section
+      <m.section
         role={isConfirm ? "alertdialog" : "dialog"}
         aria-modal="true"
         aria-labelledby="app-dialog-title"
         aria-describedby="app-dialog-message"
-        className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+        initial={{ opacity: 0, scale: 0.94, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 6 }}
+        transition={FN_SPRING}
+        className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
       >
         <div className="flex items-start gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg font-black ${style.iconStyle}`} aria-hidden="true">
@@ -113,8 +122,8 @@ const AppDialogView = ({ dialog, onClose }) => {
             {dialog.confirmLabel || (isConfirm ? "Confirm" : "Okay")}
           </button>
         </div>
-      </section>
-    </div>
+      </m.section>
+    </m.div>
   );
 };
 
@@ -146,7 +155,9 @@ export const AppDialogProvider = ({ children }) => {
   return (
     <AppDialogContext.Provider value={{ alert: showAlert, confirm: showConfirm }}>
       {children}
-      {dialog && <AppDialogView dialog={dialog} onClose={closeDialog} />}
+      <AnimatePresence>
+        {dialog && <AppDialogView key="app-dialog-modal" dialog={dialog} onClose={closeDialog} />}
+      </AnimatePresence>
     </AppDialogContext.Provider>
   );
 };

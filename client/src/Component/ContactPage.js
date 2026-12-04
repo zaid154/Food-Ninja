@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { API_BASE_URL } from "../utils/Constants";
 import { fetchStoreSettings } from "../utils/settingsClient";
+import { AnimatePresence, FN_EASE, m } from "./MotionPrimitives";
 
 const FAQS = [
   {
@@ -293,7 +294,19 @@ const ContactPage = () => {
                     <span>{faq.q}</span>
                     <span className="ml-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-black text-slate-600">{isOpen ? "−" : "+"}</span>
                   </button>
-                  {isOpen && <div className="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/40">{faq.a}</div>}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <m.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.22, ease: FN_EASE }}
+                        className="overflow-hidden border-t border-slate-100 bg-slate-50/40"
+                      >
+                        <div className="px-4 pb-4 pt-2.5 text-xs text-slate-600 leading-relaxed">{faq.a}</div>
+                      </m.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}

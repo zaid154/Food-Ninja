@@ -1,7 +1,46 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import DishCard from "./DishCard";
 import { API_BASE_URL } from "../utils/Constants";
+import {
+  CAN_USE_IN_VIEW,
+  FN_EASE,
+  FN_SPRING,
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+  m,
+  useIntroState,
+  useMotionValue,
+  useSafeReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "./MotionPrimitives";
+
+const HERO_ACCENT_DISHES = [
+  {
+    label: "Biryani",
+    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=240&auto=format&fit=crop&q=80",
+    posClass: "-top-1 right-2 xl:right-4",
+    floatClass: "fn-float-gentle",
+    delay: 0.45,
+  },
+  {
+    label: "Pizza",
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=240&auto=format&fit=crop&q=80",
+    posClass: "bottom-5 -right-2 xl:right-0",
+    floatClass: "fn-float-reverse",
+    delay: 0.55,
+  },
+  {
+    label: "Burgers",
+    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=240&auto=format&fit=crop&q=80",
+    posClass: "bottom-6 -left-3 xl:-left-1",
+    floatClass: "fn-float-slow",
+    delay: 0.65,
+  },
+];
 
 const HOME_CACHE_KEY = "foodninja:home:v1";
 
@@ -19,6 +58,10 @@ const readHomeCache = () => {
 
 const HomePage = () => {
   const navigate = useNavigate();
+  const { introVisible } = useIntroState();
+  const prefersReduced = useSafeReducedMotion();
+  const heroReady = !introVisible;
+
   const [addressQuery, setAddressQuery] = useState("");
   const [initialHomeCache] = useState(readHomeCache);
   const [rawDishes, setRawDishes] = useState(initialHomeCache.dishes);
@@ -26,6 +69,34 @@ const HomePage = () => {
   const [loading, setLoading] = useState(
     initialHomeCache.dishes.length === 0 && initialHomeCache.categories.length === 0
   );
+
+  // Subtle 3D tilt state for Hero dish showcase
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const rotateX = useSpring(rawTiltX, { stiffness: 160, damping: 22 });
+  const rotateY = useSpring(rawTiltY, { stiffness: 160, damping: 22 });
+
+  const handleHeroMouseMove = (e) => {
+    if (prefersReduced) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+    rawTiltY.set(relX * 8);
+    rawTiltX.set(-relY * 8);
+  };
+
+  const handleHeroMouseLeave = () => {
+    rawTiltX.set(0);
+    rawTiltY.set(0);
+  };
+
+  // Controlled scroll parallax for promotional banner food photo
+  const bannerRef = useRef(null);
+  const { scrollYProgress: bannerScrollProgress } = useScroll({
+    target: bannerRef,
+    offset: ["start end", "end start"],
+  });
+  const bannerImageY = useTransform(bannerScrollProgress, [0, 1], [-12, 12]);
 
   // Fetch dishes and featured categories from API
   useEffect(() => {
@@ -98,18 +169,53 @@ const HomePage = () => {
             
             <div className="lg:col-span-7 space-y-6">
               <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-black text-slate-900 tracking-tight leading-[1.08]">
-                Good Food <br />
-                Brings People <br />
-                <span className="text-emerald-600">Together</span>
+                <span className="block overflow-hidden">
+                  <m.span
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
+                    transition={{ duration: 0.52, delay: 0.04, ease: FN_EASE }}
+                    className="block"
+                  >
+                    Good Food
+                  </m.span>
+                </span>
+                <span className="block overflow-hidden">
+                  <m.span
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
+                    transition={{ duration: 0.52, delay: 0.13, ease: FN_EASE }}
+                    className="block"
+                  >
+                    Brings People
+                  </m.span>
+                </span>
+                <span className="block overflow-hidden">
+                  <m.span
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
+                    transition={{ duration: 0.54, delay: 0.22, ease: FN_EASE }}
+                    className="block text-emerald-600"
+                  >
+                    Together
+                  </m.span>
+                </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-500 max-w-md leading-relaxed">
+              <m.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                transition={{ duration: 0.48, delay: 0.28, ease: FN_EASE }}
+                className="text-sm sm:text-base text-slate-500 max-w-md leading-relaxed"
+              >
                 Explore a wide variety of delicious dishes, prepared with fresh ingredients and delivered to your door.
-              </p>
+              </m.p>
 
-              <form
+              <m.form
                 onSubmit={handleHeroSearch}
-                className="relative flex items-center rounded-full bg-white border border-slate-200 shadow-md p-1.5 max-w-lg"
+                initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                animate={heroReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.98 }}
+                transition={{ duration: 0.48, delay: 0.34, ease: FN_EASE }}
+                className="relative flex items-center rounded-full bg-white border border-slate-200 shadow-md p-1.5 max-w-lg focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10 focus-within:shadow-lg transition-all duration-300"
               >
                 <div className="pl-3.5 text-emerald-600 shrink-0">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
@@ -124,77 +230,153 @@ const HomePage = () => {
                   onChange={(e) => setAddressQuery(e.target.value)}
                   className="flex-1 bg-transparent px-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
                 />
-                <button
+                <m.button
                   type="submit"
-                  className="rounded-full bg-emerald-700 px-7 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 transition shadow-xs shrink-0 cursor-pointer"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={FN_SPRING}
+                  className="rounded-full bg-emerald-700 px-7 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 hover:shadow-md transition-all shadow-xs shrink-0 cursor-pointer"
                 >
                   Search
-                </button>
-              </form>
+                </m.button>
+              </m.form>
 
-              <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-4 max-w-lg text-slate-700">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 shrink-0">
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="1" y="3" width="15" height="13" />
-                      <polygon points="16 8 20 8 23 11 23 16 16 16 8" />
-                      <circle cx="5.5" cy="18.5" r="2.5" />
-                      <circle cx="18.5" cy="18.5" r="2.5" />
-                    </svg>
-                  </div>
-                  <div className="leading-tight">
-                    <div className="text-xs font-bold text-slate-900">Fast Delivery</div>
-                    <div className="text-[11px] text-slate-400">Within 30 mins</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 shrink-0">
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V15a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
-                    </svg>
-                  </div>
-                  <div className="leading-tight">
-                    <div className="text-xs font-bold text-slate-900">Fresh Ingredients</div>
-                    <div className="text-[11px] text-slate-400">Always</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 shrink-0">
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    </svg>
-                  </div>
-                  <div className="leading-tight">
-                    <div className="text-xs font-bold text-slate-900">Secure Payment</div>
-                    <div className="text-[11px] text-slate-400">100% Safe</div>
-                  </div>
-                </div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 max-w-lg text-slate-700">
+                {[
+                  {
+                    title: "Fast Delivery",
+                    sub: "Within 30 mins",
+                    delay: 0.42,
+                    icon: (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="1" y="3" width="15" height="13" />
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 8" />
+                        <circle cx="5.5" cy="18.5" r="2.5" />
+                        <circle cx="18.5" cy="18.5" r="2.5" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Fresh Ingredients",
+                    sub: "Always",
+                    delay: 0.50,
+                    icon: (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V15a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Secure Payment",
+                    sub: "100% Safe",
+                    delay: 0.58,
+                    icon: (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                    ),
+                  },
+                ].map((feature) => (
+                  <m.div
+                    key={feature.title}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                    transition={{ duration: 0.44, delay: feature.delay, ease: FN_EASE }}
+                    className="group flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1.5 sm:gap-2.5"
+                  >
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 shrink-0 group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-emerald-100 transition-all duration-300">
+                      {feature.icon}
+                    </div>
+                    <div className="leading-tight min-w-0">
+                      <div className="text-[11px] sm:text-xs font-bold text-slate-900">{feature.title}</div>
+                      <div className="text-[10px] sm:text-[11px] text-slate-400">{feature.sub}</div>
+                    </div>
+                  </m.div>
+                ))}
               </div>
 
             </div>
 
-            <div className="lg:col-span-5 relative flex items-center justify-center pt-6 lg:pt-0">
-              <div className="absolute -top-2 left-0 sm:-left-8 z-10 text-emerald-700 font-doodle rotate-[-12deg] select-none pointer-events-none">
+            <div
+              className="lg:col-span-5 relative flex items-center justify-center pt-6 lg:pt-0"
+              style={{ perspective: 900 }}
+              onMouseMove={handleHeroMouseMove}
+              onMouseLeave={handleHeroMouseLeave}
+            >
+              <m.div
+                initial={{ opacity: 0, rotate: -18, y: 8 }}
+                animate={heroReady ? { opacity: 1, rotate: -12, y: 0 } : { opacity: 0, rotate: -18, y: 8 }}
+                transition={{ duration: 0.55, delay: 0.24, ease: FN_EASE }}
+                className="absolute -top-2 left-0 sm:-left-8 z-20 text-emerald-700 font-doodle select-none pointer-events-none"
+              >
                 <span className="text-3xl sm:text-4xl font-bold leading-none block">
                   Healthy <br />
                   &nbsp;&nbsp;Tasty <br />
                   &nbsp;&nbsp;&nbsp;&nbsp;Fresh
                 </span>
                 <svg className="w-16 h-8 text-emerald-600 ml-6 mt-1" viewBox="0 0 100 40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <path d="M10 25 Q 50 5 90 20" />
-                  <path d="M75 12 L 90 20 L 80 32" />
+                  <m.path
+                    d="M10 25 Q 50 5 90 20"
+                    initial={{ pathLength: 0 }}
+                    animate={heroReady ? { pathLength: 1 } : { pathLength: 0 }}
+                    transition={{ duration: 0.55, delay: 0.46, ease: FN_EASE }}
+                  />
+                  <m.path
+                    d="M75 12 L 90 20 L 80 32"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={heroReady ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+                    transition={{ duration: 0.35, delay: 0.85, ease: FN_EASE }}
+                  />
                 </svg>
-              </div>
+              </m.div>
 
-              <div className="relative h-72 w-72 sm:h-96 sm:w-96 rounded-full overflow-hidden shadow-2xl border-4 border-white">
-                <img
-                  src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&auto=format&fit=crop&q=80"
-                  alt="Delicious Healthy Bowl"
-                  className="h-full w-full object-cover"
+              <m.div
+                style={prefersReduced ? undefined : { rotateX, rotateY }}
+                className="relative flex items-center justify-center"
+              >
+                {/* Soft radial backdrop halo */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-4 rounded-full bg-emerald-100/45 blur-2xl"
                 />
-              </div>
+
+                <m.div
+                  initial={{ opacity: 0, scale: 0.86, rotate: -5 }}
+                  animate={heroReady ? { opacity: 1, scale: 1, rotate: 0 } : { opacity: 0, scale: 0.86, rotate: -5 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 22, delay: 0.14 }}
+                  className="fn-float-slow relative h-72 w-72 sm:h-96 sm:w-96 rounded-full overflow-hidden shadow-2xl border-4 border-white"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&auto=format&fit=crop&q=80"
+                    alt="Delicious Healthy Bowl"
+                    className="h-full w-full object-cover"
+                  />
+                </m.div>
+
+                {/* Subtle orbiting multi-cuisine dish medallions on desktop */}
+                {HERO_ACCENT_DISHES.map((accent) => (
+                  <m.div
+                    key={accent.label}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={heroReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+                    transition={{ type: "spring", stiffness: 280, damping: 20, delay: accent.delay }}
+                    className={`hidden lg:block absolute z-20 ${accent.posClass}`}
+                  >
+                    <Link
+                      to={`/menu?category=${encodeURIComponent(accent.label)}`}
+                      title={`Explore ${accent.label}`}
+                      className={`${accent.floatClass} block h-14 w-14 rounded-full bg-white p-1 shadow-[0_14px_28px_-8px_rgba(15,23,42,0.22)] ring-1 ring-slate-200/70 hover:scale-110 transition-transform duration-300`}
+                    >
+                      <img
+                        src={accent.image}
+                        alt={accent.label}
+                        className="h-full w-full rounded-full object-cover"
+                        loading="lazy"
+                      />
+                    </Link>
+                  </m.div>
+                ))}
+              </m.div>
             </div>
 
           </div>
@@ -203,52 +385,64 @@ const HomePage = () => {
 
       <section id="categories" className="py-10 bg-white border-t border-slate-100">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <div className="flex items-end justify-between mb-8">
+          <RevealSection className="flex items-end justify-between mb-8">
             <div>
               <h2 className="text-2xl font-black text-slate-900 tracking-tight">Browse by Category</h2>
               <p className="text-xs text-slate-400 mt-1">Find your favorite cuisine</p>
             </div>
             <Link
               to="/menu"
-              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition"
+              className="group text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition"
             >
               <span>View All</span>
-              <span>→</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
-          </div>
+          </RevealSection>
 
           {loading ? (
-            <p className="py-8 text-center text-xs text-slate-400">Loading categories…</p>
-          ) : featuredCategories.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-              {featuredCategories.map((cat) => (
-                <button
-                  key={cat._id || cat.name}
-                  type="button"
-                  onClick={() => handleCategoryClick(cat.name)}
-                  className={`flex flex-col items-center justify-between rounded-2xl border border-transparent p-4 text-center transition-all duration-200 hover:border-slate-300 hover:shadow-xs ${cat.bg || "bg-slate-50"}`}
-                >
-                  <div className="mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs">
-                    {cat.img ? (
-                      <img
-                        src={cat.img}
-                        alt={cat.name}
-                        className="h-full w-full rounded-full object-cover"
-                        onError={(event) => { event.currentTarget.style.display = "none"; }}
-                      />
-                    ) : (
-                      <span className="text-lg font-bold text-emerald-700">{cat.name?.charAt(0)}</span>
-                    )}
-                  </div>
-                  <span className="mb-3 text-xs font-bold text-slate-800">{cat.name}</span>
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-slate-600 shadow-xs transition">
-                    <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </button>
+              {Array.from({ length: 7 }).map((_, idx) => (
+                <div key={idx} className="flex flex-col items-center rounded-2xl bg-slate-50 p-4">
+                  <div className="mb-3 h-20 w-20 rounded-full skeleton" />
+                  <div className="mb-3 h-3 w-14 rounded skeleton" />
+                  <div className="h-6 w-6 rounded-full skeleton" />
+                </div>
               ))}
             </div>
+          ) : featuredCategories.length > 0 ? (
+            <StaggerGrid stagger={0.055} className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+              {featuredCategories.map((cat) => (
+                <StaggerItem key={cat._id || cat.name}>
+                  <m.button
+                    type="button"
+                    whileHover={{ y: -5 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={FN_SPRING}
+                    onClick={() => handleCategoryClick(cat.name)}
+                    className={`group flex w-full h-full flex-col items-center justify-between rounded-2xl border border-transparent p-4 text-center transition-all duration-300 hover:border-slate-200/90 hover:shadow-[0_14px_26px_-14px_rgba(15,23,42,0.18)] cursor-pointer ${cat.bg || "bg-slate-50"}`}
+                  >
+                    <div className="mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs">
+                      {cat.img ? (
+                        <img
+                          src={cat.img}
+                          alt={cat.name}
+                          className="h-full w-full rounded-full object-cover transition-transform duration-400 group-hover:scale-110"
+                          onError={(event) => { event.currentTarget.style.display = "none"; }}
+                        />
+                      ) : (
+                        <span className="text-lg font-bold text-emerald-700">{cat.name?.charAt(0)}</span>
+                      )}
+                    </div>
+                    <span className="mb-3 text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors">{cat.name}</span>
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-slate-600 shadow-xs transition-all duration-300 group-hover:bg-emerald-600 group-hover:text-white group-hover:translate-x-0.5">
+                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </m.button>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
           ) : (
             <p className="py-8 text-center text-xs text-slate-400">No featured categories are available right now.</p>
           )}
@@ -257,41 +451,53 @@ const HomePage = () => {
 
       <section className="py-12 bg-white">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <div className="flex items-end justify-between mb-8">
+          <RevealSection className="flex items-end justify-between mb-8">
             <div>
               <h2 className="text-2xl font-black text-slate-900 tracking-tight">Popular Dishes</h2>
               <p className="text-xs text-slate-400 mt-1">Our customers' favorites</p>
             </div>
             <Link
               to="/menu"
-              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition"
+              className="group text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition"
             >
               <span>View All</span>
-              <span>→</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
-          </div>
+          </RevealSection>
 
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-80 rounded-2xl bg-slate-100 animate-pulse border border-slate-100" />
+                <div key={n} className="rounded-2xl border border-slate-100 bg-white overflow-hidden shadow-xs">
+                  <div className="h-38 w-full skeleton" />
+                  <div className="p-3.5 space-y-2.5">
+                    <div className="h-4 w-3/4 rounded skeleton" />
+                    <div className="h-3 w-5/6 rounded skeleton" />
+                    <div className="pt-2 flex items-center justify-between">
+                      <div className="h-5 w-14 rounded skeleton" />
+                      <div className="h-8 w-24 rounded-lg skeleton" />
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           ) : popularDishes.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StaggerGrid stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {popularDishes.map((item) => (
-                <DishCard key={item.id} data={item} />
+                <StaggerItem key={item.id}>
+                  <DishCard data={item} />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           ) : (
             <p className="py-8 text-center text-xs text-slate-400">No dishes are available right now.</p>
           )}
         </div>
       </section>
 
-      <section className="py-8 pb-16">
+      <section className="py-8 pb-16" ref={bannerRef}>
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <div className="relative overflow-hidden rounded-3xl bg-[#eaf6ee] border border-emerald-100/70 p-8 sm:p-14">
+          <RevealSection y={26} className="relative overflow-hidden rounded-3xl bg-[#eaf6ee] border border-emerald-100/70 p-8 sm:p-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <h3 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -304,22 +510,23 @@ const HomePage = () => {
                 <div className="pt-2">
                   <Link
                     to="/menu"
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 transition"
+                    className="group inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 hover:shadow-md active:scale-95 transition-all duration-200"
                   >
                     <span>Explore Menu</span>
-                    <span>→</span>
+                    <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                   </Link>
                 </div>
               </div>
 
               <div className="lg:col-span-5 relative flex items-center justify-end">
                 <div className="relative h-44 sm:h-52 w-full max-w-md rounded-2xl overflow-hidden shadow-md">
-                  <img
+                  <m.img
                     src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1000&auto=format&fit=crop&q=80"
                     alt="Eat Good Feel Good"
+                    style={CAN_USE_IN_VIEW && !prefersReduced ? { y: bannerImageY, scale: 1.08 } : undefined}
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute top-3 right-3 rounded-xl bg-white/95 backdrop-blur-xs px-3.5 py-1.5 text-center font-doodle rotate-2 shadow-xs">
+                  <div className="fn-float-gentle absolute top-3 right-3 rounded-xl bg-white/95 backdrop-blur-xs px-3.5 py-1.5 text-center font-doodle rotate-2 shadow-xs">
                     <span className="text-sm font-bold text-emerald-800 block leading-tight">
                       Eat Good <br />
                       Feel Good
@@ -328,7 +535,7 @@ const HomePage = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </RevealSection>
         </div>
       </section>
     </div>

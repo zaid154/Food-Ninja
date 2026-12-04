@@ -49,9 +49,87 @@ body {
   }
 }
 
+@keyframes fn-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+
+@keyframes fn-float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes fn-float-reverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0) rotate(0deg);
+  }
+}
+
+@keyframes fn-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fn-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.fn-float-slow {
+  animation: fn-float-slow 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fn-float-gentle {
+  animation: fn-float-gentle 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fn-float-reverse {
+  animation: fn-float-reverse 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fn-orbit-slow {
+  animation: fn-orbit-slow 26s linear infinite;
+  will-change: transform;
+}
+
+.fn-orbit-reverse {
+  animation: fn-orbit-reverse 32s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton::after,
+  .fn-float-slow,
+  .fn-float-gentle,
+  .fn-float-reverse,
+  .fn-orbit-slow,
+  .fn-orbit-reverse {
+    animation: none !important;
   }
 }
 

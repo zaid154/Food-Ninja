@@ -6,6 +6,8 @@ import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
 import { API_BASE_URL } from "../utils/Constants";
 import { authFetch, getAuthToken } from "../utils/authClient";
 import UserContext from "./Usercontext";
+import { FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, RevealSection, m } from "./MotionPrimitives";
+import { useToast } from "./ToastContext";
 
 const getLoggedUser = () => {
   try { return JSON.parse(localStorage.getItem("loggedUser") || "{}"); } catch { return {}; }
@@ -28,6 +30,7 @@ const DishPage = () => {
   const location = useLocation();
   const dispatch = useDispatch();
   const { user } = useContext(UserContext);
+  const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState("description");
   const [selectedPortion, setSelectedPortion] = useState("Full");
@@ -189,14 +192,40 @@ const DishPage = () => {
   ].filter(({ value }) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)));
 
   const handleAddToCart = () => {
-    dispatch(addCart({ ...product, price, portionSize: product.hasPortions ? portionKey : "", caloriesPerServing: product.caloriesPerServing }));
+    const selectedLabel = product.hasPortions ? portionKey : "";
+    dispatch(addCart({ ...product, price, portionSize: selectedLabel, caloriesPerServing: product.caloriesPerServing }));
+    showToast({
+      variant: "cart",
+      title: "Added to Cart",
+      message: selectedLabel ? `${product.name} (${selectedLabel} Plate)` : product.name,
+      image: product.image,
+      actionLabel: "Cart",
+      actionTo: "/cart",
+    });
   };
   const handleRemoveFromCart = () => {
     dispatch(removeCart({ id: product.id, portionSize: portionKey, hasPortions: Boolean(product.hasPortions) }));
   };
   const handleLike = () => {
-    if (isLiked) dispatch(removeWishlist(product.id));
-    else dispatch(addWishlist(product));
+    if (isLiked) {
+      dispatch(removeWishlist(product.id));
+      showToast({
+        variant: "info",
+        title: "Removed from Favorites",
+        message: product.name,
+        image: product.image,
+      });
+    } else {
+      dispatch(addWishlist(product));
+      showToast({
+        variant: "wishlist",
+        title: "Saved to Favorites",
+        message: product.name,
+        image: product.image,
+        actionLabel: "Wishlist",
+        actionTo: "/wishlist",
+      });
+    }
   };
 
   const handleSubmitReview = async (e) => {
@@ -250,16 +279,35 @@ const DishPage = () => {
     <div className="bg-white min-h-screen pt-3 sm:pt-4 pb-12 text-slate-800">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-7">
-          <div className="lg:col-span-6 w-full">
+          <m.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: FN_EASE }}
+            className="lg:col-span-6 w-full"
+          >
             <div className="relative w-full h-[340px] sm:h-[380px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs group">
               <img src={mainDishImg} alt={product.name} className={`h-full w-full ${product.imageFit === "contain" ? "object-contain p-4 bg-slate-50" : "object-cover"} transition-transform duration-500 group-hover:scale-105`} />
-              <button type="button" onClick={handleLike} className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs shadow-md transition-transform hover:scale-110 cursor-pointer ${isLiked ? "text-rose-500" : "text-slate-400 hover:text-rose-500"}`} title="Save to favorites" aria-label="Wishlist">
+              <m.button
+                type="button"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.85 }}
+                transition={FN_SPRING_BOUNCY}
+                onClick={handleLike}
+                className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs shadow-md transition-colors cursor-pointer ${isLiked ? "text-rose-500" : "text-slate-400 hover:text-rose-500"}`}
+                title="Save to favorites"
+                aria-label="Wishlist"
+              >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill={isLiked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" /></svg>
-              </button>
+              </m.button>
             </div>
-          </div>
+          </m.div>
 
-          <div className="lg:col-span-6 flex flex-col space-y-2.5">
+          <m.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: FN_EASE }}
+            className="lg:col-span-6 flex flex-col space-y-2.5"
+          >
             <div className="flex items-center gap-2.5">
               <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold border shadow-2xs ${
                 isVegDish
@@ -317,7 +365,7 @@ const DishPage = () => {
             <div className="bg-slate-50/80 rounded-xl p-2.5 border border-slate-200/70 space-y-2">
               <div className="flex items-baseline justify-between">
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-2xl font-black text-slate-900 tracking-tight">₹{price}</span>
+                  <m.span key={price} initial={{ opacity: 0.6, y: -3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="text-2xl font-black text-slate-900 tracking-tight">₹{price}</m.span>
                   {product.hasPortions && selectedPortionOption && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">{selectedPortionOption.label}</span>}
                   {(!product.hasPortions || portionKey === "Full") && Number(product.originalPrice) > price && (
                     <>
@@ -335,7 +383,7 @@ const DishPage = () => {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-2 w-24 shrink-0 shadow-2xs">
                     <button type="button" onClick={handleRemoveFromCart} className="text-base font-bold text-slate-500 hover:text-slate-900 cursor-pointer leading-none" title="Remove one">−</button>
-                    <span className="text-sm font-black text-slate-900 select-none">{cartQty}</span>
+                    <m.span key={cartQty} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={FN_SPRING_BOUNCY} className="text-sm font-black text-slate-900 select-none">{cartQty}</m.span>
                     <button type="button" onClick={handleAddToCart} className="text-base font-bold text-slate-500 hover:text-slate-900 cursor-pointer leading-none" title="Add one more">+</button>
                   </div>
                   <span className="text-xs font-semibold text-slate-500">
@@ -343,10 +391,10 @@ const DishPage = () => {
                   </span>
                 </div>
               ) : (
-                <button type="button" onClick={handleAddToCart} className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#137947] hover:bg-[#0e5c36] text-white px-4 py-2.5 text-xs font-bold shadow-xs transition-all active:scale-[0.98] cursor-pointer">
+                <m.button type="button" whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} onClick={handleAddToCart} className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#137947] hover:bg-[#0e5c36] text-white px-4 py-2.5 text-xs font-bold shadow-xs transition-colors cursor-pointer">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" /></svg>
                   <span>{selectedPortionOption ? `Add ${selectedPortionOption.label} to Cart` : "Add to Cart"}</span>
-                </button>
+                </m.button>
               )}
             </div>
 
@@ -362,18 +410,25 @@ const DishPage = () => {
                 </div>
               ))}
             </div>
-          </div>
+          </m.div>
         </div>
 
-        <div className="pt-3 pb-5 border-b border-slate-100 mb-6">
+        <RevealSection y={14} className="pt-3 pb-5 border-b border-slate-100 mb-6">
           <div className="flex items-center gap-8 border-b border-slate-100 pb-3 mb-6">
             {[
               { id: "description", label: "Description" },
               { id: "ingredients", label: "Ingredients" },
               { id: "reviews", label: `Reviews (${displayReviewCount})` },
             ].map((tab) => (
-              <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={`rounded-sm text-sm font-semibold transition pb-3 relative cursor-pointer ${activeTab === tab.id ? "text-emerald-800 after:absolute after:bottom-[-3px] after:left-0 after:right-0 after:h-[2.5px] after:bg-emerald-600 after:rounded-full" : "text-slate-400 hover:text-slate-700"}`}>
-                {tab.label}
+              <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={`rounded-sm text-sm font-semibold transition pb-3 relative cursor-pointer ${activeTab === tab.id ? "text-emerald-800" : "text-slate-400 hover:text-slate-700"}`}>
+                <span>{tab.label}</span>
+                {activeTab === tab.id && (
+                  <m.span
+                    layoutId="dish-detail-tab-indicator"
+                    transition={FN_SPRING}
+                    className="absolute bottom-[-3px] left-0 right-0 h-[2.5px] bg-emerald-600 rounded-full"
+                  />
+                )}
               </button>
             ))}
           </div>
@@ -449,7 +504,7 @@ const DishPage = () => {
               )}
             </div>
           )}
-        </div>
+        </RevealSection>
 
         <div id="customer-reviews" className="mb-10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">

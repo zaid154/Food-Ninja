@@ -39,11 +39,41 @@ import appStore from "./utils/Store";
 import { AppDialogProvider } from "./Component/AppDialog";
 import { getAuthToken, getStoredUser, fetchCurrentSessionUser, clearAuthSession } from "./utils/authClient";
 import CartAccountSync from "./Component/CartAccountSync";
+import { MotionRoot, IntroStateProvider } from "./Component/MotionPrimitives";
+import { ToastProvider } from "./Component/ToastContext";
+import IntroPreloader from "./Component/IntroPreloader";
+
+const INTRO_SESSION_KEY = "foodninja:intro_seen:v1";
+
+const shouldShowInitialIntro = (pathname) => {
+  if (typeof window === "undefined") return false;
+  if (pathname.startsWith("/admin")) return false;
+  if (pathname === "/") return true;
+  try {
+    return !sessionStorage.getItem(INTRO_SESSION_KEY);
+  } catch {
+    return false;
+  }
+};
 
 const App = () => {
   const [user, setUser] = useState(() => getStoredUser());
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
+  const [showIntro, setShowIntro] = useState(() => shouldShowInitialIntro(location.pathname));
+
+  useEffect(() => {
+    if (isAdminRoute && showIntro) {
+      setShowIntro(false);
+    }
+  }, [isAdminRoute, showIntro]);
+
+  const handleIntroComplete = () => {
+    setShowIntro(false);
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {}
+  };
 
   useEffect(() => {
     if (!getAuthToken() && !getStoredUser()) return;
@@ -70,14 +100,23 @@ const App = () => {
   return (
     <Provider store={appStore}>
       <UseContext.Provider value={{ user, setUser }}>
-        <div className="flex min-h-screen flex-col bg-white text-slate-900">
-          <CartAccountSync />
-          {!isAdminRoute && <Header />}
-          <main className="flex-1">
-            <Outlet />
-          </main>
-          {!isAdminRoute && <Footer />}
-        </div>
+        <ToastProvider>
+          <IntroStateProvider introVisible={showIntro}>
+            <IntroPreloader
+              isVisible={showIntro && !isAdminRoute}
+              isAppReady
+              onComplete={handleIntroComplete}
+            />
+            <div className="flex min-h-screen flex-col bg-white text-slate-900">
+              <CartAccountSync />
+              {!isAdminRoute && <Header />}
+              <main className="flex-1">
+                <Outlet />
+              </main>
+              {!isAdminRoute && <Footer />}
+            </div>
+          </IntroStateProvider>
+        </ToastProvider>
       </UseContext.Provider>
     </Provider>
   );
@@ -144,7 +183,9 @@ const appRouter = createBrowserRouter([
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-  <AppDialogProvider>
-    <RouterProvider router={appRouter} />
-  </AppDialogProvider>
+  <MotionRoot>
+    <AppDialogProvider>
+      <RouterProvider router={appRouter} />
+    </AppDialogProvider>
+  </MotionRoot>
 );

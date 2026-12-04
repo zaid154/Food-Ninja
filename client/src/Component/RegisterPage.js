@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL, LOGO } from "../utils/Constants";
 import { useAppDialog } from "./AppDialog";
+import { AnimatePresence, FN_EASE, m } from "./MotionPrimitives";
 
 const RegisterPage = () => {
     const [name, setName] = useState("");
@@ -66,11 +67,16 @@ const RegisterPage = () => {
 
     return (
         <section className="flex min-h-[80vh] items-center justify-center bg-slate-50 px-4 py-12">
-            <div className="w-full max-w-md rounded-2xl bg-white p-7 sm:p-8 shadow-sm border border-slate-200">
+            <m.div
+                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.38, ease: FN_EASE }}
+                className="w-full max-w-md rounded-2xl bg-white p-7 sm:p-8 shadow-sm border border-slate-200"
+            >
                 {/* Brand Header */}
                 <div className="text-center mb-6">
-                    <Link to="/" className="inline-flex justify-center mb-3">
-                        <img src={LOGO} alt="Food Ninja" className="h-14 w-14 rounded-full object-cover shadow-xs border border-slate-200" />
+                    <Link to="/" className="inline-flex justify-center mb-3 group">
+                        <img src={LOGO} alt="Food Ninja" className="h-14 w-14 rounded-full object-cover shadow-xs border border-slate-200 group-hover:scale-105 transition-transform duration-300" />
                     </Link>
                     <h1 className="text-2xl font-black text-slate-900">
                         Join Food<span className="text-emerald-600">Ninja</span>
@@ -89,7 +95,7 @@ const RegisterPage = () => {
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="e.g. Mohd Zaid"
                         />
                     </div>
@@ -101,7 +107,7 @@ const RegisterPage = () => {
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="name@example.com"
                         />
                     </div>
@@ -112,7 +118,7 @@ const RegisterPage = () => {
                             type="tel"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                             placeholder="10-digit mobile number"
                         />
                     </div>
@@ -125,32 +131,45 @@ const RegisterPage = () => {
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-xs outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-xs outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                                 placeholder="Create a strong password"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-bold text-[11px]"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-bold text-[11px] cursor-pointer"
                             >
                                 {showPassword ? "HIDE" : "SHOW"}
                             </button>
                         </div>
                     </div>
 
-                    {error && (
-                        <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs font-semibold text-red-700">
-                            {error}
-                        </div>
-                    )}
+                    <AnimatePresence>
+                        {error && (
+                            <m.div
+                                initial={{ opacity: 0, x: -6 }}
+                                animate={{ opacity: 1, x: [0, -4, 4, -2, 0] }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.3 }}
+                                className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs font-semibold text-red-700"
+                            >
+                                {error}
+                            </m.div>
+                        )}
+                    </AnimatePresence>
 
-                    <button
+                    <m.button
                         type="submit"
                         disabled={submitting}
-                        className="w-full rounded-lg bg-emerald-600 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
+                        whileHover={!submitting ? { scale: 1.01 } : undefined}
+                        whileTap={!submitting ? { scale: 0.98 } : undefined}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
                     >
-                        {submitting ? "Creating Account..." : "Register Account"}
-                    </button>
+                        {submitting && (
+                            <span className="h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" />
+                        )}
+                        <span>{submitting ? "Creating Account..." : "Register Account"}</span>
+                    </m.button>
                 </form>
 
                 {/* Footer Switch */}
@@ -160,7 +179,7 @@ const RegisterPage = () => {
                         Login here
                     </Link>
                 </p>
-            </div>
+            </m.div>
         </section>
     );
 };

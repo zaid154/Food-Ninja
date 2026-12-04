@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import UserContext from "./Usercontext";
 import { API_BASE_URL } from "../utils/Constants";
+import { AnimatePresence, FN_SPRING, m } from "./MotionPrimitives";
 
 const ISSUE_OPTIONS = [
   {
@@ -87,12 +88,11 @@ const OrderHelpModal = ({ order, isOpen, onClose }) => {
     if (order?.phone || user?.phone) setPhone(order?.phone || user?.phone || "");
   }, [order, user]);
 
-  if (!isOpen || !order) return null;
-
-  const currentOption = ISSUE_OPTIONS.find((opt) => opt.id === issueCategory) || ISSUE_OPTIONS[0];
+  const currentOption = order ? (ISSUE_OPTIONS.find((opt) => opt.id === issueCategory) || ISSUE_OPTIONS[0]) : ISSUE_OPTIONS[0];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!order) return;
     if (!name.trim() || !email.trim() || !message.trim()) {
       setErrorMsg("Please fill in your name, email, and description.");
       return;
@@ -143,11 +143,25 @@ const OrderHelpModal = ({ order, isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div
-        className="relative w-full max-w-xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && order && (
+        <m.div
+          key="order-help-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto"
+          onClick={resetAndClose}
+        >
+          <m.div
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={FN_SPRING}
+            className="relative w-full max-w-xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-8"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
@@ -399,8 +413,10 @@ const OrderHelpModal = ({ order, isOpen, onClose }) => {
             </div>
           </form>
         )}
-      </div>
-    </div>
+          </m.div>
+        </m.div>
+      )}
+    </AnimatePresence>
   );
 };
 

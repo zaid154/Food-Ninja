@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { clearWishlist } from "../utils/wishlistSlice";
 import DishCard from "./DishCard";
+import { FN_EASE, StaggerGrid, StaggerItem, m } from "./MotionPrimitives";
 
 const WishlistPage = () => {
     const wishlistItems = useSelector((store) => store.wishlist.item);
@@ -11,8 +12,13 @@ const WishlistPage = () => {
     if (wishlistItems.length === 0) {
         return (
             <section className="flex min-h-[70vh] items-center justify-center bg-gray-50 px-4 py-12">
-                <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-4">
+                <m.div
+                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.35, ease: FN_EASE }}
+                    className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm"
+                >
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-4 fn-float-gentle">
                         <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />
                         </svg>
@@ -26,12 +32,12 @@ const WishlistPage = () => {
                     <div className="mt-6 flex justify-center">
                         <Link
                             to="/"
-                            className="rounded-lg bg-emerald-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-700"
+                            className="rounded-lg bg-emerald-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
                         >
                             Explore Food Menu
                         </Link>
                     </div>
-                </div>
+                </m.div>
             </section>
         );
     }
@@ -60,11 +66,13 @@ const WishlistPage = () => {
                 </div>
 
                 {/* Uniform Responsive Dishes Grid reusing standard DishCard */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <StaggerGrid immediate stagger={0.05} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     {wishlistItems.map((item) => (
-                        <DishCard key={item.id} data={item} />
+                        <StaggerItem key={item.id}>
+                            <DishCard data={item} />
+                        </StaggerItem>
                     ))}
-                </div>
+                </StaggerGrid>
             </div>
         </section>
     );

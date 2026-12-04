@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Header from "../Header";
 import store from "../../utils/Store";
 import { Provider } from "react-redux";
@@ -29,4 +29,26 @@ test("Cart link test", () => {
 
   const cartLink = screen.getByText(/Cart/i);
   expect(cartLink).toBeInTheDocument();
+});
+
+test("Header toggles sticky scroll shadow state on vertical scroll", () => {
+  Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
+  const { container } = render(
+    <BrowserRouter>
+      <Provider store={store}>
+        <Header />
+      </Provider>
+    </BrowserRouter>
+  );
+
+  const header = container.querySelector("header");
+  expect(header).toHaveAttribute("data-scrolled", "false");
+
+  window.scrollY = 48;
+  fireEvent.scroll(window);
+  expect(header).toHaveAttribute("data-scrolled", "true");
+
+  window.scrollY = 0;
+  fireEvent.scroll(window);
+  expect(header).toHaveAttribute("data-scrolled", "false");
 });
