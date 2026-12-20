@@ -7,7 +7,7 @@ import { clearCart } from "../../utils/cartSlice";
 import { clearWishlist } from "../../utils/wishlistSlice";
 import { MotionRoot } from "../MotionPrimitives";
 import { ToastProvider } from "../ToastContext";
-import MenuPage, { clearMenuCache } from "../MenuPage";
+import MenuPage from "../MenuPage";
 
 const CATEGORY_THEMES = {
   Biryani: "bg-[#f4faee]",
@@ -45,7 +45,6 @@ const makeDishes = (count, offset = 0, labelPrefix = "Dish") =>
 
 describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
   beforeEach(() => {
-    clearMenuCache();
     appStore.dispatch(clearCart());
     appStore.dispatch(clearWishlist());
   });

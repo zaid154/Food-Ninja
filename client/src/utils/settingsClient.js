@@ -5,7 +5,7 @@ let cachedSettings = null;
 let cacheExpiresAt = 0;
 let inFlightPromise = null;
 
-export const clearSettingsClientCache = () => {
+const clearSettingsClientCache = () => {
   cachedSettings = null;
   cacheExpiresAt = 0;
   inFlightPromise = null;

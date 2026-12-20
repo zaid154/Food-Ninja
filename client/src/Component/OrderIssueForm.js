@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../utils/Constants";
 
-export const ORDER_ISSUE_OPTIONS = [
+const ORDER_ISSUE_OPTIONS = [
   { id: "Delivery Delayed", hint: "Tell us how long you've been waiting or what status you see..." },
   { id: "Missing Item", hint: "Which dish or item was missing from your order?" },
   { id: "Food Quality", hint: "Describe the issue (packaging, temperature, taste, spill)..." },

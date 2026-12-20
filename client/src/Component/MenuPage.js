@@ -8,8 +8,6 @@ import { API_BASE_URL } from "../utils/Constants";
 import { DishCardSkeletonGrid } from "./SharedUI";
 import { AnimatePresence, CAN_USE_IN_VIEW, FN_EASE, RevealSection, m, useSafeReducedMotion } from "./MotionPrimitives";
 
-export const clearMenuCache = () => {};
-
 const MenuPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const prefersReduced = useSafeReducedMotion();

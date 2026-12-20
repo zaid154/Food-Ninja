@@ -240,5 +240,3 @@ const seed = async () => {
 };
 
 if (require.main === module) seed();
-
-module.exports = { defaultCategories, buildSeedUsers, ourSignatureDishes, loadAllFoods };
