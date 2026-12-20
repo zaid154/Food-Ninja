@@ -181,7 +181,7 @@ const Header = () => {
       </AnimatePresence>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 py-3.5">
         <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-          <img src={LOGO} alt={normalizeBrandName(storeSettings?.restaurantName)} className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover shadow-2xs group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300" />
+          <img src={LOGO} alt={normalizeBrandName(storeSettings?.restaurantName)} className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-contain bg-white border border-slate-200/90 ring-2 ring-emerald-500/15 shadow-xs group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500" />
           <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 whitespace-nowrap">
             <BrandWordmark name={storeSettings?.restaurantName} accentClass="text-emerald-600" />
           </span>

@@ -69,7 +69,7 @@ const AuthFormShell = ({
             <img
               src={LOGO}
               alt="Food Ninja"
-              className="h-14 w-14 rounded-full object-cover shadow-xs border border-slate-200 group-hover:scale-105 transition-transform duration-300"
+              className="h-14 w-14 rounded-full object-contain bg-white shadow-xs border border-slate-200 ring-4 ring-emerald-500/10 group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500"
             />
           </Link>
           <h1 className="text-2xl font-black text-slate-900">

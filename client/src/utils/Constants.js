@@ -1,5 +1,9 @@
 import logo from "url:../assets/logo.png";
+import logoBlades from "url:../assets/logo-blades.png";
+import logoStar from "url:../assets/logo-star.png";
 export const LOGO = logo;
+export const LOGO_BLADES = logoBlades;
+export const LOGO_STAR = logoStar;
 
 const defaultUrl =
   typeof window !== "undefined" && window.location.hostname === "localhost"

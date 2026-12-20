@@ -88,7 +88,7 @@ const Footer = () => {
         <StaggerGrid stagger={0.08} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
           <StaggerItem>
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <img src={LOGO} alt={normalizeBrandName(settings.restaurantName)} className="h-10 w-10 rounded-full object-cover p-0.5 bg-white shadow-xs group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300" />
+              <img src={LOGO} alt={normalizeBrandName(settings.restaurantName)} className="h-10 w-10 rounded-full object-contain bg-white ring-2 ring-emerald-400/30 shadow-xs group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500" />
               <span className="font-black text-xl tracking-tight text-white">
                 <BrandWordmark name={settings.restaurantName} accentClass="text-emerald-400" />
               </span>

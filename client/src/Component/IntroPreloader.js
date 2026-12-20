@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_DISH_IMAGE as FALLBACK_DISH_IMAGE, LOGO } from "../utils/Constants";
+import { DEFAULT_DISH_IMAGE as FALLBACK_DISH_IMAGE, LOGO_BLADES, LOGO_STAR } from "../utils/Constants";
 import { AnimatePresence, FN_EASE, m, useSafeReducedMotion } from "./MotionPrimitives";
 
 // Multi-cuisine visuals sourced directly from FoodNinja's existing catalog
@@ -275,23 +275,45 @@ const IntroPreloader = ({ isVisible, isAppReady = true, onComplete }) => {
               transition={{ type: "spring", stiffness: 230, damping: 20 }}
               className="relative z-20 flex flex-col items-center text-center"
             >
-              <div className="relative flex items-center justify-center">
+              <div className="relative flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center rounded-full bg-white border border-emerald-500/20 ring-4 ring-emerald-500/10 p-2.5 sm:p-3 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.14),0_8px_22px_-8px_rgba(16,185,129,0.22)]">
                 <span
                   aria-hidden="true"
-                  className="absolute inset-2 rounded-full bg-emerald-500/10 blur-xl"
+                  className="pointer-events-none absolute -inset-2.5 rounded-full border border-dashed border-emerald-500/25 fn-orbit-slow"
                 />
+                {/* Spinning 4-leaf shuriken blades inside circle */}
                 <img
-                  src={LOGO}
+                  src={LOGO_BLADES}
                   alt="FoodNinja"
-                  className="relative h-28 w-28 sm:h-36 sm:w-36 object-contain mix-blend-multiply drop-shadow-[0_10px_22px_rgba(15,23,42,0.08)]"
+                  className={`relative h-full w-full object-contain ${
+                    prefersReduced ? "" : "fn-shuriken-spin"
+                  }`}
+                />
+                {/* Stationary/pulsing golden center spark */}
+                <img
+                  src={LOGO_STAR}
+                  alt=""
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-2.5 sm:inset-3 h-[calc(100%-1.25rem)] w-[calc(100%-1.25rem)] sm:h-[calc(100%-1.5rem)] sm:w-[calc(100%-1.5rem)] object-contain ${
+                    prefersReduced ? "" : "fn-star-pulse"
+                  }`}
                 />
               </div>
 
               <m.p
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.16, duration: 0.4, ease: FN_EASE }}
+                className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight leading-none"
+              >
+                <span className="text-slate-900">Food</span>
+                <span className="text-emerald-600">Ninja</span>
+              </m.p>
+
+              <m.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25, duration: 0.4, ease: FN_EASE }}
-                className="mt-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-700"
+                className="mt-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500"
               >
                 Multi-Cuisine Kitchen
               </m.p>

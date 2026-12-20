@@ -94,6 +94,26 @@ body {
   }
 }
 
+@keyframes fn-shuriken-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fn-star-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
 .fn-float-slow {
   animation: fn-float-slow 5.5s ease-in-out infinite;
   will-change: transform;
@@ -119,6 +139,18 @@ body {
   will-change: transform;
 }
 
+.fn-shuriken-spin {
+  animation: fn-shuriken-spin 2.2s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.fn-star-pulse {
+  animation: fn-star-pulse 2.2s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -128,7 +160,9 @@ body {
   .fn-float-gentle,
   .fn-float-reverse,
   .fn-orbit-slow,
-  .fn-orbit-reverse {
+  .fn-orbit-reverse,
+  .fn-shuriken-spin,
+  .fn-star-pulse {
     animation: none !important;
   }
 }

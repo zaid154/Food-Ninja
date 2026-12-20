@@ -10,7 +10,7 @@ const AdminLoginPage = ({ adminEmail, setAdminEmail, adminPassword, setAdminPass
       <div className="w-full max-w-md rounded-xl bg-white p-7 sm:p-8 shadow-sm border border-slate-200/90">
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex justify-center mb-3">
-            <img src={LOGO} alt="Food Ninja Admin" className="h-14 w-14 rounded-full object-cover shadow-xs border border-slate-200" />
+            <img src={LOGO} alt="Food Ninja Admin" className="h-14 w-14 rounded-full object-contain bg-white shadow-xs border border-slate-200 ring-4 ring-emerald-500/10" />
           </Link>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
             Food<span className="text-emerald-600">Ninja</span>
