@@ -198,8 +198,8 @@ const CheckoutDeliveryPayment = ({ settings, error, addressState, paymentState }
             </section>
 
             {error && (
-                <div role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                    <span className="text-sm font-bold">⚠</span><span>{error}</span>
+                <div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                    {error}
                 </div>
             )}
         </section>

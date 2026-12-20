@@ -121,15 +121,14 @@ const AdminCustomersPage = (props) => {
         <span className="rounded-lg bg-emerald-50 border border-emerald-200/80 px-3 py-1 font-semibold text-emerald-800">
           Customers: <strong className="text-emerald-950">{users.filter((u) => u.role !== "admin").length}</strong>
         </span>
-        <span className="rounded-lg bg-purple-50 border border-purple-200/80 px-3 py-1 font-semibold text-purple-800">
-          Store Admins: <strong className="text-purple-950">{users.filter((u) => u.role === "admin").length}</strong>
+        <span className="rounded-lg bg-slate-900 px-3 py-1 font-semibold text-white">
+          Store Admins: <strong>{users.filter((u) => u.role === "admin").length}</strong>
         </span>
         <span className="rounded-lg bg-rose-50 border border-rose-200/80 px-3 py-1 font-semibold text-rose-800">
           Blocked: <strong className="text-rose-950">{users.filter((u) => u.isBlocked).length}</strong>
         </span>
       </div>
 
-      {/* Users Table */}
       {loading ? (
         <div className="py-12 text-center text-xs text-slate-400">Loading customers...</div>
       ) : filteredUsers.length === 0 ? (
@@ -171,7 +170,7 @@ const AdminCustomersPage = (props) => {
                       <span
                         className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
                           isAdmin
-                            ? "bg-purple-100 text-purple-800 border border-purple-200"
+                            ? "bg-slate-900 text-white"
                             : "bg-slate-100 text-slate-700 border border-slate-200/60"
                         }`}
                       >
@@ -207,7 +206,7 @@ const AdminCustomersPage = (props) => {
                         <span>Mail</span>
                       </a>
                       {isAdmin ? (
-                        <span className="rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-[10px] font-semibold text-purple-700">Protected</span>
+                        <span className="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-[10px] font-semibold text-slate-600">Protected</span>
                       ) : (
                         <button
                           type="button"

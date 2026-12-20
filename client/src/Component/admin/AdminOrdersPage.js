@@ -214,11 +214,11 @@ const AdminOrdersPage = (props) => {
                           dateBucket === "Today"
                             ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                             : dateBucket === "Yesterday"
-                              ? "border-violet-200 bg-violet-50 text-violet-800"
+                              ? "border-amber-200 bg-amber-50 text-amber-800"
                               : "border-slate-200 bg-slate-100 text-slate-600"
                         }`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${
-                            dateBucket === "Today" ? "bg-emerald-600" : dateBucket === "Yesterday" ? "bg-violet-600" : "bg-slate-500"
+                            dateBucket === "Today" ? "bg-emerald-600" : dateBucket === "Yesterday" ? "bg-amber-600" : "bg-slate-500"
                           }`} />
                           {dateBucket === "Older" && getOrderDate(o)
                             ? getOrderDate(o).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })

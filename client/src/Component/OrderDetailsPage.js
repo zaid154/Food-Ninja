@@ -338,9 +338,6 @@ const OrderDetailsPage = () => {
                                     <p className="text-xs text-slate-400">North Indian, Mughlai, Fast Food • Express Delivery</p>
                                 </div>
                             </div>
-                            <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                                ★ 4.6
-                            </span>
                         </div>
 
                         <div>

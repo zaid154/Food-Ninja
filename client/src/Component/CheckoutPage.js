@@ -85,38 +85,32 @@ const CheckoutPage = () => {
             return;
         }
 
-        // 1. Validate Name
         if (!name.trim() || name.trim().length < 3) {
             setError("Please enter a valid full name (minimum 3 letters).");
             return;
         }
 
-        // 2. Validate Indian Mobile Number (10 digits starting with 6, 7, 8, or 9)
         const cleanPhone = phone.replace(/\D/g, "");
         if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
             setError("Please enter a valid 10-digit mobile number (e.g. 9876543210).");
             return;
         }
 
-        // 3. Validate House / Flat details
         if (!house.trim() || house.trim().length < 2) {
             setError("Please enter a valid Flat / House / Building details (e.g. Flat 302, Tower B).");
             return;
         }
 
-        // 4. Validate Street / Locality
         if (!street.trim() || street.trim().length < 4) {
             setError("Please enter a valid Street / Area / Locality (e.g. Sector 62, MG Road).");
             return;
         }
 
-        // 5. Validate City
         if (!city.trim() || city.trim().length < 3) {
             setError("Please enter a valid City / Town name (e.g. Delhi NCR, Noida).");
             return;
         }
 
-        // 6. Validate 6-digit PIN code
         const cleanPincode = pincode.trim();
         if (!/^[1-9][0-9]{5}$/.test(cleanPincode)) {
             setError("Please enter a valid 6-digit Indian PIN code (e.g. 110001, 201301).");

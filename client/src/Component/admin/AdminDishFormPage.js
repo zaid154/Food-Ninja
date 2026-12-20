@@ -501,7 +501,7 @@ const AdminDishFormPage = () => {
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center p-2 text-center text-slate-400">
-                      <span className="text-[10px]">{imageLoadError ? "⚠️ Image failed to load" : "Paste image link to preview"}</span>
+                      <span className="text-[10px]">{imageLoadError ? "Image failed to load" : "Paste image link to preview"}</span>
                     </div>
                   )}
 

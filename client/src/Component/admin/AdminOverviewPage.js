@@ -7,7 +7,7 @@ const STATUS_BADGES = {
   "Out for Delivery": "bg-sky-50 text-sky-800 border-sky-200",
   Preparing: "bg-amber-50 text-amber-800 border-amber-200",
   Cancelled: "bg-rose-50 text-rose-800 border-rose-200",
-  Placed: "bg-purple-50 text-purple-800 border-purple-200",
+  Placed: "bg-slate-100 text-slate-700 border-slate-200",
 };
 
 const RupeeIcon = () => (
@@ -90,13 +90,12 @@ const AdminOverviewPage = (props) => {
     { label: "Total Revenue", val: `₹${totalRevenue.toLocaleString("en-IN")}`, sub: `${deliveredCount} delivered orders`, to: "/admin/orders", icon: <RupeeIcon />, color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
     { label: "Orders", val: orders.length, sub: `${pendingCount} in progress`, to: "/admin/orders", icon: <OrdersIcon />, color: "text-sky-700 bg-sky-50 border-sky-200" },
     { label: "Dishes", val: foods.length, sub: "In catalog", to: "/admin/foods", icon: <DishesIcon />, color: "text-amber-700 bg-amber-50 border-amber-200" },
-    { label: "Categories", val: categories.length, sub: "Menu groups", to: "/admin/categories", icon: <CategoriesIcon />, color: "text-purple-700 bg-purple-50 border-purple-200" },
+    { label: "Categories", val: categories.length, sub: "Menu groups", to: "/admin/categories", icon: <CategoriesIcon />, color: "text-slate-700 bg-slate-100 border-slate-200" },
     { label: "Inquiries", val: inquiries.length, sub: unresolvedInquiries > 0 ? `${unresolvedInquiries} open` : "All resolved", to: "/admin/inquiries", icon: <InquiriesIcon />, color: "text-rose-700 bg-rose-50 border-rose-200" },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Top Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900">
