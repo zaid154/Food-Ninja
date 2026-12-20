@@ -263,7 +263,7 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     const searchInput = screen.getByRole("searchbox", { name: "Search dishes" });
     fireEvent.change(searchInput, { target: { value: "paneer" } });
     expect(await screen.findByText("Pure Veg Paneer 901")).toBeInTheDocument();
-    expect(screen.getByText("1 Dishes")).toBeInTheDocument();
+    expect(screen.getByText("1 Dish")).toBeInTheDocument();
 
     fireEvent.click(pureVegBtn);
     expect(await screen.findByText("Paneer Dish 801")).toBeInTheDocument();

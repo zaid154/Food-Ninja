@@ -34,6 +34,7 @@ describe("Contact / Help Center Component Tests", () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
+    sessionStorage.clear();
     window.scrollTo = jest.fn();
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: jest.fn(() => Promise.resolve()) },

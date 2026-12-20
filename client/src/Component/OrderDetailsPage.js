@@ -88,8 +88,8 @@ const OrderDetailsPage = () => {
                         return;
                     }
                 }
-            } catch (err) {
-                console.warn("Could not fetch remote order:", err);
+            } catch {
+                // Fall back to locally cached order below
             }
 
             if (isMounted) {
@@ -163,8 +163,8 @@ const OrderDetailsPage = () => {
             if (!res.ok) return;
             dispatch(cancelOrder(order.id));
             setOrder((prev) => (prev ? { ...prev, status: "Cancelled" } : null));
-        } catch (err) {
-            console.error("Failed to cancel order:", err);
+        } catch {
+            // Network failure; order remains unchanged
         } finally {
             setCancelling(false);
         }

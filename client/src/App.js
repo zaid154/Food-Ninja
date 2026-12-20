@@ -33,7 +33,7 @@ import AdminCategoriesPage from "./Component/admin/AdminCategoriesPage";
 import AdminCustomersPage from "./Component/admin/AdminCustomersPage";
 import AdminSettingsPage from "./Component/admin/AdminSettingsPage";
 
-import { createBrowserRouter, RouterProvider, Outlet, useLocation } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, useParams } from "react-router-dom";
 import { Provider } from "react-redux";
 import appStore from "./utils/Store";
 import { AppDialogProvider } from "./Component/AppDialog";
@@ -122,6 +122,11 @@ const App = () => {
   );
 };
 
+const IdRedirect = ({ prefix, suffix = "" }) => {
+  const { id } = useParams();
+  return <Navigate to={`${prefix}/${id}${suffix}`} replace />;
+};
+
 const appRouter = createBrowserRouter([
   {
     path: "/",
@@ -132,12 +137,12 @@ const appRouter = createBrowserRouter([
       { path: "/menu", element: <MenuPage /> },
       { path: "/about", element: <AboutPage /> },
       { path: "/contact", element: <ContactPage /> },
-      { path: "/help", element: <ContactPage /> },
+      { path: "/help", element: <Navigate to="/contact" replace /> },
       { path: "/terms", element: <TermsPage /> },
       { path: "/privacy", element: <PrivacyPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
-      { path: "/signup", element: <RegisterPage /> },
+      { path: "/signup", element: <Navigate to="/register" replace /> },
       { path: "/wishlist", element: <WishlistPage /> },
       { path: "/cart", element: <CartPage /> },
       {
@@ -152,23 +157,23 @@ const appRouter = createBrowserRouter([
       { path: "/order-confirmation/:id", element: <ProtectedRoute><OrderConfirmationPage /></ProtectedRoute> },
       { path: "/orders/:id", element: <ProtectedRoute><OrderDetailsPage /></ProtectedRoute> },
       { path: "/orders/:id/resolution", element: <ProtectedRoute><OrderResolutionPage /></ProtectedRoute> },
-      { path: "/order/:id", element: <ProtectedRoute><OrderDetailsPage /></ProtectedRoute> },
-      { path: "/order/:id/resolution", element: <ProtectedRoute><OrderResolutionPage /></ProtectedRoute> },
-      { path: "/order-resolution/:id", element: <ProtectedRoute><OrderResolutionPage /></ProtectedRoute> },
+      { path: "/order/:id", element: <IdRedirect prefix="/orders" /> },
+      { path: "/order/:id/resolution", element: <IdRedirect prefix="/orders" suffix="/resolution" /> },
+      { path: "/order-resolution/:id", element: <IdRedirect prefix="/orders" suffix="/resolution" /> },
       {
         path: "/admin",
         element: <AdminLayout />,
         children: [
           { index: true, element: <AdminOverviewPage /> },
-          { path: "overview", element: <AdminOverviewPage /> },
+          { path: "overview", element: <Navigate to="/admin" replace /> },
           { path: "orders", element: <AdminOrdersPage /> },
           { path: "foods", element: <AdminDishesPage /> },
           { path: "foods/new", element: <AdminDishFormPage /> },
-          { path: "foods/add", element: <AdminDishFormPage /> },
+          { path: "foods/add", element: <Navigate to="/admin/foods/new" replace /> },
           { path: "foods/edit/:id", element: <AdminDishFormPage /> },
-          { path: "dishes", element: <AdminDishesPage /> },
-          { path: "dishes/new", element: <AdminDishFormPage /> },
-          { path: "dishes/edit/:id", element: <AdminDishFormPage /> },
+          { path: "dishes", element: <Navigate to="/admin/foods" replace /> },
+          { path: "dishes/new", element: <Navigate to="/admin/foods/new" replace /> },
+          { path: "dishes/edit/:id", element: <IdRedirect prefix="/admin/foods/edit" /> },
           { path: "categories", element: <AdminCategoriesPage /> },
           { path: "customers", element: <AdminCustomersPage /> },
           { path: "settings", element: <AdminSettingsPage /> },
@@ -176,8 +181,8 @@ const appRouter = createBrowserRouter([
         ]
       },
       { path: "/restaurant/:id", element: <DishPage /> },
-      { path: "/food/:id", element: <DishPage /> },
-      { path: "/dish/:id", element: <DishPage /> }
+      { path: "/food/:id", element: <IdRedirect prefix="/restaurant" /> },
+      { path: "/dish/:id", element: <IdRedirect prefix="/restaurant" /> }
     ]
   }
 ]);

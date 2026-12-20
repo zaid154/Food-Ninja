@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, useOutletContext } from "react-router-dom";
-import AdminDropdown from "./AdminDropdown";
 import { API_BASE_URL } from "../../utils/Constants";
 import { authFetch } from "../../utils/authClient";
 import { useAppDialog } from "../AppDialog";
@@ -71,8 +70,8 @@ const AdminDishFormPage = () => {
             const data = await res.json();
             existing = data.recipe || data.food || data;
           }
-        } catch (err) {
-          console.error("Failed to fetch food details:", err);
+        } catch {
+          // Leave form empty if dish lookup fails
         }
       }
 
@@ -270,29 +269,44 @@ const AdminDishFormPage = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <AdminDropdown
-                variant="dish"
-                label="Category *"
-                sublabel="Menu section"
-                value={foodForm.category}
-                options={availableCategories}
-                onChange={(cat) => setFoodForm({ ...foodForm, category: cat })}
-                placeholder="Select Category"
-              />
+              <label className="block">
+                <span className="block font-bold text-slate-700 mb-1 text-[11px]">Category *</span>
+                <select
+                  required
+                  value={foodForm.category}
+                  onChange={(e) => setFoodForm({ ...foodForm, category: e.target.value })}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500 cursor-pointer"
+                >
+                  <option value="">Select Category</option>
+                  {availableCategories.map((cat) => {
+                    const val = typeof cat === "string" ? cat : cat.name || cat.value;
+                    return (
+                      <option key={val} value={val}>
+                        {val}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
 
-              <AdminDropdown
-                variant="dish"
-                label="Cuisine / Origin *"
-                sublabel="Regional style"
-                value={foodForm.cuisine}
-                options={localCuisines}
-                onChange={(c) => setFoodForm({ ...foodForm, cuisine: c })}
-                allowAdd={true}
-                onAddOption={(newCuisine) => setLocalCuisines((prev) => Array.from(new Set([newCuisine, ...prev])))}
-                addLabel="Add New Cuisine"
-                addPlaceholder="Type cuisine (e.g. Awadhi, Japanese)"
-                placeholder="Select Cuisine"
-              />
+              <label className="block">
+                <span className="block font-bold text-slate-700 mb-1 text-[11px]">Cuisine / Origin *</span>
+                <input
+                  type="text"
+                  required
+                  list="fn-cuisine-options"
+                  value={foodForm.cuisine}
+                  onChange={(e) => setFoodForm({ ...foodForm, cuisine: e.target.value })}
+                  placeholder="Select or type cuisine"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500"
+                />
+                <datalist id="fn-cuisine-options">
+                  {localCuisines.map((c) => {
+                    const val = typeof c === "string" ? c : c.label || c.value;
+                    return <option key={val} value={val} />;
+                  })}
+                </datalist>
+              </label>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
@@ -512,7 +526,7 @@ const AdminDishFormPage = () => {
                 rows={3}
                 value={foodForm.description}
                 onChange={(e) => setFoodForm({ ...foodForm, description: e.target.value })}
-                placeholder="Authentic dish prepared fresh with traditional herbs and premium ingredients."
+                placeholder="Short description of the dish, main ingredients, and spice level."
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-emerald-500 resize-none leading-relaxed"
               />
             </div>

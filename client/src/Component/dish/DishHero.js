@@ -1,0 +1,235 @@
+import { Link } from "react-router-dom";
+import { FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "../MotionPrimitives";
+import { VegBadge } from "../SharedUI";
+
+const DishHero = ({
+  product,
+  mainDishImg,
+  isVegDish,
+  isLiked,
+  onLike,
+  displayRating,
+  hasNumericRating,
+  ratingCountLabel,
+  prepTimeText,
+  portionOptions,
+  portionKey,
+  selectedPortionOption,
+  onSelectPortion,
+  price,
+  cartQty,
+  onAddToCart,
+  onRemoveFromCart,
+}) => (
+  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-7">
+    <m.div
+      initial={{ opacity: 0, scale: 0.97, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: FN_EASE }}
+      className="lg:col-span-6 w-full lg:sticky lg:top-24"
+    >
+      <div className="relative w-full h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-sm group hover:shadow-md hover:border-emerald-300/80 transition-all duration-300">
+        <img
+          src={mainDishImg}
+          alt={product.name}
+          className={`h-full w-full ${
+            product.imageFit === "contain" ? "object-contain p-4 bg-slate-50" : "object-cover"
+          } transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100`}
+        />
+        <m.button
+          type="button"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.86 }}
+          transition={FN_SPRING_BOUNCY}
+          onClick={onLike}
+          className={`absolute right-3.5 top-3.5 sm:right-4 sm:top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs shadow-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+            isLiked ? "text-rose-500" : "text-slate-400 hover:text-rose-500"
+          }`}
+          title="Save to favorites"
+          aria-label="Wishlist"
+          aria-pressed={isLiked}
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill={isLiked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />
+          </svg>
+        </m.button>
+      </div>
+    </m.div>
+
+    <m.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, delay: 0.06, ease: FN_EASE }}
+      className="lg:col-span-6 flex flex-col space-y-3"
+    >
+      <div className="flex flex-wrap items-center gap-2.5">
+        <VegBadge isVeg={isVegDish} showLabel size="md" />
+        {(product.cuisine || product.category) && (
+          <span className="text-xs font-semibold text-slate-500">
+            {product.cuisine && product.category ? `${product.cuisine} · ${product.category}` : product.cuisine || product.category}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight">{product.name}</h1>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mt-2 text-[11px]">
+          <div className="inline-flex items-center gap-1 font-bold text-white bg-emerald-700 px-2 py-0.5 rounded-md text-[11px] shadow-2xs">
+            <span>{displayRating}</span>
+            {hasNumericRating && (
+              <svg className="h-2.5 w-2.5 fill-current text-white" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            )}
+          </div>
+          <span className="text-slate-600 font-medium">{ratingCountLabel}</span>
+          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-100 px-2 py-0.5 text-emerald-800 font-semibold">
+            {prepTimeText} prep &amp; delivery
+          </span>
+          {product.caloriesPerServing && (
+            <span className="inline-flex items-center gap-1 text-slate-700 font-semibold bg-slate-100/90 border border-slate-200/70 px-2 py-0.5 rounded-md">
+              <svg viewBox="0 0 24 24" className="h-3 w-3 text-amber-500" fill="currentColor" aria-hidden="true">
+                <path d="M12 2c.5 2.5 3 4.5 3 8a6 6 0 1 1-12 0c0-3.5 2.5-5.5 3-8a3 3 0 0 0 6 0z" />
+              </svg>
+              <span>{product.caloriesPerServing} kcal</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+        {product.description || "Freshly prepared to order in our kitchen."}
+      </p>
+
+      {portionOptions.length > 0 && (
+        <fieldset className="rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-2xs">
+          <legend className="px-1.5 text-[11px] font-bold text-slate-800">Choose portion</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {portionOptions.map((opt) => {
+              const active = portionKey === opt.value;
+              return (
+                <m.button
+                  key={opt.value}
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => onSelectPortion(opt.value)}
+                  aria-pressed={active}
+                  className={`relative rounded-lg border px-2 py-2 text-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                    active ? "border-transparent text-emerald-950" : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/30"
+                  }`}
+                >
+                  {active && (
+                    <m.span
+                      layoutId="dish-portion-indicator"
+                      transition={FN_SPRING}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-lg border-2 border-emerald-600 bg-emerald-50/80 shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10 block text-[11px] font-bold whitespace-nowrap">{opt.label}</span>
+                  <span className="relative z-10 mt-0.5 block text-xs font-black tabular-nums">₹{opt.price}</span>
+                </m.button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      <div className="bg-slate-50/90 rounded-xl p-3 border border-slate-200/80 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <m.span
+              key={price}
+              initial={{ opacity: 0.55, y: -3 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className="text-2xl font-black text-slate-900 tracking-tight tabular-nums"
+            >
+              ₹{price}
+            </m.span>
+            {product.hasPortions && selectedPortionOption && (
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 whitespace-nowrap shrink-0">
+                {selectedPortionOption.label}
+              </span>
+            )}
+            {(!product.hasPortions || portionKey === "Full") && Number(product.originalPrice) > price && (
+              <>
+                <span className="text-sm font-semibold text-slate-400 line-through">₹{product.originalPrice}</span>
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full whitespace-nowrap">
+                  {Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF
+                </span>
+              </>
+            )}
+          </div>
+          <span className="text-[11px] font-medium text-slate-400 whitespace-nowrap">GST &amp; packaging at checkout</span>
+        </div>
+
+        {product.inStock === false ? (
+          <div className="flex items-center justify-center rounded-lg bg-slate-200 text-slate-500 px-4 py-2.5 text-xs font-bold shadow-xs">
+            Currently Sold Out
+          </div>
+        ) : cartQty > 0 ? (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-2 w-24 shrink-0 shadow-2xs">
+                <button type="button" onClick={onRemoveFromCart} className="text-base font-bold text-slate-500 hover:text-slate-900 cursor-pointer leading-none" title="Remove one" aria-label="Decrease quantity">
+                  −
+                </button>
+                <m.span key={cartQty} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={FN_SPRING_BOUNCY} className="text-sm font-black text-slate-900 select-none tabular-nums">
+                  {cartQty}
+                </m.span>
+                <button type="button" onClick={onAddToCart} className="text-base font-bold text-slate-500 hover:text-slate-900 cursor-pointer leading-none" title="Add one more" aria-label="Increase quantity">
+                  +
+                </button>
+              </div>
+              <span className="text-xs font-semibold text-slate-600">
+                {cartQty}{" "}
+                {selectedPortionOption
+                  ? `${selectedPortionOption.label.replace(" Plate", "")} ${cartQty === 1 ? "Plate" : "Plates"} in cart`
+                  : "in cart"}
+              </span>
+            </div>
+            <Link to="/cart" className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline whitespace-nowrap">
+              View Cart →
+            </Link>
+          </div>
+        ) : (
+          <m.button
+            type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={onAddToCart}
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#137947] hover:bg-[#0e5c36] text-white px-4 py-2.5 text-xs font-bold shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transform-none"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span>{selectedPortionOption ? `Add ${selectedPortionOption.label} to Cart` : "Add to Cart"}</span>
+          </m.button>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-slate-200/70 bg-[#fbfdfb] p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-700">
+        {[
+          { title: "Cooked Fresh", sub: "Prepared on order" },
+          { title: "Est. Delivery", sub: prepTimeText },
+          { title: "Sealed Packaging", sub: "Food-grade containers" },
+        ].map((b) => (
+          <div key={b.title} className="flex items-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 shrink-0 text-[11px] font-bold">
+              ✓
+            </div>
+            <div className="leading-tight min-w-0">
+              <div className="text-[11px] font-bold text-slate-900">{b.title}</div>
+              <div className="text-[10px] text-slate-500">{b.sub}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </m.div>
+  </div>
+);
+
+export default DishHero;

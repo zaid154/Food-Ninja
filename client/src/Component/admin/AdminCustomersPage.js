@@ -23,8 +23,8 @@ const AdminCustomersPage = (props) => {
       if (data.users) {
         setUsers(data.users);
       }
-    } catch (err) {
-      console.error("Failed to fetch users:", err);
+    } catch {
+      // Request failed; UI displays current list state
     } finally {
       setLoading(false);
     }

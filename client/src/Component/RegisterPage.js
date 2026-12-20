@@ -54,8 +54,7 @@ const RegisterPage = () => {
       } else {
         setError(data.message || "Registration failed. Please try a different email.");
       }
-    } catch (err) {
-      console.error("Registration error:", err);
+    } catch {
       setError("Unable to connect to server. Please check your network connection.");
     } finally {
       setSubmitting(false);

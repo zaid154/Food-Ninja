@@ -73,8 +73,7 @@ const LoginPage = () => {
       } else {
         setError(data.message || "Invalid email or password. Please check your credentials.");
       }
-    } catch (err) {
-      console.error("Login error:", err);
+    } catch {
       setError("Unable to connect to server. Please check your network connection.");
     } finally {
       setSubmitting(false);

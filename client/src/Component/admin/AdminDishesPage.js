@@ -88,7 +88,7 @@ const AdminDishesPage = (props) => {
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Live authentic catalog across {availableCategories.length} categories. Toggle real-time kitchen availability or edit specifications.
+              Catalog across {availableCategories.length} categories. Toggle dish availability or edit details.
             </p>
           </div>
 

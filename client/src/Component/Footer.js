@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LOGO } from "../utils/Constants";
+import { DEFAULT_STORE_SETTINGS, LOGO } from "../utils/Constants";
 import { BrandWordmark, normalizeBrandName } from "../utils/brand";
 import { FN_SPRING_BOUNCY, RevealSection, StaggerGrid, StaggerItem, m } from "./MotionPrimitives";
 import { useStoreSettings } from "./SharedUI";
@@ -60,11 +60,11 @@ const SOCIAL_LINKS = [
 
 const Footer = () => {
   const [settings] = useStoreSettings({
-    restaurantName: "Food Ninja",
-    fssaiNumber: "10020011000123",
-    gstinNumber: "07AAAAF1234A1Z5",
-    storeAddress: "Shop 12, Food Street, Sector 62, Delhi NCR",
-    storePhone: "+91 98765 43210",
+    restaurantName: DEFAULT_STORE_SETTINGS.restaurantName,
+    fssaiNumber: DEFAULT_STORE_SETTINGS.fssaiNumber,
+    gstinNumber: DEFAULT_STORE_SETTINGS.gstinNumber,
+    storeAddress: DEFAULT_STORE_SETTINGS.storeAddress,
+    storePhone: DEFAULT_STORE_SETTINGS.storePhone,
   });
 
   const renderLinksColumn = (title, links) => (
@@ -132,7 +132,7 @@ const Footer = () => {
           <div>
             <p>© {new Date().getFullYear()} {normalizeBrandName(settings.restaurantName)}. All rights reserved.</p>
             <p className="text-[10px] text-slate-400 mt-1 font-mono">
-              FSSAI Lic. No: {settings.fssaiNumber || "10020011000123"} • GSTIN: {settings.gstinNumber || "07AAAAF1234A1Z5"}
+              FSSAI Lic. No: {settings.fssaiNumber || DEFAULT_STORE_SETTINGS.fssaiNumber} • GSTIN: {settings.gstinNumber || DEFAULT_STORE_SETTINGS.gstinNumber}
             </p>
           </div>
           <div className="text-center sm:text-right">

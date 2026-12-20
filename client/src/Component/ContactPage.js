@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { API_BASE_URL } from "../utils/Constants";
+import { API_BASE_URL, DEFAULT_STORE_SETTINGS } from "../utils/Constants";
 import { normalizeBrandName } from "../utils/brand";
-import { AnimatePresence, CollapseSection, FN_EASE, FN_SPRING_BOUNCY, RevealSection, m } from "./MotionPrimitives";
+import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
 import { InlineSpinner, SafeLink, useStoreSettings } from "./SharedUI";
 import { useToast } from "./ToastContext";
+import ContactInfoCards from "./contact/ContactInfoCards";
+import ContactFaqSection from "./contact/ContactFaqSection";
+
+const GITHUB_CACHE_KEY = "fn_founder_github_profile";
 
 const buildFaqs = (brandName, supportEmail) => [
   {
@@ -107,72 +111,6 @@ const ContactInputField = ({ id, label, required, type = "text", value, onChange
   </div>
 );
 
-const ContactInfoRow = ({ icon, title, action, children }) => (
-  <div className="flex items-start gap-3">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700">
-      {icon}
-    </span>
-    <div className="min-w-0 flex-1">
-      {action ? (
-        <div className="flex items-center justify-between gap-2">
-          <strong className="text-slate-900 font-bold">{title}</strong>
-          {action}
-        </div>
-      ) : (
-        <strong className="text-slate-900 block font-bold">{title}</strong>
-      )}
-      {children}
-    </div>
-  </div>
-);
-
-const CopyButton = ({ copied, label, onClick }) => (
-  <div className="relative shrink-0">
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Copy ${label}`}
-      title={`Copy ${label}`}
-      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
-        copied
-          ? "border-emerald-500 bg-emerald-600 text-white shadow-2xs"
-          : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-      }`}
-    >
-      {copied ? (
-        <>
-          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-          <span>Copied!</span>
-        </>
-      ) : (
-        <>
-          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span>Copy</span>
-        </>
-      )}
-    </button>
-    <AnimatePresence>
-      {copied && (
-        <m.span
-          role="status"
-          initial={{ opacity: 0, y: 4, scale: 0.92 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 2, scale: 0.92 }}
-          transition={{ duration: 0.16, ease: FN_EASE }}
-          className="pointer-events-none absolute -top-7 right-0 whitespace-nowrap rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm"
-        >
-          Copied!
-        </m.span>
-      )}
-    </AnimatePresence>
-  </div>
-);
-
 const ContactPage = () => {
   const { showToast } = useToast();
   const [profile, setProfile] = useState(null);
@@ -199,12 +137,12 @@ const ContactPage = () => {
 
   const [storeSettings] = useStoreSettings({
     restaurantName: "FoodNinja",
-    fssaiNumber: "10020011000123",
-    gstinNumber: "07AAAAF1234A1Z5",
-    storeAddress: "Shop 12, Food Street, Sector 62, Delhi NCR",
-    storePhone: "+91 98765 43210",
-    storeEmail: "support@foodninja.com",
-    operatingHoursText: "6:00 AM – 8:00 PM",
+    fssaiNumber: DEFAULT_STORE_SETTINGS.fssaiNumber,
+    gstinNumber: DEFAULT_STORE_SETTINGS.gstinNumber,
+    storeAddress: DEFAULT_STORE_SETTINGS.storeAddress,
+    storePhone: DEFAULT_STORE_SETTINGS.storePhone,
+    storeEmail: DEFAULT_STORE_SETTINGS.storeEmail,
+    operatingHoursText: DEFAULT_STORE_SETTINGS.operatingHoursText,
   });
 
   useEffect(() => {
@@ -218,10 +156,26 @@ const ContactPage = () => {
         message: prev.message || `Assistance requested for Order #${activeOrderId}: `,
       }));
     }
-    fetch("https://api.github.com/users/zaid154")
-      .then((res) => res.json())
-      .then((data) => setProfile(data))
-      .catch(() => {});
+    let cachedProfile = null;
+    try {
+      const raw = sessionStorage.getItem(GITHUB_CACHE_KEY);
+      if (raw) cachedProfile = JSON.parse(raw);
+    } catch {}
+
+    if (cachedProfile) {
+      setProfile(cachedProfile);
+    } else {
+      fetch("https://api.github.com/users/zaid154")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          setProfile(data);
+          try {
+            sessionStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify(data));
+          } catch {}
+        })
+        .catch(() => {});
+    }
 
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -326,13 +280,7 @@ const ContactPage = () => {
         setErrorMsg(data.message || "Failed to submit. Please try again.");
       }
     } catch {
-      setSubmitted(true);
-      resetFormState();
-      showToast({
-        title: "Ticket Submitted",
-        message: `${brandName} Support has logged your inquiry.`,
-        variant: "cart",
-      });
+      setErrorMsg("Unable to reach the server right now. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -353,15 +301,11 @@ const ContactPage = () => {
               Help Center & Customer Support
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              {brandName} Customer Care • 24/7 Priority Resolution Desk
+              {brandName} Customer Care • Mon–Sun, {storeSettings.operatingHoursText || DEFAULT_STORE_SETTINGS.operatingHoursText}
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full bg-[#f4faee] border border-emerald-200/90 px-3.5 py-1.5 text-xs font-bold text-emerald-800 self-start sm:self-auto shadow-2xs">
-            <span className="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
-            </span>
-            <span>Support Online • Avg Response &lt; 2 hrs</span>
+            <span>Avg Response &lt; 2 hrs</span>
           </div>
         </m.div>
 
@@ -579,233 +523,22 @@ const ContactPage = () => {
             </div>
           </m.div>
 
-          {/* Right Info + Legal Column Balanced to Match Ticket Form Height */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-5">
-            <m.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.12, ease: FN_EASE }}
-              className="flex-1 rounded-2xl border border-slate-200/80 bg-[#f8fafc] p-6 shadow-sm shadow-slate-900/[0.02] hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300/80 transition-all duration-300 motion-reduce:transform-none"
-            >
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-700 text-white text-xs font-black shadow-2xs">
-                  FN
-                </span>
-                <div>
-                  <h3 className="text-sm font-black text-slate-900">
-                    {brandName} Restaurant & Kitchen
-                  </h3>
-                  <p className="text-[11px] text-slate-400">Direct Restaurant Food Delivery</p>
-                </div>
-              </div>
-
-              <div className="mt-4 space-y-3.5 text-xs text-slate-600 border-t border-slate-200/70 pt-4">
-                <ContactInfoRow
-                  title="Kitchen & Outlet Address"
-                  icon={
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                  }
-                >
-                  <span className="text-slate-500 leading-relaxed">
-                    {storeSettings.storeAddress || "Shop 12, Food Street, Sector 62, Delhi NCR"}
-                  </span>
-                </ContactInfoRow>
-
-                <ContactInfoRow
-                  title="Kitchen & Helpline Phone"
-                  icon={
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                    </svg>
-                  }
-                  action={
-                    <CopyButton
-                      copied={copiedField === "phone"}
-                      label="phone number"
-                      onClick={() => handleCopy("phone", supportPhone, "Helpline Number")}
-                    />
-                  }
-                >
-                  <a href={`tel:${supportPhone.replace(/\s/g, "")}`} className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5">
-                    {supportPhone}
-                  </a>
-                  <span className="text-[10px] text-slate-400 block mt-0.5">
-                    Kitchen Hours: {storeSettings.operatingHoursText ? `Mon–Sun, ${storeSettings.operatingHoursText}` : "Mon–Sun, 9:00 AM – 11:30 PM"}
-                  </span>
-                </ContactInfoRow>
-
-                <ContactInfoRow
-                  title="Priority Customer Support"
-                  icon={
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                  }
-                  action={
-                    <CopyButton
-                      copied={copiedField === "email"}
-                      label="support email"
-                      onClick={() => handleCopy("email", supportEmail, "Support Email")}
-                    />
-                  }
-                >
-                  <a href={`mailto:${supportEmail}`} className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5 break-all">
-                    {supportEmail}
-                  </a>
-                </ContactInfoRow>
-
-                <ContactInfoRow
-                  title="Food Safety & Compliance"
-                  icon={
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="m9 12 2 2 4-4" />
-                    </svg>
-                  }
-                >
-                  <span className="text-slate-500 font-mono text-[11px] leading-relaxed block mt-0.5">
-                    FSSAI Lic. No. {storeSettings.fssaiNumber || "10020011000123"} • GSTIN: {storeSettings.gstinNumber || "07AAAAF1234A1Z5"}
-                  </span>
-                </ContactInfoRow>
-              </div>
-
-              {profile && (
-                <div className="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-3 group/dev">
-                  <img
-                    src={profile.avatar_url}
-                    alt={profile.name || "Mohd Zaid"}
-                    className="h-10 w-10 rounded-full object-cover border-2 border-emerald-500 shadow-2xs transition-transform duration-300 group-hover/dev:scale-105"
-                  />
-                  <div className="text-xs min-w-0">
-                    <p className="font-bold text-slate-900 truncate">{profile.name || "Mohd Zaid"}</p>
-                    <a
-                      href={profile.html_url || "https://github.com/zaid154"}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Engineering Lead • github.com/zaid154</span>
-                    </a>
-                  </div>
-                </div>
-              )}
-            </m.div>
-
-            <m.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.18, ease: FN_EASE }}
-              className="rounded-2xl border border-slate-200/80 bg-[#f8fafc] p-5 shadow-sm shadow-slate-900/[0.02] hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300/80 transition-all duration-300 space-y-2.5 motion-reduce:transform-none"
-            >
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">
-                Legal & Compliance Documents
-              </h4>
-              {[
-                { to: "/terms", label: "Terms & Conditions of Service" },
-                { to: "/privacy", label: "Privacy & Data Protection Policy" },
-              ].map((doc) => (
-                <SafeLink
-                  key={doc.to}
-                  to={doc.to}
-                  className="group flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-400 hover:bg-emerald-50/35 hover:shadow-xs active:scale-[0.99] transition-all duration-200 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 transition-colors duration-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                      </svg>
-                    </span>
-                    <span className="group-hover:text-emerald-950 transition-colors duration-200">{doc.label}</span>
-                  </span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4 text-emerald-700 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.3"
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
-                  </svg>
-                </SafeLink>
-              ))}
-            </m.div>
-          </div>
+          <ContactInfoCards
+            brandName={brandName}
+            storeSettings={storeSettings}
+            supportPhone={supportPhone}
+            supportEmail={supportEmail}
+            copiedField={copiedField}
+            onCopy={handleCopy}
+            profile={profile}
+          />
         </div>
 
-        {/* Customer Support Knowledge Base (Scroll Reveal + Animated Accordion) */}
-        <RevealSection
-          y={22}
-          duration={0.5}
-          className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm shadow-slate-900/[0.02]"
-        >
-          <div className="mb-6">
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-700">
-              Frequently Asked Questions
-            </span>
-            <h2 className="mt-1 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Customer Support Knowledge Base
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Quick answers to common order, cancellation, and refund questions.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {faqs.map((faq, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div
-                  key={faq.q}
-                  className={`rounded-xl border overflow-hidden transition-all duration-250 ${
-                    isOpen
-                      ? "border-emerald-400 bg-emerald-50/20 shadow-xs shadow-emerald-950/5"
-                      : "border-slate-200/80 bg-white hover:border-slate-300 hover:shadow-2xs"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between p-4 text-left text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600"
-                  >
-                    <span className={isOpen ? "text-emerald-950" : ""}>{faq.q}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`ml-3 relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
-                        isOpen
-                          ? "bg-emerald-600 text-white shadow-2xs"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      <span className="h-[1.8px] w-2.5 rounded-full bg-current" />
-                      <span
-                        className={`absolute h-2.5 w-[1.8px] rounded-full bg-current transition-transform duration-200 ease-out motion-reduce:transition-none ${
-                          isOpen ? "rotate-90 scale-0" : "rotate-0 scale-100"
-                        }`}
-                      />
-                    </span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <CollapseSection
-                        duration={0.24}
-                        className="border-t border-emerald-100 bg-slate-50/50"
-                      >
-                        <div className="px-4 pb-4 pt-3 text-xs text-slate-600 leading-relaxed">{faq.a}</div>
-                      </CollapseSection>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </RevealSection>
+        <ContactFaqSection
+          faqs={faqs}
+          openFaq={openFaq}
+          onToggleFaq={(next) => setOpenFaq(next)}
+        />
       </div>
     </div>
   );

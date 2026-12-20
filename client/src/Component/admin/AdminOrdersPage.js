@@ -3,7 +3,6 @@ import { useOutletContext } from "react-router-dom";
 import { DEFAULT_DISH_IMAGE } from "../../utils/Constants";
 import { VegBadge } from "../SharedUI";
 import OrderInvoiceModal from "./OrderInvoiceModal";
-import AdminDropdown from "./AdminDropdown";
 
 const STATUSES = ["All", "Placed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
 const ORDER_STATUS_OPTIONS = STATUSES.filter((status) => status !== "All").map((status) => ({ value: status, label: status }));
@@ -115,20 +114,36 @@ const AdminOrdersPage = (props) => {
           <p className="mt-1 text-xs text-slate-500">Recent orders first · Use the date filter to find a previous day</p>
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3 xl:w-[700px]">
-          <AdminDropdown
-            label="DATE"
-            value={selectedDate}
-            options={dateOptions}
-            onChange={(value) => { setSelectedDate(value); setPage(1); }}
-          />
+        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3 xl:w-[680px]">
+          <label className="block text-[10px] font-bold text-slate-500">
+            DATE
+            <select
+              value={selectedDate}
+              onChange={(e) => { setSelectedDate(e.target.value); setPage(1); }}
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 cursor-pointer"
+            >
+              {dateOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label} ({opt.count})
+                </option>
+              ))}
+            </select>
+          </label>
 
-          <AdminDropdown
-            label="STATUS"
-            value={selectedStatus}
-            options={statusOptions}
-            onChange={(value) => { setSelectedStatus(value); setPage(1); }}
-          />
+          <label className="block text-[10px] font-bold text-slate-500">
+            STATUS
+            <select
+              value={selectedStatus}
+              onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 cursor-pointer"
+            >
+              {statusOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label} ({opt.count})
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label className="block text-[10px] font-bold text-slate-500">
             SEARCH
@@ -286,14 +301,11 @@ const AdminOrdersPage = (props) => {
                     <p className="text-[10px] text-slate-400">{o.payment}</p>
                   </td>
                   <td className="py-3.5 align-top text-right space-y-1.5">
-                    <AdminDropdown
-                      label={null}
+                    <select
+                      aria-label={`Order ${o.id} status`}
                       value={o.status}
-                      options={ORDER_STATUS_OPTIONS}
-                      onChange={(status) => onUpdateStatus(o.id, status)}
-                      compact
-                      portal
-                      triggerClassName={`ml-auto w-full max-w-[140px] shadow-2xs ${
+                      onChange={(e) => onUpdateStatus(o.id, e.target.value)}
+                      className={`ml-auto block w-full max-w-[140px] rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none transition cursor-pointer shadow-2xs ${
                         o.status === "Delivered"
                           ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                           : o.status === "Cancelled"
@@ -304,7 +316,13 @@ const AdminOrdersPage = (props) => {
                                 ? "border-amber-300 bg-amber-50 text-amber-800"
                                 : "border-slate-300 bg-white text-slate-800"
                       }`}
-                    />
+                    >
+                      {ORDER_STATUS_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value} className="bg-white text-slate-800">
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
 
                     <div className="flex justify-end">
                       <button

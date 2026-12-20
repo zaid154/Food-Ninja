@@ -65,20 +65,6 @@ const enhanceCategoryImage = (url) => {
   return url.includes("images.unsplash.com") ? url.replace(/([?&])w=\d+/, "$1w=420") : url;
 };
 
-const HOME_CACHE_KEY = "foodninja:home:v2";
-
-const readHomeCache = () => {
-  try {
-    const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
-    return {
-      dishes: Array.isArray(cached?.dishes) ? cached.dishes : [],
-      categories: Array.isArray(cached?.categories) ? cached.categories : [],
-    };
-  } catch {
-    return { dishes: [], categories: [] };
-  }
-};
-
 const HomePage = () => {
   const navigate = useNavigate();
   const { introVisible } = useIntroState();
@@ -86,12 +72,9 @@ const HomePage = () => {
   const heroReady = !introVisible;
 
   const [addressQuery, setAddressQuery] = useState("");
-  const [initialHomeCache] = useState(readHomeCache);
-  const [rawDishes, setRawDishes] = useState(initialHomeCache.dishes);
-  const [featuredCategories, setFeaturedCategories] = useState(initialHomeCache.categories);
-  const [loading, setLoading] = useState(
-    initialHomeCache.dishes.length === 0 && initialHomeCache.categories.length === 0
-  );
+  const [rawDishes, setRawDishes] = useState([]);
+  const [featuredCategories, setFeaturedCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Subtle 3D tilt state for Hero dish showcase
   const rawTiltX = useMotionValue(0);
@@ -142,18 +125,6 @@ const HomePage = () => {
         if (isMounted) {
           if (nextDishes) setRawDishes(nextDishes);
           if (nextCategories) setFeaturedCategories(nextCategories);
-
-          if (nextDishes || nextCategories) {
-            const current = readHomeCache();
-            try {
-              localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({
-                dishes: nextDishes || current.dishes,
-                categories: nextCategories || current.categories,
-              }));
-            } catch {
-              // Storage can be unavailable or full; the page still works without it.
-            }
-          }
         }
       } catch {
         // Keep the last successful homepage data visible when the API is asleep.

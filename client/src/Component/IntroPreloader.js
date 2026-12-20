@@ -122,8 +122,8 @@ const IntroPreloader = ({ isVisible, isAppReady = true, onComplete }) => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const minDelay = prefersReduced ? 350 : 1750;
-    const maxDelay = prefersReduced ? 450 : 2250;
+    const minDelay = prefersReduced ? 250 : 1200;
+    const maxDelay = prefersReduced ? 350 : 1550;
 
     const minTimer = setTimeout(() => setMinElapsed(true), minDelay);
     const maxTimer = setTimeout(() => setMaxElapsed(true), maxDelay);
@@ -327,7 +327,7 @@ const IntroPreloader = ({ isVisible, isAppReady = true, onComplete }) => {
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{
-                    duration: prefersReduced ? 0.35 : 1.75,
+                    duration: prefersReduced ? 0.25 : 1.2,
                     ease: FN_EASE,
                   }}
                   style={{ transformOrigin: "left" }}

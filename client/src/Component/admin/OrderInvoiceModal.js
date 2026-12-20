@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getSavedOrderPricing } from "../../utils/orderPricing";
+import { DEFAULT_STORE_SETTINGS } from "../../utils/Constants";
 import { fetchStoreSettings } from "../../utils/settingsClient";
 
 const escapeHtml = (value) =>
@@ -27,11 +28,11 @@ const printHtml = (html) => {
 
 const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
   const [settings, setSettings] = useState({
-    restaurantName: "Food Ninja",
-    fssaiNumber: "10020011000123",
-    gstinNumber: "07AAAAF1234A1Z5",
-    storeAddress: "Shop 12, Food Street, Sector 62, Delhi NCR",
-    storePhone: "+91 98765 43210",
+    restaurantName: DEFAULT_STORE_SETTINGS.restaurantName,
+    fssaiNumber: DEFAULT_STORE_SETTINGS.fssaiNumber,
+    gstinNumber: DEFAULT_STORE_SETTINGS.gstinNumber,
+    storeAddress: DEFAULT_STORE_SETTINGS.storeAddress,
+    storePhone: DEFAULT_STORE_SETTINGS.storePhone,
   });
   const [printMode, setPrintMode] = useState(initialMode);
 
@@ -76,8 +77,8 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
     const safePaymentMethod = escapeHtml(order.paymentMethod || "Online");
     const safePaymentId = escapeHtml(order.razorpayPaymentId || "Not available");
     const safeStoreAddress = escapeHtml((settings.storeAddress || "AUTHENTIC RESTAURANT & FAST KITCHEN").toUpperCase());
-    const safeFssai = escapeHtml(settings.fssaiNumber || "10020011000123");
-    const safeGstin = escapeHtml(settings.gstinNumber || "07AAAAF1234A1Z5");
+    const safeFssai = escapeHtml(settings.fssaiNumber || DEFAULT_STORE_SETTINGS.fssaiNumber);
+    const safeGstin = escapeHtml(settings.gstinNumber || DEFAULT_STORE_SETTINGS.gstinNumber);
     const safeStorePhone = escapeHtml(settings.storePhone || "");
 
     if (printMode === "kot") {
@@ -197,7 +198,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
           <div className="text-center pb-2 border-b border-dashed border-slate-300">
             <h2 className="text-base font-black tracking-wider text-slate-900 uppercase">{settings.restaurantName || "FOOD NINJA"}</h2>
             <p className="text-[9.5px] font-bold text-slate-600 uppercase tracking-widest mt-0.5">{printMode === "kot" ? "Kitchen Order Ticket" : "Tax Invoice & Delivery Bill"}</p>
-            {printMode === "bill" && <p className="text-[9px] text-slate-400 mt-0.5 font-mono">FSSAI: {settings.fssaiNumber || "10020011000123"} • GST: {settings.gstinNumber || "07AAAAF1234A1Z5"}</p>}
+            {printMode === "bill" && <p className="text-[9px] text-slate-400 mt-0.5 font-mono">FSSAI: {settings.fssaiNumber || DEFAULT_STORE_SETTINGS.fssaiNumber} • GST: {settings.gstinNumber || DEFAULT_STORE_SETTINGS.gstinNumber}</p>}
             {settings.storeAddress && <p className="text-[8.5px] text-slate-400 mt-0.5 truncate">{settings.storeAddress}</p>}
           </div>
 

@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { DEFAULT_STORE_SETTINGS } from "../utils/Constants";
 import { FN_EASE, RevealSection, StaggerGrid, StaggerItem, m, useSafeReducedMotion } from "./MotionPrimitives";
 import { useStoreSettings } from "./SharedUI";
+
+const GITHUB_CACHE_KEY = "fn_founder_github_profile";
 
 const METRICS = [
   { val: "120+", label: "Signature Dishes", kind: "count", target: 120, suffix: "+" },
@@ -99,42 +102,55 @@ const KITCHEN_STEPS = [
   {
     num: "01",
     title: "Fresh Farm Sourcing",
-    desc: "Vegetables, dairy, and poultry are procured fresh every morning from verified local suppliers. Zero preservatives or artificial coloring."
+    desc: "Vegetables, dairy, and poultry are sourced fresh daily from local suppliers with no added preservatives."
   },
   {
     num: "02",
     title: "Dedicated Kitchen Zones",
-    desc: "100% strictly segregated cutting boards, utensils, and cooking stations for Vegetarian (Green), Non-Vegetarian (Red), and Vegan meals."
+    desc: "Separate cutting boards, utensils, and cooking stations for Vegetarian, Non-Vegetarian, and Vegan dishes."
   },
   {
     num: "03",
-    title: "Tamper-Evident Thermal Seals",
-    desc: "Hot dishes are packed in biodegradable, food-grade thermal containers sealed with security labels to guarantee hygiene."
+    title: "Sealed Packaging",
+    desc: "Hot meals are packed in food-grade thermal containers with sealed lids to keep food warm in transit."
   },
   {
     num: "04",
     title: "Direct Express Delivery",
-    desc: "Dispatched directly from our central kitchen via our dedicated delivery fleet within 25–30 minutes flat."
+    desc: "Orders leave our kitchen directly through our delivery team with a 25–30 minute target window."
   }
 ];
 
 const AboutPage = () => {
   const [profile, setProfile] = useState(null);
   const [settings] = useStoreSettings({
-    restaurantName: "Food Ninja",
-    fssaiNumber: "10020011000123",
-    gstinNumber: "07AAAAF1234A1Z5",
-    storePhone: "+91 98765 43210",
-    storeEmail: "support@foodninja.com",
-    storeAddress: "Shop 12, Food Street, Sector 62, Delhi NCR",
-    operatingHoursText: "6:00 AM – 8:00 PM",
+    restaurantName: DEFAULT_STORE_SETTINGS.restaurantName,
+    fssaiNumber: DEFAULT_STORE_SETTINGS.fssaiNumber,
+    gstinNumber: DEFAULT_STORE_SETTINGS.gstinNumber,
+    storePhone: DEFAULT_STORE_SETTINGS.storePhone,
+    storeEmail: DEFAULT_STORE_SETTINGS.storeEmail,
+    storeAddress: DEFAULT_STORE_SETTINGS.storeAddress,
+    operatingHoursText: DEFAULT_STORE_SETTINGS.operatingHoursText,
   });
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    try {
+      const cached = sessionStorage.getItem(GITHUB_CACHE_KEY);
+      if (cached) {
+        setProfile(JSON.parse(cached));
+        return;
+      }
+    } catch {}
     fetch("https://api.github.com/users/zaid154")
-      .then((res) => res.json())
-      .then((data) => setProfile(data))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setProfile(data);
+        try {
+          sessionStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify(data));
+        } catch {}
+      })
       .catch(() => {});
   }, []);
 
@@ -156,10 +172,10 @@ const AboutPage = () => {
               <span className="text-emerald-700">Crafted on Order, Delivered Fast.</span>
             </h1>
             <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {brandName} is our flagship artisanal restaurant and dedicated cloud kitchen based in {settings.storeAddress ? settings.storeAddress : "Delhi NCR"}. Unlike third-party marketplace aggregators, we don&apos;t outsource your food. Every meal on our menu is prepared in-house by our master chefs using fresh morning produce, cold-pressed oils, and authentic regional spice blends.
+              {brandName} is our restaurant and cloud kitchen based in {settings.storeAddress ? settings.storeAddress : "Delhi NCR"}. Every order is cooked in-house using fresh daily produce and house spice blends instead of outsourcing to third-party kitchens.
             </p>
             <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-              We maintain strictly segregated, hygienic preparation zones for Vegetarian, Non-Vegetarian, and Vegan dishes. No frozen pre-cooked gravies — only piping hot food delivered within 25–30 minutes flat.
+              We run separate prep stations for Vegetarian, Non-Vegetarian, and Vegan dishes, cooking meals fresh to order for a 25–30 minute delivery window.
             </p>
 
             {/* Quick Metrics Bar */}
@@ -214,13 +230,13 @@ const AboutPage = () => {
               <div className="p-5 bg-white border-t border-slate-100">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">Culinary Standard</span>
-                    <h3 className="text-sm font-black text-slate-900 transition-colors duration-200 group-hover:text-emerald-900">{brandName} Central Kitchen</h3>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">Kitchen Setup</span>
+                    <h3 className="text-sm font-black text-slate-900">{brandName} Central Kitchen</h3>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">FSSAI Verified</span>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">FSSAI Listed</span>
                 </div>
                 <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                  Every dish is cooked in small artisanal batches using authentic cast-iron woks, clay tandoors, and stone-ground spices.
+                  Dishes are cooked fresh per order in small batches using standard woks, tandoors, and daily-prepped ingredients.
                 </p>
               </div>
             </div>
@@ -232,19 +248,19 @@ const AboutPage = () => {
           <RevealSection className="mb-4">
             <span className="text-xs font-black uppercase tracking-widest text-emerald-700">Kitchen Philosophy</span>
             <h2 className="mt-1 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">How {brandName} Prepares Your Meal</h2>
-            <p className="text-xs text-slate-500 mt-0.5">From morning farm sourcing to hot, tamper-evident doorstep dispatch.</p>
+            <p className="text-xs text-slate-500 mt-0.5">From daily sourcing to sealed doorstep delivery.</p>
           </RevealSection>
 
           <StaggerGrid stagger={0.09} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {KITCHEN_STEPS.map((s) => (
               <StaggerItem
                 key={s.num}
-                className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-emerald-400/80 hover:shadow-lg hover:shadow-emerald-950/5 motion-reduce:transform-none"
+                className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700 text-white text-xs font-mono font-bold mb-3 transition-all duration-300 ease-out group-hover:scale-110 group-hover:bg-emerald-600 group-hover:-rotate-3 group-hover:shadow-sm group-hover:shadow-emerald-600/25 motion-reduce:transform-none">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700 text-white text-xs font-mono font-bold mb-3">
                   {s.num}
                 </span>
-                <h3 className="text-sm font-black text-slate-900 mb-1.5 transition-colors duration-200 group-hover:text-emerald-900">{s.title}</h3>
+                <h3 className="text-sm font-black text-slate-900 mb-1.5">{s.title}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">{s.desc}</p>
               </StaggerItem>
             ))}
@@ -256,17 +272,17 @@ const AboutPage = () => {
           <RevealSection
             y={22}
             duration={0.5}
-            className="group/safety lg:col-span-6 h-full rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1 hover:border-emerald-400/80 hover:shadow-lg hover:shadow-emerald-950/5 motion-reduce:transform-none"
+            className="lg:col-span-6 h-full rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs"
           >
             <div className="flex items-center gap-2 mb-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-600 transition-transform duration-300 group-hover/safety:scale-125 motion-reduce:transform-none"></span>
+              <span className="h-2 w-2 rounded-full bg-emerald-600"></span>
               <h3 className="text-base font-black text-slate-900">Food Safety, Hygiene & Statutory Verification</h3>
             </div>
-            <p className="text-xs text-slate-500 mb-4">We operate under strict compliance with the Food Safety and Standards Act of India (FSSAI).</p>
+            <p className="text-xs text-slate-500 mb-4">Sample kitchen compliance details stored in store settings.</p>
             <div className="space-y-3 text-xs text-slate-600 border-t border-slate-100 pt-3.5">
               <div>
-                <strong className="text-slate-900 block font-bold">FSSAI Central Kitchen Registration:</strong>
-                <span className="text-slate-500 font-mono">License No. {settings.fssaiNumber || "10020011000123"} (Single Commercial Restaurant & Cloud Kitchen)</span>
+                <strong className="text-slate-900 block font-bold">FSSAI Registration:</strong>
+                <span className="text-slate-500 font-mono">License No. {settings.fssaiNumber || DEFAULT_STORE_SETTINGS.fssaiNumber}</span>
               </div>
               {settings.gstinNumber && (
                 <div>
@@ -276,18 +292,18 @@ const AboutPage = () => {
               )}
               <div>
                 <strong className="text-slate-900 block font-bold">Registered Office & Kitchen Address:</strong>
-                <span className="text-slate-500">{settings.storeAddress || "Shop 12, Food Street, Sector 62, Delhi NCR"}</span>
+                <span className="text-slate-500">{settings.storeAddress || DEFAULT_STORE_SETTINGS.storeAddress}</span>
               </div>
               <div>
                 <strong className="text-slate-900 block font-bold">Direct Customer & Order Support:</strong>
                 <a
-                  href={`mailto:${settings.storeEmail || "support@foodninja.com"}`}
+                  href={`mailto:${settings.storeEmail || DEFAULT_STORE_SETTINGS.storeEmail}`}
                   className="text-emerald-700 font-semibold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 >
-                  {settings.storeEmail || "support@foodninja.com"}
+                  {settings.storeEmail || DEFAULT_STORE_SETTINGS.storeEmail}
                 </a>
                 <span className="text-slate-400 block mt-0.5">
-                  Helpline: <a href={`tel:${(settings.storePhone || "+919876543210").replace(/\s/g, "")}`} className="hover:underline text-slate-600 font-semibold rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{settings.storePhone || "+91 98765 43210"}</a> ({settings.operatingHoursText ? `Operating Hours: ${settings.operatingHoursText}` : "Mon–Sun, 9:00 AM – 11:30 PM"})
+                  Helpline: <a href={`tel:${(settings.storePhone || DEFAULT_STORE_SETTINGS.storePhone).replace(/\s/g, "")}`} className="hover:underline text-slate-600 font-semibold rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{settings.storePhone || DEFAULT_STORE_SETTINGS.storePhone}</a> ({settings.operatingHoursText ? `Operating Hours: ${settings.operatingHoursText}` : `Operating Hours: ${DEFAULT_STORE_SETTINGS.operatingHoursText}`})
                 </span>
               </div>
             </div>

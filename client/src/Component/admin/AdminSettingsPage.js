@@ -1,84 +1,48 @@
 import { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
-import { API_BASE_URL } from "../../utils/Constants";
+import { API_BASE_URL, DEFAULT_STORE_SETTINGS } from "../../utils/Constants";
 import { authFetch } from "../../utils/authClient";
 import { getKitchenHoursClosedNotice, getStoreCurrentMinutes } from "../../utils/storeNotices";
 import { calculateOrderPricing } from "../../utils/orderPricing";
-import AdminDropdown from "./AdminDropdown";
 import { useAppDialog } from "../AppDialog";
+import SettingsLivePreview from "./SettingsLivePreview";
 
-const TIME_HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"));
-const TIME_MINUTE_OPTIONS = Array.from({ length: 60 }, (_, minute) => String(minute).padStart(2, "0"));
-
-const initialSettings = {
-  restaurantName: "Food Ninja",
-  fssaiNumber: "10020011000123",
-  gstinNumber: "07AAAAF1234A1Z5",
-  storePhone: "+91 98765 43210",
-  storeEmail: "support@foodninja.com",
-  storeAddress: "Shop 12, Food Street, Sector 62, Delhi NCR",
-  deliveryFee: 30,
-  freeDeliveryThreshold: 499,
-  packagingFee: 15,
-  taxRate: 5,
-  minOrderValue: 99,
-  restaurantOpen: true,
-  announcement: "Free delivery on orders above ₹499! Enjoy freshly cooked authentic meals.",
-  openingTime: "06:00",
-  closingTime: "20:00",
-  operatingHoursText: "6:00 AM – 8:00 PM",
-  closedNoticeMessage: "",
-  autoScheduleEnabled: true,
-};
+const initialSettings = { ...DEFAULT_STORE_SETTINGS };
 
 const normalizeSettings = (s = {}) => ({
-  restaurantName: String(s.restaurantName ?? "Food Ninja").trim(),
+  restaurantName: String(s.restaurantName ?? DEFAULT_STORE_SETTINGS.restaurantName).trim(),
   fssaiNumber: String(s.fssaiNumber ?? "").trim(),
   gstinNumber: String(s.gstinNumber ?? "").trim(),
   storePhone: String(s.storePhone ?? "").trim(),
   storeEmail: String(s.storeEmail ?? "").trim(),
   storeAddress: String(s.storeAddress ?? "").trim(),
-  deliveryFee: Number(s.deliveryFee ?? 30),
-  freeDeliveryThreshold: Number(s.freeDeliveryThreshold ?? 499),
-  packagingFee: Number(s.packagingFee ?? 15),
-  taxRate: Number(s.taxRate ?? 5),
-  minOrderValue: Number(s.minOrderValue ?? 99),
+  deliveryFee: Number(s.deliveryFee ?? DEFAULT_STORE_SETTINGS.deliveryFee),
+  freeDeliveryThreshold: Number(s.freeDeliveryThreshold ?? DEFAULT_STORE_SETTINGS.freeDeliveryThreshold),
+  packagingFee: Number(s.packagingFee ?? DEFAULT_STORE_SETTINGS.packagingFee),
+  taxRate: Number(s.taxRate ?? DEFAULT_STORE_SETTINGS.taxRate),
+  minOrderValue: Number(s.minOrderValue ?? DEFAULT_STORE_SETTINGS.minOrderValue),
   restaurantOpen: s.restaurantOpen !== false,
   announcement: String(s.announcement ?? "").trim(),
-  openingTime: String(s.openingTime || "06:00"),
-  closingTime: String(s.closingTime || "20:00"),
-  operatingHoursText: String(s.operatingHoursText || "6:00 AM – 8:00 PM").trim(),
+  openingTime: String(s.openingTime || DEFAULT_STORE_SETTINGS.openingTime),
+  closingTime: String(s.closingTime || DEFAULT_STORE_SETTINGS.closingTime),
+  operatingHoursText: String(s.operatingHoursText || DEFAULT_STORE_SETTINGS.operatingHoursText).trim(),
   closedNoticeMessage: String(s.closedNoticeMessage ?? "").trim(),
   autoScheduleEnabled: s.autoScheduleEnabled !== false,
 });
 
-const OperatingTimePicker = ({ label, value = "06:00", onChange }) => {
-  const [hour = "06", minute = "00"] = value.split(":");
-  const triggerClassName = "!rounded-lg !border-0 !bg-transparent !px-2 !py-2.5 font-mono text-xs";
-
-  return (
-    <div>
-      <span className="block text-[10px] text-slate-500 font-semibold mb-1">{label}</span>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center rounded-xl border border-slate-200 bg-slate-50/50 px-1 focus-within:border-emerald-500">
-        <AdminDropdown
-          value={hour}
-          options={TIME_HOUR_OPTIONS}
-          onChange={(nextHour) => onChange(`${nextHour}:${minute}`)}
-          compact
-          triggerClassName={triggerClassName}
-        />
-        <span className="font-mono text-xs text-slate-700">:</span>
-        <AdminDropdown
-          value={minute}
-          options={TIME_MINUTE_OPTIONS}
-          onChange={(nextMinute) => onChange(`${hour}:${nextMinute}`)}
-          compact
-          triggerClassName={triggerClassName}
-        />
-      </div>
-    </div>
-  );
-};
+const OperatingTimePicker = ({ label, value = "06:00", onChange }) => (
+  <label className="block">
+    <span className="block text-[10px] text-slate-500 font-semibold mb-1">{label}</span>
+    <input
+      type="time"
+      value={value}
+      onChange={(e) => {
+        if (e.target.value) onChange(e.target.value);
+      }}
+      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:bg-white focus:border-emerald-500"
+    />
+  </label>
+);
 
 const AdminSettingsPage = (props) => {
   const context = useOutletContext() || {};
@@ -104,8 +68,8 @@ const AdminSettingsPage = (props) => {
         setSettings(loaded);
         setSavedSettings(loaded);
       }
-    } catch (err) {
-      console.error("Failed to fetch settings:", err);
+    } catch {
+      // Keep default settings if fetch fails
     } finally {
       setLoading(false);
     }
@@ -566,142 +530,24 @@ const AdminSettingsPage = (props) => {
           <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />
         </form>
 
-        {isBillPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3" onClick={() => setIsBillPreviewOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Live POS KOT and bill preview" className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="space-y-2.5 pb-2.5 border-b border-slate-100">
-              <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
-                <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-                <span>Live POS KOT & Bill Preview</span>
-                </div>
-                <button type="button" onClick={() => setIsBillPreviewOpen(false)} aria-label="Close bill preview" className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
-              </div>
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-[10px] font-bold" aria-label="Preview type">
-                {[['kot', 'KOT'], ['customer', 'Bill']].map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setBillPreviewMode(mode)}
-                    aria-pressed={billPreviewMode === mode}
-                    className={`rounded-lg px-1.5 py-2 transition ${billPreviewMode === mode ? "bg-white text-emerald-800 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
-                  >
-                    <span className="block">{label}</span>
-                    <span className="mt-0.5 block text-[8px] font-medium opacity-70">{mode === "kot" ? "Kitchen copy" : "Customer copy"}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-2.5 font-mono text-[10px] leading-tight text-slate-800 space-y-1.5">
-              <div className="max-h-[62vh] overflow-y-auto pr-1">
-                <div className="border-b border-dashed border-slate-300 pb-1.5 text-center">
-                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">{settings.restaurantName || "FOOD NINJA"}</h3>
-                  {billPreviewMode !== "kot" && <p className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-500">Tax Invoice & Delivery Bill</p>}
-                  {billPreviewMode === "customer" && (
-                  <>
-                    <p className="mt-1 text-[9px] font-semibold text-slate-600">FSSAI: {settings.fssaiNumber || "10020011000123"}</p>
-                    <p className="text-[9px] font-semibold text-slate-600">GSTIN: {settings.gstinNumber || "07AAAAF1234A1Z5"}</p>
-                    {settings.storeAddress && <p className="mt-1 truncate text-[8.5px] text-slate-400">{settings.storeAddress}</p>}
-                    {settings.storePhone && <p className="text-[8.5px] text-slate-400">Phone: {settings.storePhone}</p>}
-                  </>
-                  )}
-                </div>
-
-                <div className="space-y-1 border-b border-dashed border-slate-300 py-1.5 text-[10px]">
-                  <div className="flex justify-between gap-2"><span className="font-bold">{billPreviewMode === "kot" ? "KOT #LIVE-PREVIEW" : "ORDER #LIVE-PREVIEW"}</span><span className="shrink-0 text-slate-400">{previewDate}</span></div>
-                  <div className="flex justify-between gap-2"><span className="font-bold text-slate-600">TYPE</span><span>Home Delivery</span></div>
-                  <div><span className="font-bold text-slate-600">CUSTOMER: </span><span className="font-bold">Mohd Zaid</span></div>
-                  <div><span className="font-bold text-slate-600">PHONE: </span>+91 98765 43210</div>
-                  <div className="break-words"><span className="font-bold text-slate-600">ADDRESS: </span>Flat 402, Sunshine Heights, Sector 62, Noida</div>
-                  {billPreviewMode === "kot" ? (
-                    <>
-                      <div className="flex justify-between gap-2"><span className="font-bold text-slate-600">STATUS</span><span>New order</span></div>
-                      <div className="rounded-md bg-amber-50 px-2 py-1"><span className="font-bold">KITCHEN NOTE:</span> No special instructions</div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex justify-between gap-2"><span className="font-bold text-slate-600">PAYMENT MODE</span><span className="font-bold">Cash on Delivery</span></div>
-                      <div className="flex justify-between gap-2"><span className="font-bold text-slate-600">PAYMENT STATUS</span><span className="font-bold text-amber-800">Pending · Collect ₹{previewGrandTotal}</span></div>
-                    </>
-                  )}
-                </div>
-
-                <table className="w-full border-b border-dashed border-slate-300 text-[9px]">
-                  <thead>
-                    <tr className="border-b border-dashed border-slate-200 text-[8px] font-bold text-slate-500">
-                      <th className="py-1 text-left">ITEM</th>
-                      <th className="w-7 py-1 text-center">QTY</th>
-                      {billPreviewMode !== "kot" && <><th className="w-10 py-1 text-right">RATE</th><th className="w-12 py-1 text-right">TOTAL</th></>}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {previewItems.map((item) => (
-                      <tr key={item.name}>
-                        <td className="py-1.5 pr-1 font-semibold text-slate-800">{item.name}<span className="block text-[8px] font-normal text-slate-500">{item.portionSize}</span></td>
-                        <td className="py-1.5 text-center font-bold">{item.quantity}</td>
-                        {billPreviewMode !== "kot" && <><td className="py-1.5 text-right">₹{item.price}</td><td className="py-1.5 text-right font-bold">₹{item.quantity * item.price}</td></>}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                {billPreviewMode !== "kot" && (
-                  <div>
-                    <div className="space-y-1 py-1 text-[10px]">
-                      <div className="flex justify-between text-slate-600"><span>Item Subtotal ({previewItems.length} items · {previewQuantity} qty)</span><span>₹{previewSubtotal}</span></div>
-                      <div className="flex justify-between text-slate-600"><span>Delivery Fee</span><span>{previewDelivery === 0 ? "FREE" : `₹${previewDelivery}`}</span></div>
-                      {billPreviewMode === "customer" && (
-                        <>
-                          <div className="flex justify-between text-slate-600"><span>Packaging / Handling</span><span>₹{previewPackagingFee}</span></div>
-                          <div className="flex justify-between text-slate-600"><span>GST ({settings.taxRate ?? 5}%)</span><span>₹{previewTax}</span></div>
-                          <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−₹{previewPricing.discountAmount}</span></div>
-                        </>
-                      )}
-                      <div className="flex justify-between border-t border-slate-300 pt-1 text-xs font-black text-slate-900">
-                        <span>GRAND TOTAL</span><span className="text-emerald-700">₹{previewGrandTotal}</span>
-                      </div>
-                    </div>
-
-                    <div className="mt-1 rounded-lg border border-amber-300 bg-amber-50 p-1.5 text-center text-[9px] text-amber-950">
-                      <span className="block font-black">★ CASH TO COLLECT: ₹{previewGrandTotal} ★</span>
-                      <span className="text-[8px] text-slate-600">Rider: collect exact cash on handover</span>
-                    </div>
-                    {billPreviewMode === "customer" && (
-                      <>
-                        <div className="flex justify-between border-t border-dashed border-slate-300 pt-1.5 text-[8px] text-slate-500"><span>Rider: ______________</span><span>Customer: ______________</span></div>
-                        <div className="border-t border-dashed border-slate-300 pt-1.5 text-center text-[8px] text-slate-500">
-                          <p className="font-bold">CUSTOMER TAX INVOICE & DELIVERY BILL</p>
-                          <p>Thank you for ordering with {settings.restaurantName || "Food Ninja"}!</p>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-            {!isPreviewOpen ? (
-              <div className="mt-3 p-3 rounded-xl bg-rose-50/90 border border-rose-300 text-xs text-rose-950">
-                <span className="text-[10px] font-black text-rose-700 uppercase tracking-wider block mb-1">
-                  Live Closed Storefront Banner:
-                </span>
-                <p className="text-[11px] font-semibold leading-snug">
-                  {previewBannerText}
-                </p>
-              </div>
-            ) : settings.announcement ? (
-              <div className="mt-3 p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs text-emerald-900">
-                <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block mb-0.5">
-                  Live Storefront Banner Preview:
-                </span>
-                <p className="text-[11px] font-medium leading-snug">
-                  {settings.announcement}
-                </p>
-              </div>
-            ) : null}
-          </div>
-        </div>
-        )}
+        <SettingsLivePreview
+          isOpen={isBillPreviewOpen}
+          onClose={() => setIsBillPreviewOpen(false)}
+          mode={billPreviewMode}
+          onModeChange={setBillPreviewMode}
+          settings={settings}
+          isPreviewOpen={isPreviewOpen}
+          previewDate={previewDate}
+          previewItems={previewItems}
+          previewQuantity={previewQuantity}
+          previewSubtotal={previewSubtotal}
+          previewDelivery={previewDelivery}
+          previewPackagingFee={previewPackagingFee}
+          previewTax={previewTax}
+          previewPricing={previewPricing}
+          previewGrandTotal={previewGrandTotal}
+          previewBannerText={previewBannerText}
+        />
       </div>
     </div>
   );

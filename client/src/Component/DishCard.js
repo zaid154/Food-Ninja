@@ -1,13 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
 import { DEFAULT_DISH_IMAGE } from "../utils/Constants";
-import { AnimatePresence, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
-import { SafeLink, VegBadge, useEscapeKey } from "./SharedUI";
+import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
+import { VegBadge, useEscapeKey } from "./SharedUI";
 import { useToast } from "./ToastContext";
+import PortionPickerModal from "./menu/PortionPickerModal";
 
 const DishCard = ({ data }) => {
   const { id, name, image, price, rating, isVeg, description, inStock } = data;
@@ -128,188 +128,6 @@ const DishCard = ({ data }) => {
     setModalOpen(true);
   };
 
-  const portionModal = (
-    <AnimatePresence>
-      {modalOpen && data.hasPortions && (
-        <m.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onClick={() => setModalOpen(false)}
-          className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-xs sm:p-4"
-        >
-          <m.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`portion-modal-title-${id}`}
-            initial={{ opacity: 0, y: 28, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={FN_SPRING}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
-          >
-            {/* Compact Header with Dish Thumbnail, Veg Badge, Full Title & Close */}
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/70 p-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={image}
-                  alt={name}
-                  className="h-14 w-14 shrink-0 rounded-xl object-cover border border-slate-200/80 shadow-2xs bg-white"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_DISH_IMAGE;
-                  }}
-                />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <VegBadge isVeg={isVeg} showLabel size="xs" />
-                    {data.category && (
-                      <span className="text-[10px] font-semibold text-slate-400 truncate">
-                        {data.category}
-                      </span>
-                    )}
-                  </div>
-                  <h4
-                    id={`portion-modal-title-${id}`}
-                    className="text-sm font-black text-slate-900 leading-snug"
-                  >
-                    {name}
-                  </h4>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Close"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer active:scale-95"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Selectable Portion Rows */}
-            <div className="overflow-y-auto p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <span>Select Portions</span>
-                <span>Price</span>
-              </div>
-
-              <div className="space-y-2">
-                {portionOptions.map((opt) => {
-                  const itemInCart = cartItems.find(
-                    (i) => String(i.id) === String(id) && (i.portionSize || "Full") === opt.value
-                  );
-                  const optQty = itemInCart ? itemInCart.quantity : 0;
-
-                  return (
-                    <div
-                      key={opt.value}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-3 transition-all duration-200 ${
-                        optQty > 0
-                          ? "border-emerald-500 bg-emerald-50/70 shadow-2xs"
-                          : "border-slate-200/80 bg-white hover:border-emerald-300"
-                      }`}
-                    >
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">{opt.label}</p>
-                        <p className="text-xs font-black text-emerald-700 mt-0.5 tabular-nums">
-                          ₹{opt.price}
-                        </p>
-                      </div>
-
-                      {optQty > 0 ? (
-                        <div className="flex items-center gap-2 rounded-lg border border-emerald-600 bg-white px-2.5 py-1 shadow-2xs">
-                          <button
-                            type="button"
-                            onClick={() => dispatch(removeCart({ id, portionSize: opt.value, hasPortions: true }))}
-                            className="text-sm font-bold text-emerald-800 hover:text-emerald-950 px-1 cursor-pointer active:scale-90 transition"
-                            aria-label={`Remove one ${opt.label}`}
-                            title="Remove one"
-                          >
-                            −
-                          </button>
-                          <m.span
-                            key={optQty}
-                            initial={{ scale: 0.75 }}
-                            animate={{ scale: 1 }}
-                            transition={FN_SPRING_BOUNCY}
-                            className="text-xs font-black text-emerald-950 min-w-[16px] text-center tabular-nums"
-                          >
-                            {optQty}
-                          </m.span>
-                          <button
-                            type="button"
-                            onClick={() => handlePortionAdd(opt)}
-                            className="text-sm font-bold text-emerald-800 hover:text-emerald-950 px-1 cursor-pointer active:scale-90 transition"
-                            aria-label={`Add one more ${opt.label}`}
-                            title="Add one more"
-                          >
-                            +
-                          </button>
-                        </div>
-                      ) : (
-                        <m.button
-                          type="button"
-                          whileHover={{ scale: 1.03 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => handlePortionAdd(opt)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-600 bg-emerald-50/60 hover:bg-emerald-700 hover:text-white text-emerald-800 px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
-                        >
-                          <span>+</span>
-                          <span>Add</span>
-                        </m.button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Sticky Bottom Summary Bar */}
-            <div className="border-t border-slate-100 bg-slate-50/90 px-4 py-3 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                {totalDishQty > 0 ? (
-                  <p className="text-xs font-extrabold text-slate-900 tabular-nums">
-                    {totalDishQty} {totalDishQty === 1 ? "item" : "items"} selected •{" "}
-                    <span className="text-emerald-700">₹{totalDishAmount}</span>
-                  </p>
-                ) : (
-                  <p className="text-xs font-medium text-slate-500">
-                    Starting from <span className="font-bold text-slate-800">₹{cardPrice}</span>
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {totalDishQty > 0 && (
-                  <SafeLink
-                    to="/cart"
-                    onClick={() => setModalOpen(false)}
-                    className="rounded-lg border border-emerald-600/80 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition active:scale-95"
-                  >
-                    View Cart
-                  </SafeLink>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-1.5 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
-                >
-                  Done
-                </button>
-              </div>
-            </div>
-          </m.div>
-        </m.div>
-      )}
-    </AnimatePresence>
-  );
-
   return (
     <>
       <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200/80 hover:shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] motion-reduce:transform-none">
@@ -377,10 +195,12 @@ const DishCard = ({ data }) => {
 
           {/* Rating Pill */}
           <div className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-            <span>{rating ? Number(rating).toFixed(1) : "4.3"}</span>
-            <svg className="h-2.5 w-2.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
+            <span>{Number(rating) > 0 ? Number(rating).toFixed(1) : "New"}</span>
+            {Number(rating) > 0 && (
+              <svg className="h-2.5 w-2.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            )}
           </div>
 
           {/* Sold Out Overlay */}
@@ -402,7 +222,7 @@ const DishCard = ({ data }) => {
               </h3>
             </Link>
             <p className="mt-1 text-xs text-gray-500 line-clamp-2 leading-relaxed">
-              {description || "Prepared fresh with authentic herbs and premium ingredients."}
+              {description || "Freshly prepared to order in our kitchen."}
             </p>
           </div>
 
@@ -501,7 +321,18 @@ const DishCard = ({ data }) => {
         </div>
       </div>
 
-      {typeof document !== "undefined" ? createPortal(portionModal, document.body) : null}
+      <PortionPickerModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        dish={data}
+        portionOptions={portionOptions}
+        cartItems={cartItems}
+        cardPrice={cardPrice}
+        totalDishQty={totalDishQty}
+        totalDishAmount={totalDishAmount}
+        onAddPortion={handlePortionAdd}
+        onRemovePortion={(opt) => dispatch(removeCart({ id, portionSize: opt.value, hasPortions: true }))}
+      />
     </>
   );
 };

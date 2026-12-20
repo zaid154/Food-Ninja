@@ -77,11 +77,11 @@ const PRIVACY_SECTIONS = [
 const PrivacyPage = () => (
   <LegalDocumentLayout
     title="Privacy & Data Protection Policy"
-    subtitle="FoodNinja Technologies • User Privacy Commitment"
-    badgeText="DPDP & GDPR Compliant"
+    subtitle="FoodNinja • User Privacy Commitment"
+    badgeText="DPDP & GDPR Ready"
     introParagraphs={[
-      { text: "FoodNinja Technologies is dedicated to safeguarding your personal information. This Privacy Policy details how your personal data is collected, handled, and protected when ordering food through our services." },
-      { text: "We never sell, rent, or trade your dining preferences, contact numbers, or delivery coordinates to commercial brokers or third-party marketing companies.", bold: true }
+      { text: "FoodNinja respects your privacy. This policy explains what information we collect, why we need it, and how it is protected when you place an order." },
+      { text: "We do not sell or rent your contact details, order history, or delivery address to advertisers or data brokers.", bold: true }
     ]}
     sections={PRIVACY_SECTIONS}
     grievance={{

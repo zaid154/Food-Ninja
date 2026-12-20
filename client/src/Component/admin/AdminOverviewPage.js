@@ -88,11 +88,10 @@ const AdminOverviewPage = (props) => {
 
   const cards = [
     { label: "Total Revenue", val: `₹${totalRevenue.toLocaleString("en-IN")}`, sub: `${deliveredCount} delivered orders`, to: "/admin/orders", icon: <RupeeIcon />, color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-    { label: "Live Orders", val: orders.length, sub: `${pendingCount} active in progress`, to: "/admin/orders", icon: <OrdersIcon />, color: "text-sky-700 bg-sky-50 border-sky-200" },
-    { label: "Food Dishes", val: foods.length, sub: "Active catalog dishes", to: "/admin/foods", icon: <DishesIcon />, color: "text-amber-700 bg-amber-50 border-amber-200" },
-    { label: "Categories", val: categories.length, sub: "Menu themes & presets", to: "/admin/categories", icon: <CategoriesIcon />, color: "text-purple-700 bg-purple-50 border-purple-200" },
-    { label: "Customer Inquiries", val: inquiries.length, sub: unresolvedInquiries > 0 ? `${unresolvedInquiries} pending attention` : "All issues resolved", to: "/admin/inquiries", icon: <InquiriesIcon />, color: "text-rose-700 bg-rose-50 border-rose-200" },
-    { label: "Store Settings", val: "Charges & Hours", sub: "Delivery fee & timings", to: "/admin/settings", icon: <SettingsIcon />, color: "text-slate-700 bg-slate-50 border-slate-200" },
+    { label: "Orders", val: orders.length, sub: `${pendingCount} in progress`, to: "/admin/orders", icon: <OrdersIcon />, color: "text-sky-700 bg-sky-50 border-sky-200" },
+    { label: "Dishes", val: foods.length, sub: "In catalog", to: "/admin/foods", icon: <DishesIcon />, color: "text-amber-700 bg-amber-50 border-amber-200" },
+    { label: "Categories", val: categories.length, sub: "Menu groups", to: "/admin/categories", icon: <CategoriesIcon />, color: "text-purple-700 bg-purple-50 border-purple-200" },
+    { label: "Inquiries", val: inquiries.length, sub: unresolvedInquiries > 0 ? `${unresolvedInquiries} open` : "All resolved", to: "/admin/inquiries", icon: <InquiriesIcon />, color: "text-rose-700 bg-rose-50 border-rose-200" },
   ];
 
   return (
@@ -103,9 +102,9 @@ const AdminOverviewPage = (props) => {
           <h1 className="text-2xl font-black tracking-tight text-slate-900">
             Store <span className="text-emerald-600">Overview</span>
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">Real-time status of orders, catalog, and operations.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Summary of orders, menu catalog, and open inquiries.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/admin/foods/new"
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 transition shadow-xs"
@@ -114,6 +113,13 @@ const AdminOverviewPage = (props) => {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             <span>Add Dish</span>
+          </Link>
+          <Link
+            to="/admin/settings"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-2 transition"
+          >
+            <SettingsIcon />
+            <span>Settings</span>
           </Link>
           <Link
             to="/"
@@ -128,8 +134,8 @@ const AdminOverviewPage = (props) => {
         </div>
       </div>
 
-      {/* 6 Metric Cards with Clean SVG Icons */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* 5 Metric Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map((c) => (
           <div
             key={c.label}

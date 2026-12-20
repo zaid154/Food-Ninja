@@ -141,8 +141,8 @@ const AdminLayout = () => {
       setFoods(foodRes.recipes || []);
       setInquiries(inqRes.inquiries || []);
       setCategories(catRes.categories || []);
-    } catch (err) {
-      console.error("Admin data fetch error:", err);
+    } catch {
+      // Transient poll failure; keep existing state until next refresh
     } finally {
       setLoading(false);
     }
@@ -297,6 +297,36 @@ const AdminLayout = () => {
     }
   ];
 
+  const renderNavLinks = () =>
+    navLinks.map((link) => (
+      <NavLink
+        key={link.to}
+        to={link.to}
+        end={link.end}
+        className={({ isActive }) =>
+          `flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl transition whitespace-nowrap shrink-0 ${
+            isActive
+              ? "bg-emerald-600 text-white font-bold shadow-xs"
+              : "text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70"
+          }`
+        }
+      >
+        {link.icon}
+        <span>{link.label}</span>
+        {link.badge !== null && (
+          <span
+            className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold transition ${
+              location.pathname === link.to || (link.to !== "/admin" && location.pathname.startsWith(link.to))
+                ? "bg-white text-emerald-800"
+                : "bg-emerald-100 text-emerald-800"
+            }`}
+          >
+            {link.badge}
+          </span>
+        )}
+      </NavLink>
+    ));
+
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-slate-50 text-slate-900 flex flex-col">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-2xs">
@@ -310,32 +340,7 @@ const AdminLayout = () => {
           </div>
 
           <nav className="hidden lg:flex min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto scrollbar-none text-xs font-semibold">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl transition whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? "bg-emerald-600 text-white font-bold shadow-xs"
-                      : "text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70"
-                  }`
-                }
-              >
-                {link.icon}
-                <span>{link.label}</span>
-                {link.badge !== null && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold transition ${
-                    location.pathname === link.to || (link.to !== "/admin" && location.pathname.startsWith(link.to))
-                      ? "bg-white text-emerald-800"
-                      : "bg-emerald-100 text-emerald-800"
-                  }`}>
-                    {link.badge}
-                  </span>
-                )}
-              </NavLink>
-            ))}
+            {renderNavLinks()}
           </nav>
 
           <div className="relative shrink-0" ref={dropdownRef}>
@@ -409,32 +414,7 @@ const AdminLayout = () => {
 
         <div className="lg:hidden border-t border-slate-100 bg-white">
           <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 sm:px-6 overflow-x-auto scrollbar-none text-xs font-semibold py-2">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition whitespace-nowrap ${
-                    isActive
-                      ? "bg-emerald-600 text-white font-bold shadow-xs"
-                      : "text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70"
-                  }`
-                }
-              >
-                {link.icon}
-                <span>{link.label}</span>
-                {link.badge !== null && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold transition ${
-                    location.pathname === link.to || (link.to !== "/admin" && location.pathname.startsWith(link.to))
-                      ? "bg-white text-emerald-800"
-                      : "bg-emerald-100 text-emerald-800"
-                  }`}>
-                    {link.badge}
-                  </span>
-                )}
-              </NavLink>
-            ))}
+            {renderNavLinks()}
           </div>
         </div>
       </header>

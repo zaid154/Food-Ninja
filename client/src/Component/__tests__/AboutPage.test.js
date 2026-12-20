@@ -24,6 +24,7 @@ describe("AboutPage Live Effects & Content Preservation", () => {
   const originalCancelRAF = window.cancelAnimationFrame;
 
   beforeEach(() => {
+    sessionStorage.clear();
     window.scrollTo = jest.fn();
     global.fetch = jest.fn(() =>
       Promise.resolve({

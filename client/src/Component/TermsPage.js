@@ -5,8 +5,8 @@ const TERMS_SECTIONS = [
     num: "01",
     title: "FoodNinja Restaurant Operations & Culinary Services",
     items: [
-      { prefix: "1.1 Direct Kitchen Operations:", text: "FoodNinja operates its own certified professional kitchen and food preparation facility. All recipes, dishes, and beverages presented on this platform are freshly cooked on order by our executive culinary staff. We are a direct restaurant brand, not a third-party aggregator." },
-      { prefix: "1.2 Freshness & Hygiene Standard:", text: "Every dish is prepared adhering strictly to FSSAI standards and international kitchen hygiene practices. Meals are packaged in food-grade, tamper-evident containers to guarantee freshness and heat retention during transit." },
+      { prefix: "1.1 Direct Kitchen Operations:", text: "FoodNinja operates its own kitchen and prepares all dishes on this site in-house rather than routing orders through third-party restaurants." },
+      { prefix: "1.2 Hygiene & Packaging:", text: "Meals are prepared under standard FSSAI hygiene guidelines and packed in sealed food-grade containers for delivery." },
       { prefix: "1.3 Delivery Logistics:", text: "Delivery is executed via our dedicated dispatch team and trusted logistics partners to ensure prompt delivery within estimated transit windows." }
     ]
   },
@@ -57,8 +57,8 @@ const TERMS_SECTIONS = [
   },
   {
     num: "07",
-    title: "Intellectual Property & Proprietary Recipes",
-    rawContent: "The FoodNinja name, brand logos, custom UI design, proprietary culinary recipe formulations, dish images, and digital code are the proprietary intellectual property of FoodNinja Technologies. Unauthorized reproduction or commercial imitation is strictly prohibited."
+    title: "Intellectual Property",
+    rawContent: "The FoodNinja name, logos, UI design, dish photos, and application code belong to FoodNinja. Unauthorized copying or redistribution is not permitted."
   },
   {
     num: "08",
@@ -76,8 +76,8 @@ const TermsPage = () => (
     subtitle="FoodNinja Restaurant & Kitchen • Customer Operating Agreement"
     badgeText="Last Updated: October 2025"
     introParagraphs={[
-      { text: "Welcome to FoodNinja. We operate a direct chef-crafted restaurant and gourmet kitchen offering fresh artisan pizzas, aromatic dum biryanis, gourmet burgers, salads, and chilled beverages delivered fresh to your doorstep." },
-      { text: "By creating an account, browsing our menu, or ordering meals, you confirm that you accept and agree to be bound by these service terms.", bold: true }
+      { text: "Welcome to FoodNinja. We prepare pizzas, biryanis, burgers, bowls, snacks, and drinks in our kitchen for direct delivery." },
+      { text: "By creating an account, browsing our menu, or placing an order, you agree to these terms.", bold: true }
     ]}
     sections={TERMS_SECTIONS}
     grievance={{
