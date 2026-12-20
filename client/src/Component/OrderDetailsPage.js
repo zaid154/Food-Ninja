@@ -18,6 +18,9 @@ const TIMELINE_STEPS = [
     { key: "Delivered", title: "Delivered", desc: "Delivered to your door" },
 ];
 
+const ACTIVE_TRACKING_STATUSES = new Set(["placed", "preparing", "out for delivery"]);
+const LIVE_POLL_INTERVAL_MS = 10_000;
+
 const normalizeStatus = (status) => String(status || "Placed").trim().toLowerCase();
 
 const getStepNumber = (status) => {
@@ -66,6 +69,9 @@ const OrderDetailsPage = () => {
     const [loading, setLoading] = useState(!order);
     const [cancelling, setCancelling] = useState(false);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
+    const [lastUpdated, setLastUpdated] = useState(null);
+
+    const isLiveOrder = Boolean(order && ACTIVE_TRACKING_STATUSES.has(normalizeStatus(order.status)));
 
     useEffect(() => {
         let isMounted = true;
@@ -77,6 +83,7 @@ const OrderDetailsPage = () => {
                     const data = await res.json();
                     if (isMounted && data.order) {
                         setOrder(data.order);
+                        setLastUpdated(new Date());
                         setLoading(false);
                         return;
                     }
@@ -98,7 +105,45 @@ const OrderDetailsPage = () => {
         return () => {
             isMounted = false;
         };
-    }, [id, user, localOrders]);
+    }, [id, user?.email]);
+
+    // Live order tracking: poll server every 10s while order is active (pauses on hidden tabs)
+    useEffect(() => {
+        if (!isLiveOrder || !id) return undefined;
+        let active = true;
+
+        const refreshStatus = async () => {
+            if (typeof document !== "undefined" && document.hidden) return;
+            try {
+                const res = await authFetch(`${API_BASE_URL}/orders/${id}`);
+                if (!res.ok || !active) return;
+                const data = await res.json();
+                if (active && data.order) {
+                    setOrder(data.order);
+                    setLastUpdated(new Date());
+                }
+            } catch {}
+        };
+
+        const intervalId = setInterval(refreshStatus, LIVE_POLL_INTERVAL_MS);
+        const handleVisibilityChange = () => {
+            if (typeof document !== "undefined" && !document.hidden) {
+                refreshStatus();
+            }
+        };
+
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+        }
+
+        return () => {
+            active = false;
+            clearInterval(intervalId);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
+            }
+        };
+    }, [id, isLiveOrder]);
 
     const handleCancel = async () => {
         if (!order || order.status !== "Placed") return;
@@ -196,7 +241,7 @@ const OrderDetailsPage = () => {
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                         <div>
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex flex-wrap items-center gap-2.5">
                                 <h1 className="text-xl font-bold tracking-tight text-slate-900">
                                     {getStatusHeading(order.status)}
                                 </h1>
@@ -204,8 +249,25 @@ const OrderDetailsPage = () => {
                                     <span className={`h-1.5 w-1.5 rounded-full ${statusInfo.dot}`} />
                                     <span>{statusInfo.label}</span>
                                 </span>
+                                {isLiveOrder && (
+                                    <span
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700"
+                                        title="Automatically refreshes status every 10 seconds"
+                                    >
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                                        <span>Live Tracking</span>
+                                    </span>
+                                )}
                             </div>
                             <p className="mt-1 text-xs text-slate-500">{getStatusMessage(order)}</p>
+                            {isLiveOrder && (
+                                <p className="mt-1 text-[10px] font-medium text-slate-400">
+                                    Auto-updates every 10s
+                                    {lastUpdated
+                                        ? ` • Last checked ${lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+                                        : ""}
+                                </p>
+                            )}
                         </div>
                         <div className="text-left sm:text-right shrink-0">
                             <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Order ID</p>

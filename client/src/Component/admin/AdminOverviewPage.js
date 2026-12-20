@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { DEFAULT_DISH_IMAGE } from "../../utils/Constants";
 
 const STATUS_BADGES = {
   Delivered: "bg-emerald-50 text-emerald-800 border-emerald-200",
@@ -63,6 +64,15 @@ const AdminOverviewPage = (props) => {
   const pendingCount = orders.filter((o) => ["Placed", "Preparing", "Out for Delivery"].includes(o.status)).length;
   const deliveredCount = orders.filter((o) => o.status === "Delivered").length;
   const unresolvedInquiries = inquiries.filter((i) => !i.isResolved).length;
+
+  const foodsById = useMemo(() => {
+    const map = new Map();
+    foods.forEach((f) => {
+      if (f?.id !== undefined) map.set(String(f.id), f);
+      if (f?._id !== undefined) map.set(String(f._id), f);
+    });
+    return map;
+  }, [foods]);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
@@ -208,11 +218,23 @@ const AdminOverviewPage = (props) => {
                     <td className="py-2.5 font-medium text-slate-900">{o.customerName || "Customer"}</td>
                     <td className="py-2.5 text-slate-500">
                       {o.items?.[0]?.name ? (
-                        <span>
-                          {o.items[0].name}
-                          {o.items[0].portionSize && ` (${o.items[0].portionSize})`}
-                          {o.items.length > 1 && ` +${o.items.length - 1} more`}
-                        </span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img
+                            src={o.items[0].image || foodsById.get(String(o.items[0].id))?.image || DEFAULT_DISH_IMAGE}
+                            alt={o.items[0].name}
+                            loading="lazy"
+                            className="h-8 w-8 rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = DEFAULT_DISH_IMAGE;
+                            }}
+                          />
+                          <span className="truncate">
+                            {o.items[0].name}
+                            {o.items[0].portionSize && ` (${o.items[0].portionSize})`}
+                            {o.items.length > 1 && ` +${o.items.length - 1} more`}
+                          </span>
+                        </div>
                       ) : (
                         `${o.items?.length || 1} items`
                       )}

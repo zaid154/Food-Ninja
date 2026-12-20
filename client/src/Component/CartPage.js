@@ -111,9 +111,9 @@ const CartPage = () => {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12 items-start">
-          <div className="lg:col-span-7 xl:col-span-8 space-y-3.5">
-            <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/70 px-4 py-2.5 text-xs shadow-2xs space-y-2">
-              <div className="flex items-center justify-between gap-2">
+          <div className="lg:col-span-7 xl:col-span-8 min-w-0 space-y-3.5">
+            <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/70 px-3.5 sm:px-4 py-2.5 text-xs shadow-2xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 {isFreeDelivery ? (
                   <div className="flex items-center gap-2 text-emerald-800 font-bold">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shrink-0">
@@ -170,7 +170,7 @@ const CartPage = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -24 }}
                       transition={{ duration: 0.2, ease: FN_EASE }}
-                      className="p-3 sm:p-3.5 flex items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/50 transition"
+                      className="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/50 transition"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <Link
@@ -190,7 +190,7 @@ const CartPage = () => {
                         </Link>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
                             <VegBadge isVeg={isVeg} className="inline-flex shrink-0" />
 
                             <Link
@@ -201,25 +201,25 @@ const CartPage = () => {
                             </Link>
                           </div>
 
-                          <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500">
-                            <span>₹{itemPrice} per unit</span>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] text-slate-500">
+                            <span className="whitespace-nowrap">₹{itemPrice} per unit</span>
                             {item.portionSize && (
                               <>
                                 <span className="text-slate-300">•</span>
-                                <span>{item.portionSize} Plate</span>
+                                <span className="whitespace-nowrap">{item.portionSize} Plate</span>
                               </>
                             )}
                             {(item.cuisine || item.category) && (
                               <>
                                 <span className="text-slate-300">•</span>
-                                <span className="truncate">{item.cuisine || item.category}</span>
+                                <span className="truncate max-w-[140px]">{item.cuisine || item.category}</span>
                               </>
                             )}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-[76px] sm:pl-0 shrink-0">
                         <div className="flex items-center justify-between rounded-lg border border-emerald-600 bg-emerald-50/70 px-2 py-1 w-20 text-xs font-bold text-emerald-900 shadow-2xs">
                           <button
                             type="button"
@@ -278,7 +278,7 @@ const CartPage = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-5 xl:col-span-4 sticky top-20">
+          <div className="lg:col-span-5 xl:col-span-4 min-w-0 lg:sticky lg:top-20">
             <aside className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs text-xs space-y-3.5">
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Bill Details</h2>

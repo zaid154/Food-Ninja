@@ -137,6 +137,7 @@ const appRouter = createBrowserRouter([
       { path: "/privacy", element: <PrivacyPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
+      { path: "/signup", element: <RegisterPage /> },
       { path: "/wishlist", element: <WishlistPage /> },
       { path: "/cart", element: <CartPage /> },
       {

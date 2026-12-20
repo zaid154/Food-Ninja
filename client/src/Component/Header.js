@@ -41,6 +41,25 @@ const Header = () => {
     }
   }, [location.search]);
 
+  // Live instant search (250ms debounced) while browsing /menu
+  useEffect(() => {
+    if (location.pathname !== "/menu") return undefined;
+    const params = new URLSearchParams(location.search);
+    const urlSearch = (params.get("search") || "").trim();
+    const trimmed = searchQuery.trim();
+    if (trimmed === urlSearch) return undefined;
+
+    const timer = setTimeout(() => {
+      const nextParams = new URLSearchParams(location.search);
+      if (trimmed) nextParams.set("search", trimmed);
+      else nextParams.delete("search");
+      nextParams.delete("page");
+      const query = nextParams.toString();
+      navigate(query ? `/menu?${query}` : "/menu", { replace: true });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery, location.pathname, location.search, navigate]);
+
   const [storeSettings] = useStoreSettings(null, {
     pollIntervalMs: 60_000,
     watchKey: location.pathname,

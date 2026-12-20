@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { DEFAULT_DISH_IMAGE } from "../../utils/Constants";
+import { VegBadge } from "../SharedUI";
 import OrderInvoiceModal from "./OrderInvoiceModal";
 import AdminDropdown from "./AdminDropdown";
 
@@ -39,8 +41,18 @@ const formatOrderDate = (order) => {
 const AdminOrdersPage = (props) => {
   const context = useOutletContext() || {};
   const orders = props.orders || context.orders || [];
+  const foods = props.foods || context.foods || [];
   const inquiries = props.inquiries || context.inquiries || [];
   const onUpdateStatus = props.onUpdateStatus || context.handleUpdateOrderStatus;
+
+  const foodsById = useMemo(() => {
+    const map = new Map();
+    foods.forEach((f) => {
+      if (f?.id !== undefined) map.set(String(f.id), f);
+      if (f?._id !== undefined) map.set(String(f._id), f);
+    });
+    return map;
+  }, [foods]);
 
   const [search, setSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -154,8 +166,8 @@ const AdminOrdersPage = (props) => {
             <thead>
               <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
                 <th className="pb-3 min-w-[130px]">Order & Date</th>
-                <th className="pb-3 min-w-[240px]">Customer & Delivery Address</th>
-                <th className="pb-3 min-w-[180px]">Ordered Items</th>
+                <th className="pb-3 min-w-[210px]">Customer & Delivery Address</th>
+                <th className="pb-3 min-w-[260px]">Ordered Items</th>
                 <th className="pb-3 min-w-[110px]">Total & Payment</th>
                 <th className="pb-3 text-right min-w-[150px] pr-2">Update Live Status</th>
               </tr>
@@ -220,20 +232,53 @@ const AdminOrdersPage = (props) => {
                     </p>
                   </td>
                   <td className="py-3.5 align-top">
-                    <ul className="space-y-1 text-[11px]">
-                      {o.items?.map((it, idx) => (
-                        <li key={idx} className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-slate-800">{it.name || it.title}</span>
-                          {it.portionSize && (
-                            <span className="inline-flex items-center rounded border border-amber-200 bg-amber-50 px-1.5 py-0.2 text-[9px] font-bold text-amber-800">
-                              {it.portionSize.includes("Plate") ? it.portionSize : `${it.portionSize} Plate`}
-                            </span>
-                          )}
-                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1 rounded">
-                            x{it.quantity || 1}
-                          </span>
-                        </li>
-                      ))}
+                    <ul className="space-y-2 text-[11px]">
+                      {o.items?.map((it, idx) => {
+                        const catalogDish = foodsById.get(String(it.id));
+                        const itemImg = it.image || catalogDish?.image || DEFAULT_DISH_IMAGE;
+                        const itemName = it.name || it.title || catalogDish?.name || "Dish";
+                        const isVeg = (it.dietary ?? catalogDish?.dietary) !== "Non-Veg" && (it.isVeg ?? catalogDish?.isVeg) !== false;
+                        return (
+                          <li key={idx} className="flex items-center gap-2.5">
+                            <a
+                              href={it.id ? `/restaurant/${it.id}` : "/menu"}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={`View ${itemName}`}
+                              className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-2xs block"
+                            >
+                              <img
+                                src={itemImg}
+                                alt={itemName}
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = DEFAULT_DISH_IMAGE;
+                                }}
+                              />
+                            </a>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <VegBadge isVeg={isVeg} className="inline-flex shrink-0" />
+                                <span className="font-semibold text-slate-800 leading-snug line-clamp-1" title={itemName}>
+                                  {itemName}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                                {it.portionSize && (
+                                  <span className="inline-flex items-center rounded border border-amber-200 bg-amber-50 px-1.5 py-0.2 text-[9px] font-bold text-amber-800">
+                                    {it.portionSize.includes("Plate") ? it.portionSize : `${it.portionSize} Plate`}
+                                  </span>
+                                )}
+                                <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 rounded">
+                                  x{it.quantity || 1}
+                                </span>
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </td>
                   <td className="py-3.5 align-top">

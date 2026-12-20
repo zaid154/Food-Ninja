@@ -99,33 +99,51 @@ const parseDishPayload = (body) => {
 
 const getRecipes = async (req, res) => {
   try {
-    const { page: rawPage, limit: rawLimit, category, search, sort, all } = req.query;
+    const { page: rawPage, limit: rawLimit, category, search, sort, all, dietary, vegOnly } = req.query;
     const filter = {};
+    const andConditions = [];
 
     const searchTrim = typeof search === "string" ? search.trim().slice(0, 100) : "";
     const catList = typeof category === "string" && category.trim() && category.toLowerCase() !== "all"
       ? category.slice(0, 200).split(",").map((c) => c.trim()).filter(Boolean).slice(0, 20)
       : [];
 
+    const rawDietary = typeof dietary === "string" ? dietary.trim().toLowerCase() : "";
+    const normalizedDietary =
+      vegOnly === "true" || rawDietary === "veg" || rawDietary === "pure-veg"
+        ? "veg"
+        : rawDietary === "non-veg" || rawDietary === "nonveg"
+        ? "non-veg"
+        : "all";
+
     if (catList.length > 0) {
-      filter.$or = catList.flatMap(buildCategoryConditions);
+      andConditions.push({ $or: catList.flatMap(buildCategoryConditions) });
     }
 
     if (searchTrim) {
       const sRegex = new RegExp(escapeRegex(searchTrim), "i");
-      const searchConditions = [{ name: sRegex }, { category: sRegex }, { cuisine: sRegex }, { description: sRegex }];
-      if (filter.$or) {
-        filter.$and = [{ $or: filter.$or }, { $or: searchConditions }];
-        delete filter.$or;
-      } else {
-        filter.$or = searchConditions;
-      }
+      andConditions.push({
+        $or: [{ name: sRegex }, { category: sRegex }, { cuisine: sRegex }, { description: sRegex }],
+      });
+    }
+
+    if (normalizedDietary === "veg") {
+      andConditions.push({ isVeg: { $ne: false }, dietary: { $ne: "Non-Veg" } });
+    } else if (normalizedDietary === "non-veg") {
+      andConditions.push({ $or: [{ isVeg: false }, { dietary: "Non-Veg" }] });
+    }
+
+    if (andConditions.length === 1) {
+      Object.assign(filter, andConditions[0]);
+    } else if (andConditions.length > 1) {
+      filter.$and = andConditions;
     }
 
     const normalizedSort = typeof sort === "string" && ["price_asc", "price_desc", "rating", "rating_desc"].includes(sort) ? sort : "default";
+    const isPriceSort = normalizedSort === "price_asc" || normalizedSort === "price_desc";
     const sortByKey = {
-      price_asc: { price: 1, id: 1 },
-      price_desc: { price: -1, id: -1 },
+      price_asc: { effectivePrice: 1, id: 1 },
+      price_desc: { effectivePrice: -1, id: -1 },
       rating: { rating: -1, id: -1 },
       rating_desc: { rating: -1, id: -1 },
     };
@@ -137,18 +155,49 @@ const getRecipes = async (req, res) => {
     const limit = isAll ? 500 : Math.min(24, Math.max(1, parseInt(rawLimit, 10) || 12));
 
     const cacheKey = searchTrim
-      ? `recipes:search:c=${canonicalCats}:s=${searchTrim.toLowerCase()}:sort=${normalizedSort}:all=${isAll}:p=${page}:l=${limit}`
-      : `recipes:list:c=${canonicalCats}:sort=${normalizedSort}:all=${isAll}:p=${page}:l=${limit}`;
+      ? `recipes:search:c=${canonicalCats}:d=${normalizedDietary}:s=${searchTrim.toLowerCase()}:sort=${normalizedSort}:all=${isAll}:p=${page}:l=${limit}`
+      : `recipes:list:c=${canonicalCats}:d=${normalizedDietary}:sort=${normalizedSort}:all=${isAll}:p=${page}:l=${limit}`;
 
     const cacheOpts = searchTrim
       ? { ttlMs: 10_000, refreshAheadRatio: 0.8, staleGraceMs: 0 }
       : { ttlMs: 45_000, refreshAheadRatio: 0.75, staleGraceMs: 20_000 };
 
+    const loadSortedRecipes = async (skipCount, limitCount) => {
+      if (!isPriceSort) {
+        return Recipe.find(filter).sort(sortObj).skip(skipCount).limit(limitCount).lean();
+      }
+      // Sort by the same minimum starting price displayed on DishCard ("From ₹XX")
+      return Recipe.aggregate([
+        { $match: filter },
+        {
+          $addFields: {
+            effectivePrice: {
+              $cond: {
+                if: { $eq: ["$hasPortions", true] },
+                then: {
+                  $min: [
+                    "$price",
+                    { $cond: [{ $gt: ["$halfPrice", 0] }, "$halfPrice", "$price"] },
+                    { $cond: [{ $gt: ["$quarterPrice", 0] }, "$quarterPrice", "$price"] },
+                  ],
+                },
+                else: "$price",
+              },
+            },
+          },
+        },
+        { $sort: sortObj },
+        ...(skipCount > 0 ? [{ $skip: skipCount }] : []),
+        { $limit: limitCount },
+        { $project: { effectivePrice: 0 } },
+      ]);
+    };
+
     const payload = await recipeCache.getOrLoad(
       cacheKey,
       async () => {
         if (isAll) {
-          const recipes = await Recipe.find(filter).sort(sortObj).limit(500).lean();
+          const recipes = await loadSortedRecipes(0, 500);
           return {
             success: true,
             recipes,
@@ -160,7 +209,7 @@ const getRecipes = async (req, res) => {
         const skip = (page - 1) * limit;
         const [totalItems, recipes] = await Promise.all([
           Recipe.countDocuments(filter),
-          Recipe.find(filter).sort(sortObj).skip(skip).limit(limit).lean(),
+          loadSortedRecipes(skip, limit),
         ]);
 
         return {

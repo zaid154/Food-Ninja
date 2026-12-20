@@ -67,6 +67,16 @@ const DishPage = () => {
     setSelectedPortion("Full");
     setActiveTab("description");
     setShowReviewForm(false);
+    setReviews([]);
+    setReviewError("");
+    setReviewSuccess("");
+    setEligibility({
+      checking: true,
+      eligible: false,
+      reason: "not_logged_in",
+      message: "",
+      orderId: null,
+    });
     const controller = new AbortController();
     setDishRequest({ id: requestId, product: null, loading: true });
 
@@ -98,25 +108,25 @@ const DishPage = () => {
   const product = navMatches ? { ...navProduct, ...(directProduct || {}) } : directProduct;
   const loadingDish = !navMatches && (!reqMatches || dishRequest.loading);
 
-  const fetchReviews = async () => {
+  const fetchReviews = async (isCancelled = () => false) => {
     if (!product?.id) return;
     try {
       const res = await fetch(`${API_BASE_URL}/recipes/${product.id}/reviews`);
-      if (res.ok) {
+      if (res.ok && !isCancelled()) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.reviews)) setReviews(json.reviews);
+        if (!isCancelled() && json.success && Array.isArray(json.reviews)) setReviews(json.reviews);
       }
     } catch {}
   };
 
-  const checkEligibility = async () => {
+  const checkEligibility = async (isCancelled = () => false) => {
     if (!product?.id) return;
     try {
       if (userEmail || getAuthToken()) {
         const res = await authFetch(`${API_BASE_URL}/recipes/${product.id}/review-eligibility`);
-        if (res.ok) {
+        if (res.ok && !isCancelled()) {
           const json = await res.json();
-          if (json.success) {
+          if (!isCancelled() && json.success) {
             return setEligibility({
               checking: false,
               eligible: json.eligible,
@@ -128,38 +138,47 @@ const DishPage = () => {
         }
       }
 
-      setEligibility({
-        checking: false,
-        eligible: false,
-        reason: userEmail ? "not_ordered" : "not_logged_in",
-        message: userEmail
-          ? "Only verified customers who have ordered and received this dish can write a review."
-          : "Log in with your registered email to check review eligibility.",
-        orderId: null,
-      });
+      if (!isCancelled()) {
+        setEligibility({
+          checking: false,
+          eligible: false,
+          reason: userEmail ? "not_ordered" : "not_logged_in",
+          message: userEmail
+            ? "Only verified customers who have ordered and received this dish can write a review."
+            : "Log in with your registered email to check review eligibility.",
+          orderId: null,
+        });
+      }
     } catch {
-      setEligibility({
-        checking: false,
-        eligible: false,
-        reason: "error",
-        message: "Only verified buyers with a delivered order can write a review.",
-        orderId: null,
-      });
+      if (!isCancelled()) {
+        setEligibility({
+          checking: false,
+          eligible: false,
+          reason: "error",
+          message: "Only verified buyers with a delivered order can write a review.",
+          orderId: null,
+        });
+      }
     }
   };
 
   useEffect(() => {
-    fetchReviews();
-    checkEligibility();
+    let cancelled = false;
+    const isCancelled = () => cancelled;
+    fetchReviews(isCancelled);
+    checkEligibility(isCancelled);
+    return () => {
+      cancelled = true;
+    };
   }, [product?.id, userEmail]);
 
   if (!product) {
     if (loadingDish) {
       return (
         <div aria-busy="true" aria-label="Loading dish" className="min-h-[75vh] bg-white px-4 py-8 sm:px-6">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-2">
-            <div className="h-[340px] rounded-3xl skeleton sm:h-[400px]" />
-            <div className="space-y-4 py-2">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 items-start">
+            <div className="lg:col-span-6 h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl skeleton" />
+            <div className="lg:col-span-6 space-y-4 py-2">
               <div className="h-5 w-40 rounded-lg skeleton" />
               <div className="h-10 w-3/4 rounded-xl skeleton" />
               <div className="h-5 w-1/2 rounded-lg skeleton" />
@@ -425,16 +444,16 @@ const DishPage = () => {
           <span className="font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-xs">{product.name}</span>
         </m.nav>
 
-        {/* Main Dish Hero Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch mb-7">
+        {/* Main Dish Hero Grid (fixed uniform image frame across all dishes) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-7">
           {/* Dish Photo */}
           <m.div
             initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.42, ease: FN_EASE }}
-            className="lg:col-span-6 w-full flex flex-col"
+            className="lg:col-span-6 w-full lg:sticky lg:top-24"
           >
-            <div className="relative w-full h-[300px] sm:h-[360px] lg:h-auto lg:flex-1 lg:min-h-[395px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-sm group hover:shadow-md hover:border-emerald-300/80 transition-all duration-300">
+            <div className="relative w-full h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-sm group hover:shadow-md hover:border-emerald-300/80 transition-all duration-300">
               <img
                 src={mainDishImg}
                 alt={product.name}

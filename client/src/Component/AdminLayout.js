@@ -231,7 +231,7 @@ const AdminLayout = () => {
     {
       to: "/admin/orders",
       end: false,
-      label: "Live Orders",
+      label: "Orders",
       badge: orders.length,
       icon: (
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -242,7 +242,7 @@ const AdminLayout = () => {
     {
       to: "/admin/foods",
       end: false,
-      label: "Food Dishes",
+      label: "Dishes",
       badge: foods.length,
       icon: (
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -275,7 +275,7 @@ const AdminLayout = () => {
     {
       to: "/admin/settings",
       end: false,
-      label: "Store Charges",
+      label: "Settings",
       badge: null,
       icon: (
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -287,7 +287,7 @@ const AdminLayout = () => {
     {
       to: "/admin/inquiries",
       end: false,
-      label: "Customer Messages",
+      label: "Messages",
       badge: inquiries.filter((i) => !i.isResolved).length,
       icon: (
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -298,25 +298,25 @@ const AdminLayout = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen w-full overflow-x-clip bg-slate-50 text-slate-900 flex flex-col">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-2xs">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-3">
           <div className="shrink-0">
-            <Link to="/admin" className="flex items-center gap-2.5">
+            <Link to="/admin" className="flex items-center gap-2">
               <img src={LOGO} alt="Food Ninja Admin" className="h-8 w-8 rounded-full object-contain bg-white border border-slate-200/90 ring-2 ring-emerald-500/15 shadow-xs" />
               <span className="font-black text-lg tracking-tight text-slate-900">Food<span className="text-emerald-600">Ninja</span></span>
               <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-full shadow-xs">Admin</span>
             </Link>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-1 text-xs font-semibold">
+          <nav className="hidden lg:flex min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto scrollbar-none text-xs font-semibold">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.end}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition whitespace-nowrap ${
+                  `flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl transition whitespace-nowrap shrink-0 ${
                     isActive
                       ? "bg-emerald-600 text-white font-bold shadow-xs"
                       : "text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70"

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, Link } from "react-router-dom";
 import appStore from "../../utils/Store";
 import { clearCart } from "../../utils/cartSlice";
 import { clearWishlist } from "../../utils/wishlistSlice";
@@ -151,5 +151,75 @@ describe("DishPage (/restaurant/:id) Fixes & Motion Tests", () => {
     const writeBtn = await screen.findByRole("button", { name: /Write the First Review/i });
     fireEvent.click(writeBtn);
     expect(await screen.findByText(/Write your review for Smoky Honey BBQ Chicken Wings/i)).toBeInTheDocument();
+  });
+
+  test("keeps fixed photo container across dishes and resets stale reviews when route id changes", async () => {
+    const dish122 = { ...DISH_126, id: 122, name: "Chicken Shawarma Platter with Garlic Toum & Pita", reviewCount: 0 };
+    const dish127 = { ...DISH_126, id: 127, name: "Crispy Loaded Cheese Fries", reviewCount: 320 };
+
+    global.fetch = jest.fn((url) => {
+      const u = String(url);
+      if (u.includes("/recipes/122/reviews")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              success: true,
+              reviews: [{ _id: "r1", userName: "Zoya", rating: 5, comment: "Amazing shawarma!" }],
+            }),
+        });
+      }
+      if (u.includes("/recipes/127/reviews")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ success: true, reviews: [] }),
+        });
+      }
+      if (u.includes("/review-eligibility")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ success: true, eligible: false, reason: "not_logged_in" }),
+        });
+      }
+      if (u.includes("/recipes/127")) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(dish127) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(dish122) });
+    });
+
+    render(
+      <MotionRoot>
+        <Provider store={appStore}>
+          <UserContext.Provider value={{ user: null, setUser: jest.fn() }}>
+            <MemoryRouter initialEntries={["/restaurant/122"]}>
+              <ToastProvider>
+                <Routes>
+                  <Route
+                    path="/restaurant/:id"
+                    element={
+                      <>
+                        <Link to="/restaurant/127">Next Dish</Link>
+                        <DishPage />
+                      </>
+                    }
+                  />
+                </Routes>
+              </ToastProvider>
+            </MemoryRouter>
+          </UserContext.Provider>
+        </Provider>
+      </MotionRoot>
+    );
+
+    expect(await screen.findByText("Amazing shawarma!")).toBeInTheDocument();
+    const imgFrame = screen.getByRole("img", { name: dish122.name }).parentElement;
+    expect(imgFrame).toHaveClass("lg:h-[420px]");
+    expect(imgFrame).not.toHaveClass("lg:flex-1");
+    expect(imgFrame.parentElement.parentElement).toHaveClass("items-start");
+
+    fireEvent.click(screen.getByRole("link", { name: "Next Dish" }));
+    expect(await screen.findByRole("heading", { name: dish127.name })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Amazing shawarma!")).not.toBeInTheDocument());
+    expect(screen.getByText("320 ratings")).toBeInTheDocument();
   });
 });

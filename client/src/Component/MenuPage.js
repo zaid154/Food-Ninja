@@ -75,6 +75,8 @@ const MenuPage = () => {
   const categoryParam = searchParams.get("category") || "All";
   const currentSort = searchParams.get("sort") || "recommended";
   const currentSearch = searchParams.get("search") || "";
+  const rawDietary = (searchParams.get("dietary") || "all").toLowerCase();
+  const currentDietary = rawDietary === "veg" || rawDietary === "non-veg" ? rawDietary : "all";
   const currentPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
 
   const selectedCategories = useMemo(() => {
@@ -90,11 +92,16 @@ const MenuPage = () => {
   const [isRefetching, setIsRefetching] = useState(false);
   const [error, setError] = useState(null);
   const [sortOpen, setSortOpen] = useState(false);
+  const [searchInput, setSearchInput] = useState(currentSearch);
 
   const sortRef = useRef(null);
   const menuTopRef = useRef(null);
   const dishesRef = useRef([]);
   const pageDirectionRef = useRef(0);
+
+  useEffect(() => {
+    setSearchInput(currentSearch);
+  }, [currentSearch]);
 
   useEffect(() => {
     dishesRef.current = dishes;
@@ -121,17 +128,46 @@ const MenuPage = () => {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  const updateQuery = useCallback((updates) => {
+  const updateQuery = useCallback((updates, options = undefined) => {
     const newParams = new URLSearchParams(searchParams);
     Object.entries(updates).forEach(([key, val]) => {
-      if (!val || (key === "category" && val === "All") || (key === "page" && val === 1) || (key === "sort" && val === "recommended")) {
+      if (
+        !val ||
+        (key === "category" && val === "All") ||
+        (key === "page" && val === 1) ||
+        (key === "sort" && val === "recommended") ||
+        (key === "dietary" && val === "all")
+      ) {
         newParams.delete(key);
       } else {
         newParams.set(key, String(val));
       }
     });
-    setSearchParams(newParams);
+    setSearchParams(newParams, options);
   }, [searchParams, setSearchParams]);
+
+  // Debounced instant search (250ms) synced to URL query
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === currentSearch.trim()) return undefined;
+    const timer = setTimeout(() => {
+      pageDirectionRef.current = 0;
+      updateQuery({ search: trimmed, page: 1 }, { replace: true });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchInput, currentSearch, updateQuery]);
+
+  const handleToggleDietary = (value) => {
+    pageDirectionRef.current = 0;
+    const next = currentDietary === value ? "all" : value;
+    updateQuery({ dietary: next, page: 1 });
+  };
+
+  const handleClearSearchInput = () => {
+    setSearchInput("");
+    pageDirectionRef.current = 0;
+    updateQuery({ search: "", page: 1 }, { replace: true });
+  };
 
   const handleToggleCategory = (catName) => {
     pageDirectionRef.current = 0;
@@ -160,6 +196,7 @@ const MenuPage = () => {
 
   const handleResetAll = () => {
     pageDirectionRef.current = 0;
+    setSearchInput("");
     setSearchParams(new URLSearchParams());
   };
 
@@ -168,6 +205,7 @@ const MenuPage = () => {
     if (selectedCategories.length > 0) {
       queryParts.push(`category=${encodeURIComponent(selectedCategories.join(","))}`);
     }
+    if (currentDietary !== "all") queryParts.push(`dietary=${encodeURIComponent(currentDietary)}`);
     if (currentSearch) queryParts.push(`search=${encodeURIComponent(currentSearch)}`);
     if (currentSort && currentSort !== "recommended") queryParts.push(`sort=${encodeURIComponent(currentSort)}`);
 
@@ -219,7 +257,7 @@ const MenuPage = () => {
         setIsRefetching(false);
       }
     }
-  }, [currentPage, selectedCategories, currentSearch, currentSort]);
+  }, [currentPage, selectedCategories, currentDietary, currentSearch, currentSort]);
 
   useEffect(() => {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -250,7 +288,7 @@ const MenuPage = () => {
   const startItem = pagination.totalItems === 0 ? 0 : (currentPage - 1) * pagination.limit + 1;
   const endItem = Math.min(currentPage * pagination.limit, pagination.totalItems);
   const dishCountLabel = pagination.totalItems || dishes.length;
-  const gridKey = `${currentPage}-${categoryParam}-${currentSort}-${currentSearch}`;
+  const gridKey = `${currentPage}-${categoryParam}-${currentDietary}-${currentSort}-${currentSearch}`;
   const slideDir = prefersReduced ? 0 : pageDirectionRef.current;
 
   const getCategoryThemeProps = (active, rawBg) => {
@@ -320,7 +358,84 @@ const MenuPage = () => {
               </AnimatePresence>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <div className="flex flex-wrap items-center gap-2 ml-auto w-full sm:w-auto justify-start sm:justify-end">
+              {/* Instant Search Input (250ms debounced) */}
+              <div className="relative flex-1 sm:flex-none sm:w-48 md:w-56">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+                </svg>
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Instant search dishes..."
+                  aria-label="Search dishes"
+                  className="w-full rounded-xl border border-slate-200/90 bg-white pl-8 pr-7 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden"
+                />
+                {searchInput && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearchInput}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer text-sm leading-none"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {/* Dietary Filters: Pure Veg / Non-Veg */}
+              <div className="inline-flex items-center gap-1.5 shrink-0" role="group" aria-label="Dietary filters">
+                <button
+                  type="button"
+                  onClick={() => handleToggleDietary("veg")}
+                  aria-pressed={currentDietary === "veg"}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                    currentDietary === "veg"
+                      ? "border-emerald-600 bg-emerald-600 text-white shadow-xs"
+                      : "border-slate-200/90 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50/40"
+                  }`}
+                >
+                  <span
+                    className={`flex h-3 w-3 items-center justify-center rounded-[2px] border ${
+                      currentDietary === "veg" ? "border-white bg-white" : "border-emerald-600 bg-white"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                  </span>
+                  <span className="whitespace-nowrap">Pure Veg</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleToggleDietary("non-veg")}
+                  aria-pressed={currentDietary === "non-veg"}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+                    currentDietary === "non-veg"
+                      ? "border-rose-600 bg-rose-600 text-white shadow-xs"
+                      : "border-slate-200/90 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50/40"
+                  }`}
+                >
+                  <span
+                    className={`flex h-3 w-3 items-center justify-center rounded-[2px] border ${
+                      currentDietary === "non-veg" ? "border-white bg-white" : "border-rose-600 bg-white"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
+                  </span>
+                  <span className="whitespace-nowrap">Non-Veg</span>
+                </button>
+              </div>
+
               <div className="relative" ref={sortRef}>
                 <button
                   type="button"
@@ -396,7 +511,7 @@ const MenuPage = () => {
                 </AnimatePresence>
               </div>
 
-              {(selectedCategories.length > 0 || currentSearch || currentSort !== "recommended") && (
+              {(selectedCategories.length > 0 || currentDietary !== "all" || currentSearch || currentSort !== "recommended") && (
                 <m.button
                   type="button"
                   initial={{ opacity: 0, scale: 0.9 }}

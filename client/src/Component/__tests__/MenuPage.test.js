@@ -192,4 +192,81 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     await waitFor(() => expect(screen.getByText("Added to Cart")).toBeInTheDocument());
     expect(appStore.getState().cart.item).toHaveLength(1);
   });
+
+  test("supports Pure Veg / Non-Veg dietary filters and debounced instant search", async () => {
+    global.fetch = jest.fn((url) => {
+      if (url.includes("/categories")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ categories: ALL_11_CATEGORIES }),
+        });
+      }
+      if (url.includes("dietary=veg") && url.includes("search=paneer")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              recipes: makeDishes(1, 900, "Pure Veg Paneer"),
+              pagination: { currentPage: 1, limit: 12, totalItems: 1, totalPages: 1 },
+            }),
+        });
+      }
+      if (url.includes("dietary=veg")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              recipes: makeDishes(4, 700, "Veg Dish"),
+              pagination: { currentPage: 1, limit: 12, totalItems: 4, totalPages: 1 },
+            }),
+        });
+      }
+      if (url.includes("search=paneer")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              recipes: makeDishes(2, 800, "Paneer Dish"),
+              pagination: { currentPage: 1, limit: 12, totalItems: 2, totalPages: 1 },
+            }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            recipes: makeDishes(12, 0, "All Dish"),
+            pagination: { currentPage: 1, limit: 12, totalItems: 128, totalPages: 11 },
+          }),
+      });
+    });
+
+    render(
+      <MotionRoot>
+        <Provider store={appStore}>
+          <MemoryRouter initialEntries={["/menu"]}>
+            <ToastProvider>
+              <MenuPage />
+            </ToastProvider>
+          </MemoryRouter>
+        </Provider>
+      </MotionRoot>
+    );
+
+    expect(await screen.findByText("All Dish 1")).toBeInTheDocument();
+
+    const pureVegBtn = screen.getByRole("button", { name: "Pure Veg" });
+    fireEvent.click(pureVegBtn);
+    expect(await screen.findByText("Veg Dish 701")).toBeInTheDocument();
+    expect(pureVegBtn).toHaveAttribute("aria-pressed", "true");
+
+    const searchInput = screen.getByRole("searchbox", { name: "Search dishes" });
+    fireEvent.change(searchInput, { target: { value: "paneer" } });
+    expect(await screen.findByText("Pure Veg Paneer 901")).toBeInTheDocument();
+    expect(screen.getByText("1 Dishes")).toBeInTheDocument();
+
+    fireEvent.click(pureVegBtn);
+    expect(await screen.findByText("Paneer Dish 801")).toBeInTheDocument();
+    expect(pureVegBtn).toHaveAttribute("aria-pressed", "false");
+  });
 });
