@@ -1,67 +1,54 @@
 # Food Ninja Frontend
 
-React 18 storefront and admin dashboard, built with React Router v6, Redux Toolkit, Tailwind CSS v4, and Parcel.
+React 18 storefront and admin dashboard built with React Router v6, Redux Toolkit, Motion, Tailwind CSS v4, and Parcel 2.
 
 ## Main Features
 
-- **Storefront & Menu:** Browse and search 128 authentic dishes across 11 categories with dietary markers (`Veg`, `Non-Veg`, `Vegan`) and smart truncated pagination.
-- **Portion Selection & Nutrition:** Full, Half, and Quarter plate pricing, nutrition information (calories, protein, carbs, fat), ingredients, and delivery estimates.
-- **Cart & Persistence:** Redux Toolkit cart with `localStorage` persistence, portion pricing math, and delivery fee calculation.
-- **Verified Reviews:** Verified buyer review submission unlocked only after order delivery.
-- **Store Hours & Notices:** Real-time operating hours schedule (IST) and manual pause banners displayed across storefront headers, cart, and checkout.
+- **Storefront & Menu (`/`, `/menu`):** Browse 128 dishes across 11 categories with dynamic admin-configured category themes, 12-per-page pagination, `Pure Veg` / `Non-Veg` dietary toggles, 250ms debounced instant search, and `effectivePrice` sorting.
+- **Dish Details & Quick-Customize (`/restaurant/:id`):** Portion picker modal on menu cards and uniform fixed-height photo frames on dish pages with Full / Half / Quarter pricing, nutrition macros, allergens, and honest `New` labels on unrated dishes.
+- **Cart, Checkout & Live Tracking (`/cart`, `/checkout`, `/orders/:id`):** MongoDB cart sync for signed-in users (guest storage otherwise), Razorpay/COD checkout, and 10-second live order tracking polling (paused automatically on hidden tabs).
+- **Verified Reviews & Support:** Delivered-buyer reviews, shared `OrderIssueForm` across `OrderHelpModal` and `/orders/:id/resolution`, and `/contact` with inline validation, copy-to-clipboard toasts, FAQ accordion, and `sessionStorage`-cached founder GitHub info.
 - **Admin Dashboard (`/admin`):**
-  - **Dishes Inventory (`/admin/dishes`):** Real-time stock toggle, category chips, search, and delete/edit navigation.
-  - **Dish Form Page (`/admin/foods/new` & `/admin/foods/edit/:id`):** Dedicated dish editor with portion pricing, live visual card preview, image fit (`contain`/`cover`), and custom cuisine addition.
-  - **Categories Manager (`/admin/categories`):** Reorder categories, manage homepage showcase badges, and card color presets.
-  - **Orders Fulfillment (`/admin/orders`):** Date & status filters, order details, and unified **80mm POS Thermal Receipt / KOT printing** via `OrderInvoiceModal`.
-  - **Inquiries Desk (`/admin/inquiries`):** Separate tabs for urgent live order tickets and general customer inquiries with one-click Gmail and phone calling actions.
-  - **Store Settings (`/admin/settings`):** Store pause state, custom closed announcement banners, morning/evening kitchen operating hours, and fees.
-
-## Production Hardening & Reliability
-
-- **Search Safety:** Regular expression characters (`(`, `[`, `*`, `+`) are escaped before query execution, preventing crashes.
-- **Admin Session Security:** Multi-storage token purge on logout prevents unauthorized re-entry.
-- **Dynamic Admin Authentication:** Authenticates against `POST /api/users/login` with offline fallback.
-- **Clean Checkout Flow:** Hardcoded dummy data removed; clean input fields with automatic address capture for new buyers.
+  - **Overview (`/admin`):** 5 KPI cards, recent orders with dish photo thumbnails, and quick actions.
+  - **Dishes & Editor (`/admin/dishes`, `/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggle, portion pricing, `cover`/`contain` fit, native `<select>`/`<datalist>` pickers, and macros.
+  - **Orders (`/admin/orders`):** Date/status filters, dish thumbnails + Veg/Non-Veg dots, status updates, and **80mm thermal receipt / KOT printing** (`OrderInvoiceModal.js`).
+  - **Categories, Customers, Inquiries & Settings:** Theme presets, customer block/unblock, urgent order tickets, native `<input type="time" />` IST hours, and `SettingsLivePreview.js` bill preview.
 
 ## Source Layout
 
 ```text
-frontend/
+client/
 ├── src/
-│   ├── Component/             # UI views, route pages, and customer dialogs
-│   │   ├── admin/             # Admin management suite
-│   │   │   ├── AdminDishesPage.js     # Live menu inventory & stock manager
-│   │   │   ├── AdminDishFormPage.js   # Dish editor & formulation page
-│   │   │   ├── AdminCategoriesPage.js # Menu & showcase category manager
-│   │   │   ├── AdminOrdersPage.js     # Live orders fulfillment dashboard
-│   │   │   ├── AdminSettingsPage.js   # Store hours, notice & fees manager
-│   │   │   ├── AdminInquiriesPage.js  # Customer tickets & inquiry resolution desk
-│   │   │   ├── OrderInvoiceModal.js   # 80mm thermal receipt & KOT print modal
-│   │   │   └── AdminDropdown.js       # Reusable searchable dropdown with add-option
-│   │   ├── DishCard.js        # Reusable dish presentation card component
-│   │   └── __tests__/         # Jest & React Testing Library test suite
-│   ├── utils/                 # Redux state, API constants, and store notice helpers
-│   ├── App.js                 # Routes and application layout
-│   └── App.css                # Global styles and Tailwind imports
-├── index.html                 # Parcel HTML entry point
-├── jest.config.js             # Jest unit test configuration
+│   ├── assets/                     # logo.png, logo-blades.png, logo-star.png
+│   ├── Component/
+│   │   ├── admin/                  # Overview, Dishes, DishForm, Categories, Orders, Customers, Settings, Inquiries, Login, OrderInvoiceModal, SettingsLivePreview
+│   │   ├── checkout/               # CheckoutDeliveryPayment, CheckoutOrderSummary
+│   │   ├── contact/                # ContactInfoCards, ContactFaqSection
+│   │   ├── dish/                   # DishHero, DishTabs, DishReviewsSection
+│   │   ├── menu/                   # MenuFilterBar, MenuCategoryStrip, MenuPagination, PortionPickerModal
+│   │   ├── OrderIssueForm.js       # Shared order support form
+│   │   ├── MotionPrimitives.js     # Shared Motion config & reveal helpers
+│   │   ├── SharedUI.js             # Spinners, VegBadge, useStoreSettings, SafeLink
+│   │   └── __tests__/              # 7 component test suites
+│   ├── mockData/fileMock.js        # Jest asset mock
+│   ├── utils/                      # Store, slices, Constants (DEFAULT_STORE_SETTINGS), authClient, settingsClient, orderPricing (+ .test.js), storage, brand, storeNotices
+│   ├── App.css                     # Tailwind v4 imports & keyframes
+│   └── App.js                      # Routes & legacy <Navigate replace /> redirects
+├── favicon.ico
+├── index.html                      # Parcel entry point
+├── jest.config.js
 └── package.json
 ```
 
 ## Run Locally
 
-Install dependencies and start Parcel development server:
-
 ```bash
-cd frontend
+cd client
 npm install
 npm start
 ```
 
-Parcel serves the storefront at [http://localhost:1234](http://localhost:1234). Make sure the backend API is also running on [http://localhost:5005](http://localhost:5005).
-
-To configure a custom backend API URL, set `REACT_APP_API_URL` or `API_URL` in `frontend/.env`:
+Runs at [http://localhost:1234](http://localhost:1234) and connects to the backend API at [http://localhost:5005](http://localhost:5005) on `localhost`. Override with `REACT_APP_API_URL` or `API_URL` in `client/.env`:
 
 ```env
 API_URL=http://localhost:5005/api
@@ -71,6 +58,6 @@ API_URL=http://localhost:5005/api
 
 | Command | Purpose |
 |---|---|
-| `npm start` | Start Parcel development server at `http://localhost:1234` |
-| `npm test` | Run frontend Jest unit & integration test suite |
-| `npm run build` | Create production-ready bundle in `dist/` |
+| `npm start` | Start Parcel dev server at `http://localhost:1234` |
+| `npm test -- --watchAll=false` | Run all 8 Jest suites (28 tests) |
+| `npm run build` | Production build to `dist/` (recommended: remove `.parcel-cache` and `dist` first when changing `url:` assets) |

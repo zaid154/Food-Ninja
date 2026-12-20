@@ -1,6 +1,6 @@
-# Food Ninja - Full Stack Food Delivery Web App
+# Food Ninja — Full Stack Food Delivery Web App
 
-Food Ninja is a high-performance, production-ready full-stack food ordering platform built using the MERN stack (MongoDB, Express, React 18, Node.js). It delivers an authentic, chef-crafted restaurant experience with real-time cart persistence, verified buyer dish reviews, kitchen operating hours scheduling, and an enterprise admin suite with POS 80mm thermal receipt printing.
+Food Ninja is a full-stack food ordering platform built with the MERN stack (MongoDB, Express 5, React 18, Node.js). It provides a storefront with 128 seeded dishes across 11 categories, dietary & portion filtering, debounced instant search, verified buyer reviews, live order tracking, Razorpay checkout with server-side verification, kitchen operating hours scheduling (IST), and an admin dashboard with 80mm thermal receipt / KOT printing.
 
 ---
 
@@ -15,83 +15,88 @@ Food Ninja is a high-performance, production-ready full-stack food ordering plat
 ## Features
 
 ### Customer Experience
-- **Extensive Authentic Catalog (128 Dishes):** Explore 128 authentic dishes across 11 culinary categories (Biryani, Pizza, Burgers, Chinese, Indian, Rolls, Momos, Desserts, Beverages, Snacks, Healthy) with verified photos, live search, and dietary badges (`Veg`, `Non-Veg`, `Vegan`).
-- **Smart Truncated Pagination:** Clean, responsive pagination with ellipsis (`•••`) and smooth navigation arrows across 10+ pages (12 dishes per page).
-- **Dish Details & Portion Pricing:** Real-time portion selector (Full, Half, Quarter plates) with automatic price calculations, calories, macro nutrients (protein, carbs, fat), ingredients, delivery estimates, and strikethrough MRP discounts.
-- **Verified Buyer Reviews & Badges:** Verified customer reviews unlocked strictly after order delivery, backed by server-side delivery validation.
-- **Cart & Wishlist:** Each signed-in account has a MongoDB cart linked to its user ID; guest carts stay in browser storage until sign-in. Wishlist data remains browser-local.
-- **Store Hours & Operating Schedule:** Real-time banner notices in header, cart, and checkout reflecting live kitchen operating hours (IST daytime or overnight ranges) or custom emergency pause notices. Server automatically rejects orders outside operational windows.
-- **Order Placement & Tracking:** Seamless checkout with address verification and payment modes (Online Razorpay / Card / UPI / COD). Dedicated order tracking page (`/orders/:id`) with live visual progress (`Placed` ➔ `Preparing` ➔ `Out for Delivery` ➔ `Delivered`).
-- **Order Support & Ticket Desk:** Dedicated in-app order issue reporting linking customer tickets directly to the kitchen desk.
+- **128-Dish Catalog Across 11 Categories:** Browse Biryani, Pizza, Burgers, Chinese, Indian, Rolls, Momos, Desserts, Beverages, Snacks, and Healthy dishes with dynamic admin-configured category themes and clean 12-per-page truncated pagination.
+- **Pure Veg / Non-Veg Filtering & Instant Search:** Toggle `Pure Veg` (71 dishes) or `Non-Veg` (57 dishes) with server-side filtering (`?dietary=veg|non-veg` / `vegOnly=true`) and 250ms debounced instant search in both the navbar and `/menu` (synced safely to URL query params).
+- **Accurate Portion-Aware Sorting:** `Price: Low to High` and `Price: High to Low` run via MongoDB aggregation over `effectivePrice` (minimum available portion price across Full / Half / Quarter plates).
+- **Quick-Customize Portion Modal & Uniform Dish Pages:** Choose Full, Half, or Quarter plates from a modal/drawer on menu cards or on `/restaurant/:id` (with consistent fixed-height photo frames, macros, allergens, and MRP discounts). Unrated dishes show `New` instead of placeholder ratings.
+- **Verified Buyer Reviews:** Review submission is unlocked strictly after order delivery and validated server-side.
+- **Cart & Wishlist:** Signed-in users sync their cart to MongoDB (`GET/PUT /api/users/cart`); guests store carts in browser storage until login. Wishlist stays browser-local.
+- **Store Hours & Closed Notices (IST):** Live banners in header, cart, and checkout reflect kitchen hours (daytime or overnight IST windows) or manual pause notices. `POST /api/orders` rejects orders with `403` when closed.
+- **Razorpay / COD Checkout & Live Order Tracking:** Server recalculates all totals (`calculateServerOrderTotal.js`) and verifies Razorpay HMAC SHA256 signatures. Order pages (`/orders/:id`) show `Placed` → `Preparing` → `Out for Delivery` → `Delivered` with 10-second live auto-polling (pauses on hidden tabs via `visibilitychange`).
+- **Support & Order Issue Desk:** Shared `OrderIssueForm` powers both the order-help modal and `/orders/:id/resolution` page, alongside `/contact` with click-to-copy info, inline validation, FAQs, and honest network error reporting.
+- **Brand Identity & Motion:** Custom circular shuriken-leaf brand mark across Header, Footer, Auth, and Admin, plus a compact spinning intro preloader (`IntroPreloader.js`) respecting `prefers-reduced-motion`.
 
 ### Admin Operations (`/admin`)
-- **Dishes Inventory (`/admin/dishes`):** Real-time stock toggle (In Stock / Sold Out), category filter chips, search query, dietary badges, and instant edit/delete controls.
-- **Dedicated Dish Editor Page (`/admin/foods/new` & `/admin/foods/edit/:id`):** Full-screen recipe formulation workspace with live card preview, portion pricing (Full, Half, Quarter), image fit modes (`cover` / `contain`), custom cuisine creation, and nutrition macros.
-- **Order Management & Fulfillment:** Real-time order lookup, date filters, status transitions, and customer contact details.
-- **80mm Thermal Receipt & KOT Printing:** Unified `Bill / KOT` action rendering isolated 80mm POS slips formatted for standard thermal receipt printers.
-- **Category & Showcase Manager (`/admin/categories`):** Manage categories, card background presets, display order, and Homepage Showcase (Top 7–8) selections.
-- **Store Settings & Hours (`/admin/settings`):** Toggle store open/pause status, define custom customer announcement banners, set morning/evening kitchen hours (IST), and configure GST and delivery fees.
-- **Customer Account Controls:** Review registered customers, purchase metrics, and block/unblock accounts to prevent fraudulent orders.
-- **Resolution Desk (`/admin/inquiries`):** Separate tabs for urgent live order tickets and general inquiries with one-click Gmail reply and direct phone dialer actions.
+- **Overview Dashboard (`/admin`):** 5 core metric cards (Revenue, Live Orders, Dishes, Categories, Inquiries), recent orders with dish photo thumbnails, and quick actions (`+ Add Dish`, `Settings`, `Storefront`).
+- **Dishes Inventory (`/admin/dishes`) & Editor (`/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggles, category chips, search, portion pricing, `cover`/`contain` image fit, native `<select>` + `<datalist>` cuisine input, and nutrition macros.
+- **Orders Fulfillment (`/admin/orders`):** Date/status filters, dish photo thumbnails + Veg/Non-Veg dots per ordered item, status updates via native `<select>`, and **80mm POS thermal receipt / KOT printing** (`OrderInvoiceModal.js`).
+- **Categories Manager (`/admin/categories`):** Manage card background themes, ordering, active state, and homepage showcase picks.
+- **Store Settings (`/admin/settings`):** Open/pause toggle, announcement banner, IST operating hours via native `<input type="time" />`, delivery/packaging/GST fees, and extracted `SettingsLivePreview.js` bill preview.
+- **Customers (`/admin/customers`) & Inquiries (`/admin/inquiries`):** Account block/unblock controls (protecting admin accounts) and separate tabs for urgent live order tickets and general inquiries.
 
 ---
 
-## Production Hardening & Reliability (Client Ready)
+## Security & Code Quality Highlights
 
-During our comprehensive audit and delivery preparation:
-- **Search & Regex Sanitization:** Sanitized all backend regex search inputs (`recipeController.js`, `categoryController.js`) with an `escapeRegex` utility, eliminating server 500 errors when users search with symbols like `(`, `[`, `*`, or `+`.
-- **Payment Verification Security:** In `paymentController.js`, restricted `{ isDemo: true }` mock verification strictly to development environments without configured Razorpay keys. Live keys enforce cryptographic HMAC SHA256 signature verification.
-- **Order Payload & State Validation:** Added server-side validation rejecting empty orders (`items: []`) and non-positive totals. Enforced `ALLOWED_ORDER_STATUSES` enum state transitions (`Placed`, `Preparing`, `Out for Delivery`, `Delivered`, `Cancelled`).
-- **Dual-ID Compatibility (`resolveDishQuery`):** Unified handling of numeric IDs and MongoDB `_id` strings across dish and order controllers to prevent 404 lookup failures.
-- **Admin Session Security:** Synchronously clears both `localStorage` and `sessionStorage` upon admin logout in `Header.js`, eliminating unauthorized re-access vulnerabilities.
-- **Clean Customer Checkout UX:** Removed hardcoded dummy data (`"Store Administrator"`, dummy phone, placeholder address) from `CheckoutPage.js`, ensuring new customers start with clean inputs and automatic address collection.
-- **Dead Code & Package Purge:** Removed unused libraries, purged legacy dead components (`Shimmer.js`), and optimized bundle footprint.
+- **Auth & RBAC:** Passwords hashed with `bcryptjs`; HS256 JWT via `httpOnly` cookie or `Authorization: Bearer` header, enforced by `requireAuth` and `requireAdmin` middleware.
+- **Request & Regex Hardening:** `helmet`, CORS allowlist, `express-rate-limit`, custom request sanitizer (blocks NoSQL operators), and `escapeRegex` for all search queries.
+- **Server-Side Pricing & Payment Security:** `calculateServerOrderTotal.js` computes canonical totals on the server; `paymentController.js` enforces Razorpay HMAC SHA256 verification and restricts demo mode to non-production setups without live keys.
+- **Lean Architecture & Single Defaults:** Simple bounded TTL in-memory cache (`server/utils/cacheManager.js`), single source of truth `DEFAULT_STORE_SETTINGS` (`client/src/utils/Constants.js`), modular split components (`menu/`, `dish/`, `contact/`, `checkout/`), legacy `<Navigate replace />` redirects (`/help`, `/signup`, `/dish/:id`, `/food/:id`, `/order/:id`), and zero stray client `console.*` logs.
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** React 18, React Router v6, Redux Toolkit, Tailwind CSS v4, Parcel
-- **Backend:** Node.js, Express.js 5, Mongoose ODM
-- **Database:** MongoDB Atlas Cloud
-- **Testing:** Jest and React Testing Library (11 tests across 4 test suites - 100% pass)
+- **Frontend:** React 18, React Router v6, Redux Toolkit, Motion (`motion/react`), Tailwind CSS v4, Parcel 2
+- **Backend:** Node.js, Express 5, Mongoose 9, Razorpay SDK, bcryptjs, jsonwebtoken
+- **Database:** MongoDB Atlas
+- **Testing:** Jest 30 & React Testing Library (**28 tests across 8 suites**)
 - **Deployment:** Vercel (Frontend), Render (Backend API)
 
 ---
 
 ## Project Structure
 
-```
+```text
 Food Ninja/
 ├── server/
 │   ├── config/
-│   │   └── connectionDb.js        # MongoDB connection and reconnect handling
-│   ├── controllers/               # Recipe, category, order, inquiry, review, settings logic
-│   ├── models/                    # Mongoose schemas (Recipe, Order, Category, User, Settings)
-│   ├── routes/                    # REST routes (/recipes, /orders, /categories, /settings, /payment)
-│   ├── data/                      # 120-dish authentic seed datasets (North, South, World)
-│   ├── seedData.js                # Database seeder script
-│   └── server.js                  # Express 5 application entry point
+│   │   └── connectionDb.js             # MongoDB connection and reconnect handling
+│   ├── controllers/                    # Recipe, category, order, cart, review, inquiry, settings, payment, user logic
+│   ├── middleware/
+│   │   ├── authMiddleware.js           # requireAuth / requireAdmin JWT guards
+│   │   └── securityMiddleware.js       # Rate limiters & NoSQL input sanitization
+│   ├── models/                         # Mongoose schemas (Recipe, Order, Cart, Category, User, Review, Inquiry, Settings)
+│   ├── routes/                         # REST routers (/recipes, /foods, /orders, /users, /categories, /reviews, /contact, /settings, /payment)
+│   ├── utils/
+│   │   ├── cacheManager.js             # Bounded in-memory TTL cache for catalog reads
+│   │   ├── calculateServerOrderTotal.js# Canonical server-side pricing math
+│   │   ├── controllerHelpers.js        # Shared ID, ObjectId, owner-filter & error helpers
+│   │   └── cuisineConstants.js         # Shared cuisine metadata
+│   ├── data/                           # 128-dish seed datasets (North, South/East/West, World, Orders/Reviews)
+│   ├── seedData.js                     # Database seeder (npm run seed)
+│   └── server.js                       # Express 5 entry point & route mounts
 ├── client/
 │   ├── src/
-│   │   ├── Component/             # UI views, route pages, and customer dialogs
-│   │   │   ├── admin/             # Admin management suite
-│   │   │   │   ├── AdminDishesPage.js     # Live menu inventory & stock manager
-│   │   │   │   ├── AdminDishFormPage.js   # Dish editor & formulation page
-│   │   │   │   ├── AdminCategoriesPage.js # Menu & showcase category manager
-│   │   │   │   ├── AdminOrdersPage.js     # Live orders fulfillment dashboard
-│   │   │   │   ├── AdminSettingsPage.js   # Store hours, notice & fees manager
-│   │   │   │   ├── AdminInquiriesPage.js  # Customer tickets & inquiry resolution desk
-│   │   │   │   ├── OrderInvoiceModal.js   # 80mm thermal receipt & KOT print modal
-│   │   │   │   └── AdminDropdown.js       # Reusable searchable dropdown with add-option
-│   │   │   ├── DishCard.js        # Reusable dish presentation card component
-│   │   │   └── __tests__/         # Jest & React Testing Library test suite
-│   │   ├── utils/                 # Redux slices, pricing math, store notice helpers
-│   │   ├── App.css                # Tailwind imports & custom utilities
-│   │   └── App.js                 # App routes and master navigation layout
-│   ├── index.html                 # Parcel HTML entry point
-│   ├── jest.config.js             # Jest unit test configuration
+│   │   ├── assets/                     # logo.png, logo-blades.png, logo-star.png
+│   │   ├── Component/
+│   │   │   ├── admin/                  # Overview, Dishes, DishForm, Categories, Orders, Customers, Settings, Inquiries, Login, Invoice & SettingsLivePreview
+│   │   │   ├── checkout/               # CheckoutDeliveryPayment, CheckoutOrderSummary
+│   │   │   ├── contact/                # ContactInfoCards, ContactFaqSection
+│   │   │   ├── dish/                   # DishHero, DishTabs, DishReviewsSection
+│   │   │   ├── menu/                   # MenuFilterBar, MenuCategoryStrip, MenuPagination, PortionPickerModal
+│   │   │   ├── OrderIssueForm.js       # Shared support form (OrderHelpModal & OrderResolutionPage)
+│   │   │   ├── MotionPrimitives.js     # Shared Motion configs & reveal helpers
+│   │   │   ├── SharedUI.js             # Spinners, badges, store settings hook & safe links
+│   │   │   └── __tests__/              # 7 component test suites (+ orderPricing.test.js in utils/)
+│   │   ├── utils/                      # Redux store/slices, Constants, authClient, settingsClient, orderPricing, storage, brand, storeNotices
+│   │   ├── App.css                     # Tailwind v4 & keyframes (shimmer, float, orbit, shuriken spin)
+│   │   └── App.js                      # Routes, redirects & layout shell
+│   ├── favicon.ico
+│   ├── index.html                      # Parcel HTML entry
+│   ├── jest.config.js
 │   └── package.json
+├── render.yaml
 └── README.md
 ```
 
@@ -100,7 +105,7 @@ Food Ninja/
 ## Getting Started Locally
 
 ### Prerequisites
-- Node.js (v18 or higher)
+- Node.js (v18+)
 - MongoDB Atlas URI or local MongoDB instance
 
 ### 1. Backend Setup
@@ -109,7 +114,7 @@ cd server
 npm install
 ```
 
-Create a `.env` file inside `server/` (see `server/.env.example`):
+Create `server/.env` (see `server/.env.example`):
 ```env
 PORT=5005
 MONGO_URI=your_mongodb_connection_string
@@ -121,83 +126,60 @@ ADMIN_EMAIL=your_admin_email@example.com
 ADMIN_PASSWORD=your_strong_admin_password
 ```
 
-Seed the database with authentic dishes and default accounts:
+Seed the database and start the server:
 ```bash
 npm run seed
-```
-
-Start the backend server:
-```bash
 npm start
-# Server running at http://localhost:5005
+# API running at http://localhost:5005
 ```
 
 ### 2. Frontend Setup
-In a separate terminal window:
 ```bash
 cd client
 npm install
 npm start
-# Application running at http://localhost:1234
+# Storefront running at http://localhost:1234
 ```
 
-### 3. Running Automated Tests
-To run the automated Jest test suite:
+### 3. Tests & Production Build
 ```bash
 cd client
-npm test
+npm test -- --watchAll=false
+# Clean rebuild (recommended with multiple url: asset imports in Parcel)
+rm -rf .parcel-cache dist && npm run build
 ```
-
-### 4. Production Build
-```bash
-cd client
-npm run build
-```
-
----
-
-## Authentication & Roles
-
-- **Customer & Admin Sessions:** Passwords are hashed with `bcryptjs` and authenticated via HS256 JWT tokens (`httpOnly` cookie + `Authorization: Bearer` header).
-- **Seeding Accounts:** Configure `ADMIN_EMAIL` and `ADMIN_PASSWORD` inside `server/.env` before running `npm run seed`. Never commit real credentials or plaintext passwords to version control.
 
 ---
 
 ## API Endpoints Reference
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/recipes` / `/api/foods` | Get paginated menu dishes (supports `?page=1&limit=12&all=true&search=...&category=...`) |
-| `GET` | `/api/recipes/:id` | Get single dish by numeric `id` or MongoDB `_id` |
-| `POST` | `/api/recipes` | Add new dish to menu (Admin) |
-| `PUT` | `/api/recipes/:id` | Update dish details and portion pricing (Admin) |
-| `DELETE`| `/api/recipes/:id` | Remove dish from catalog (Admin) |
-| `PATCH`, `PUT` | `/api/recipes/:id/stock` | Toggle live kitchen stock (`inStock: true/false`) |
-| `GET` | `/api/recipes/:id/reviews` | Fetch verified customer reviews |
-| `POST` | `/api/recipes/:id/reviews` | Submit a review (Verified delivered buyer check) |
-| `GET` | `/api/recipes/:id/review-eligibility` | Verify review eligibility for customer email |
-| `GET` | `/api/orders` | Fetch customer orders or all orders (Admin) |
-| `GET` | `/api/orders/:id` | Fetch detailed order with saved item pricing breakdown |
-| `POST` | `/api/orders` | Place order (Strictly verified against store hours and payload integrity) |
-| `PUT` | `/api/orders/:id/status` | Update fulfillment state (`Placed` ➔ `Preparing` ➔ `Out for Delivery` ➔ `Delivered` ➔ `Cancelled`) |
-| `GET`, `PUT` | `/api/settings` | Retrieve or configure store hours, pause notice, and pricing fees |
-| `GET`, `POST` | `/api/categories` | List active categories or create a new category (Admin) |
-| `PUT`, `DELETE` | `/api/categories/:id` | Update category details or delete category (Admin) |
-| `POST` | `/api/contact` | Submit support ticket or order help issue |
-| `GET` | `/api/contact` | View all customer tickets (Admin) |
-| `PUT` | `/api/contact/:id/reply` | Record inquiry reply notes (Admin) |
-| `PATCH` | `/api/contact/:id/resolve` | Toggle ticket resolution state |
-| `DELETE`| `/api/contact/:id` | Delete inquiry (Admin) |
-| `POST` | `/api/users/login` | Authenticate customer or admin account |
-| `POST` | `/api/users/register` | Register new customer account |
-| `GET`, `PUT` | `/api/users/cart` | Read or save the signed-in user's cart |
-| `PATCH` | `/api/users/:id/block` | Block or unblock customer account |
-| `GET` | `/api/payment/key` | Retrieve Razorpay public key ID |
-| `POST` | `/api/payment/create-order`| Generate payment order |
-| `POST` | `/api/payment/verify` | Verify payment HMAC signature or mock authorization |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/recipes` / `/api/foods` | Public | Paginated dishes (`page`, `limit`, `all`, `search`, `category`, `dietary=veg\|non-veg`, `vegOnly=true`, `sort=recommended\|price_asc\|price_desc\|rating`) |
+| `GET` | `/api/recipes/:id` | Public | Single dish by numeric `id` or MongoDB `_id` |
+| `POST`, `PUT`, `DELETE` | `/api/recipes`, `/api/recipes/:id` | Admin | Create, update, or delete menu dish |
+| `PATCH`, `PUT` | `/api/recipes/:id/stock` | Admin | Toggle live kitchen stock (`inStock`) |
+| `GET` | `/api/recipes/:id/reviews` | Public | Fetch verified dish reviews |
+| `POST` | `/api/recipes/:id/reviews` | Auth | Submit review (verified delivered buyer check) |
+| `GET` | `/api/recipes/:id/review-eligibility` | Auth | Check if signed-in user can review dish |
+| `GET` | `/api/orders/my` | Auth | Current user's order history |
+| `GET` | `/api/orders` | Admin | List all store orders |
+| `GET` | `/api/orders/:id` | Auth | Order details (owner or admin) |
+| `POST` | `/api/orders` | Auth | Place order (server validates hours, stock, totals & payment) |
+| `PUT` | `/api/orders/:id/status` | Auth/Admin | Cancel own `Placed` order or update status (Admin) |
+| `GET` / `PUT` | `/api/settings` | Public / Admin | Read or update store hours, pause notice & fees |
+| `GET` / `POST`, `PUT`, `DELETE` | `/api/categories` | Public / Admin | List active categories or manage categories |
+| `POST` | `/api/contact` | Public | Submit contact ticket or order issue |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/api/contact*` | Admin | View, reply, resolve, or delete inquiries |
+| `POST` | `/api/users/register`, `/api/users/login`, `/api/users/logout` | Public | Register, sign in, or sign out |
+| `GET` | `/api/users/me` | Auth | Current authenticated user profile |
+| `GET`, `PUT` | `/api/users/cart` | Auth | Read or persist signed-in user's cart |
+| `GET`, `PATCH` | `/api/users`, `/api/users/:id/block` | Admin | List customers or block/unblock non-admin accounts |
+| `GET` | `/api/payment/key` | Public | Razorpay public key ID |
+| `POST` | `/api/payment/create-order`, `/api/payment/verify` | Auth | Create payment order & verify HMAC signature |
 
 ---
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is licensed under the MIT License.
