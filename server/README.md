@@ -17,7 +17,7 @@ server/
 │   ├── cacheManager.js                # Bounded in-memory TTL cache for catalog reads
 │   ├── calculateServerOrderTotal.js   # Canonical server-side pricing calculation
 │   ├── controllerHelpers.js           # Shared ID, ObjectId, owner-filter & error helpers
-│   └── cuisineConstants.js            # Shared cuisine list
+│   └── cuisineConstants.js            # Shared Indian, Snacks & Healthy category matchers
 ├── data/                              # Initial 128-dish, order & review seed datasets
 ├── seedData.js                        # Database seeder (npm run seed)
 ├── server.js                          # Express app, middleware & route mounts
@@ -48,9 +48,9 @@ Start with `npm run dev` or `npm start`. Seed sample data with `npm run seed`.
 
 ## Key Behaviors
 
-- **Catalog Filtering & Sorting (`GET /api/recipes`):** Supports `page`, `limit`, `all=true`, `search` (escaped via `escapeRegex`), `category`, `dietary=veg|non-veg` / `vegOnly=true`, and `sort=recommended|price_asc|price_desc|rating`. Price sorting aggregates `effectivePrice` (lowest positive portion price when `hasPortions` is true).
-- **Store Hours & Closed Notices (IST):** `GET /api/settings` computes `isEffectiveOpen`, `isWithinHours`, and `effectiveClosedReason` in IST (daytime or overnight ranges). `POST /api/orders` returns HTTP `403` when closed.
-- **Security & Pricing:** `calculateServerOrderTotal.js` recalculates order pricing server-side. `paymentController.js` enforces Razorpay HMAC SHA256 verification and restricts demo mode to non-production setups without live keys.
+- **Catalog Filtering & Sorting (`GET /api/recipes`):** Supports `page`, `limit`, `all=true`, `search` (escaped via `escapeRegex`), `category`, `dietary=veg|non-veg` / `vegOnly=true`, and `sort=recommended|price_asc|price_desc|rating`. `Snacks` matches `Street Food` dishes (12) and `Healthy` matches healthy dish names excluding Desserts/Beverages (10) via `cuisineConstants.js`; `/api/categories` projects `name`, `category`, and `cuisine` so every `dishCount` matches the filtered menu total. Price sorting aggregates `effectivePrice` (lowest positive portion price when `hasPortions` is true).
+- **Store Hours & Closed Notices (IST):** `GET /api/settings` returns `{ success: true, settings }` (`null` until first save), computing `isEffectiveOpen`, `isWithinHours`, and `effectiveClosedReason` in IST (daytime or overnight ranges). `POST /api/orders` and `POST /api/payment/create-order` return HTTP `403` when closed.
+- **Security & Pricing:** `calculateServerOrderTotal.js` recalculates order pricing server-side. `paymentController.js` enforces Razorpay HMAC SHA256 verification (`crypto.timingSafeEqual`) + gateway payment lookup, and restricts demo mode to non-production setups without live keys.
 - **Account Blocking:** `PATCH /api/users/:id/block` toggles `{ "isBlocked": true|false }` for non-admin accounts. Blocked customers cannot log in, place orders, or start checkout.
 
 ## API Routes
@@ -63,9 +63,8 @@ Start with `npm run dev` or `npm start`. Seed sample data with `npm run seed`.
 | `GET` | `/api/recipes/:id` | Public | Read single dish |
 | `PUT`, `PATCH` | `/api/recipes/:id/stock` | Admin | Update dish availability |
 | `GET` / `POST` | `/api/recipes/:id/reviews` | Public / Auth | Read or submit verified buyer reviews |
-| `GET` | `/api/recipes/:id/review-eligibility` | Auth | Check review eligibility |
-| `GET` | `/api/orders/my` | Auth | Signed-in customer's orders |
-| `GET` / `POST` | `/api/orders` | Admin / Auth | List all orders (Admin) or place order |
+| `GET` | `/api/recipes/:id/review-eligibility` | Public / Auth | Check review eligibility (`optionalAuth`) |
+| `GET` / `POST` | `/api/orders` | Auth / Admin | Signed-in customer's orders or all orders for Admin (`?email=`), or place order |
 | `GET` | `/api/orders/:id` | Auth | Read one order (owner or admin) |
 | `PUT` | `/api/orders/:id/status` | Auth / Admin | Cancel own `Placed` order or update status (Admin) |
 | `POST` | `/api/users/register`, `/api/users/login`, `/api/users/logout` | Public | Auth lifecycle |

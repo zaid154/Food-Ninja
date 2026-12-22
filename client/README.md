@@ -10,9 +10,9 @@ React 18 storefront and admin dashboard built with React Router v6, Redux Toolki
 - **Verified Reviews & Support:** Delivered-buyer reviews, shared `OrderIssueForm` across `OrderHelpModal` and `/orders/:id/resolution`, and `/contact` with inline validation, copy-to-clipboard toasts, FAQ accordion, and `sessionStorage`-cached founder GitHub info.
 - **Admin Dashboard (`/admin`):**
   - **Overview (`/admin`):** 5 KPI cards, recent orders with dish photo thumbnails, and quick actions.
-  - **Dishes & Editor (`/admin/dishes`, `/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggle, portion pricing, `cover`/`contain` fit, native `<select>`/`<datalist>` pickers, and macros.
-  - **Orders (`/admin/orders`):** Date/status filters, dish thumbnails + Veg/Non-Veg dots, status updates, and **80mm thermal receipt / KOT printing** (`OrderInvoiceModal.js`).
-  - **Categories, Customers, Inquiries & Settings:** Theme presets, customer block/unblock, urgent order tickets, native `<input type="time" />` IST hours, and `SettingsLivePreview.js` bill preview.
+  - **Dishes & Editor (`/admin/foods`, `/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggle, portion pricing, `cover`/`contain` fit, native `<select>`/`<datalist>` pickers, and macros (`/admin/dishes*` redirects here).
+  - **Orders (`/admin/orders`):** Date/status filters, dish thumbnails + Veg/Non-Veg dots, status updates, and **80mm thermal receipt / KOT printing** (`OrderInvoiceModal.jsx`).
+  - **Categories, Customers, Inquiries & Settings:** Theme presets, customer block/unblock, urgent order tickets, native `<input type="time" />` IST hours, and `SettingsLivePreview.jsx` bill preview.
 
 ## Source Layout
 
@@ -21,22 +21,24 @@ client/
 ├── src/
 │   ├── assets/                     # logo.png, logo-blades.png, logo-star.png
 │   ├── Component/
-│   │   ├── admin/                  # Overview, Dishes, DishForm, Categories, Orders, Customers, Settings, Inquiries, Login, OrderInvoiceModal, SettingsLivePreview
+│   │   ├── admin/                  # OverviewPage, DishesPage, DishFormPage, CategoriesPage, OrdersPage, CustomersPage, SettingsPage, InquiriesPage, LoginPage, OrderInvoiceModal, SettingsLivePreview
 │   │   ├── checkout/               # DeliveryPayment, OrderSummary
 │   │   ├── contact/                # InfoCards, FaqSection
 │   │   ├── dish/                   # Hero, Tabs, ReviewsSection
 │   │   ├── menu/                   # FilterBar, CategoryStrip, Pagination, PortionPickerModal
-│   │   ├── OrderIssueForm.js       # Shared order support form
-│   │   ├── MotionPrimitives.js     # Shared Motion config & reveal helpers
-│   │   ├── SharedUI.js             # Spinners, VegBadge, useStoreSettings, SafeLink
+│   │   ├── CartAccountSync.js      # MongoDB cart sync for signed-in users
+│   │   ├── OrderIssueForm.jsx      # Shared order support form
+│   │   ├── MotionPrimitives.jsx    # Shared Motion config & reveal helpers
+│   │   ├── SharedUI.jsx            # Spinners, VegBadge, useStoreSettings, SafeLink
 │   │   └── __tests__/              # 7 component test suites
 │   ├── mockData/fileMock.js        # Jest asset mock
-│   ├── utils/                      # Store, slices, Constants (DEFAULT_STORE_SETTINGS), authClient, settingsClient, orderPricing (+ .test.js), storage, brand, storeNotices
-│   ├── App.css                     # Tailwind v4 imports & keyframes
+│   ├── utils/                      # Store, slices, Constants (DEFAULT_STORE_SETTINGS), authClient, settingsClient, orderPricing (+ .test.js), storage, brand.jsx, storeNotices
+│   ├── App.css                     # Tailwind v4, @layer components (.card/.input/.btn-*) & keyframes
 │   └── App.jsx                     # Routes & legacy <Navigate replace /> redirects
 ├── public/favicon.ico
 ├── index.html                      # Vite entry point
 ├── vite.config.mjs                 # Vite 8 + React + Tailwind v4 config
+├── babel.config.js                 # Used by Jest (babel-jest) only; Vite uses Oxc
 ├── jest.config.js
 └── package.json
 ```
