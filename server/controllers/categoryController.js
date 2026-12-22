@@ -5,39 +5,29 @@ const { createCache } = require("../utils/cacheManager");
 const { countDishesForCategory } = require("../utils/cuisineConstants");
 const { sendServerError, validateObjectId } = require("../utils/controllerHelpers");
 
-const categoryCache = createCache({
-  name: "categories",
-  maxEntries: 16,
-  defaultTtlMs: 90_000,
-  defaultRefreshAheadRatio: 0.75,
-  defaultStaleGraceMs: 30_000,
-});
-
-const invalidateCategoryCache = () => categoryCache.invalidatePrefix("categories:");
-
+const catCache = createCache({ name: "categories", maxEntries: 16, defaultTtlMs: 90_000 });
+const invalidateCategoryCache = () => catCache.invalidatePrefix("categories:");
 const slugify = (name) => String(name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 const getCategories = async (req, res) => {
   try {
     const includeInactive = req.query.includeInactive === "true";
     const featured = req.query.featured === "true";
-    const cacheKey = `categories:list:inactive=${includeInactive}:featured=${featured}`;
+    const key = `categories:list:inactive=${includeInactive}:featured=${featured}`;
 
-    const categoriesWithCount = await categoryCache.getOrLoad(cacheKey, async () => {
+    const categories = await catCache.getOrLoad(key, async () => {
       const filter = includeInactive ? {} : { isActive: true };
       if (featured) filter.isFeatured = true;
-
-      const categories = await Category.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean();
-      const recipes = await Recipe.find({}, { category: 1, cuisine: 1 }).lean();
-      return categories.map((cat) => ({
-        ...cat,
-        dishCount: countDishesForCategory(cat.name, recipes),
-      }));
+      const [list, recipes] = await Promise.all([
+        Category.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean(),
+        Recipe.find({}, { name: 1, category: 1, cuisine: 1 }).lean(),
+      ]);
+      return list.map((c) => ({ ...c, dishCount: countDishesForCategory(c.name, recipes) }));
     });
 
-    return res.status(200).json({ success: true, categories: categoriesWithCount });
-  } catch (error) {
-    return sendServerError(res, "Failed to fetch categories", error);
+    return res.json({ success: true, categories });
+  } catch (err) {
+    return sendServerError(res, "Failed to fetch categories", err);
   }
 };
 
@@ -51,15 +41,15 @@ const createCategory = async (req, res) => {
       return res.status(400).json({ message: "Category image must be a valid http:// or https:// URL." });
     }
 
-    const trimmed = name.trim();
-    if (await Category.findOne({ name: new RegExp(`^${escapeRegex(trimmed)}$`, "i") })) {
-      return res.status(400).json({ message: `Category "${trimmed}" already exists.` });
+    const cleanName = name.trim();
+    if (await Category.findOne({ name: new RegExp(`^${escapeRegex(cleanName)}$`, "i") })) {
+      return res.status(400).json({ message: `Category "${cleanName}" already exists.` });
     }
 
     const orderNum = displayOrder !== undefined ? Number(displayOrder) : (await Category.countDocuments()) + 1;
-    const newCategory = new Category({
-      name: trimmed,
-      slug: slugify(trimmed),
+    const category = await Category.create({
+      name: cleanName,
+      slug: slugify(cleanName),
       img: typeof img === "string" ? img.trim() : "",
       bg: typeof bg === "string" ? bg.trim().slice(0, 60) : "bg-[#f4faee]",
       description: typeof description === "string" ? description.trim().slice(0, 300) : "",
@@ -68,11 +58,10 @@ const createCategory = async (req, res) => {
       isFeatured: Boolean(isFeatured),
     });
 
-    await newCategory.save();
     invalidateCategoryCache();
-    return res.status(201).json({ success: true, message: `Category "${trimmed}" created successfully!`, category: newCategory });
-  } catch (error) {
-    return sendServerError(res, "Failed to create category", error);
+    return res.status(201).json({ success: true, message: `Category "${cleanName}" created successfully!`, category });
+  } catch (err) {
+    return sendServerError(res, "Failed to create category", err);
   }
 };
 
@@ -86,41 +75,40 @@ const updateCategory = async (req, res) => {
       return res.status(400).json({ message: "Category image must be a valid http:// or https:// URL." });
     }
 
-    const updateData = {};
+    const update = {};
     if (typeof name === "string" && name.trim()) {
-      updateData.name = name.trim().slice(0, 60);
-      updateData.slug = slugify(updateData.name);
+      update.name = name.trim().slice(0, 60);
+      update.slug = slugify(update.name);
     }
-    if (img !== undefined) updateData.img = String(img).trim();
-    if (bg !== undefined) updateData.bg = String(bg).trim().slice(0, 60);
-    if (description !== undefined) updateData.description = String(description).trim().slice(0, 300);
-    if (isActive !== undefined) updateData.isActive = Boolean(isActive);
+    if (img !== undefined) update.img = String(img).trim();
+    if (bg !== undefined) update.bg = String(bg).trim().slice(0, 60);
+    if (description !== undefined) update.description = String(description).trim().slice(0, 300);
+    if (isActive !== undefined) update.isActive = Boolean(isActive);
+    if (isFeatured !== undefined) update.isFeatured = Boolean(isFeatured);
     if (displayOrder !== undefined) {
-      const orderNum = Number(displayOrder);
-      if (!Number.isFinite(orderNum) || orderNum < 0) return res.status(400).json({ message: "Display order must be non-negative." });
-      updateData.displayOrder = orderNum;
+      const n = Number(displayOrder);
+      if (!Number.isFinite(n) || n < 0) return res.status(400).json({ message: "Display order must be non-negative." });
+      update.displayOrder = n;
     }
-    if (isFeatured !== undefined) updateData.isFeatured = Boolean(isFeatured);
 
-    const updated = await Category.findByIdAndUpdate(id, { $set: updateData }, { returnDocument: "after" });
-    if (!updated) return res.status(404).json({ message: "Category not found." });
+    const category = await Category.findByIdAndUpdate(id, { $set: update }, { returnDocument: "after" });
+    if (!category) return res.status(404).json({ message: "Category not found." });
     invalidateCategoryCache();
-    return res.status(200).json({ success: true, message: "Category updated successfully!", category: updated });
-  } catch (error) {
-    return sendServerError(res, "Failed to update category", error);
+    return res.json({ success: true, message: "Category updated successfully!", category });
+  } catch (err) {
+    return sendServerError(res, "Failed to update category", err);
   }
 };
 
 const deleteCategory = async (req, res) => {
   try {
     if (!validateObjectId(req.params.id, res, "Invalid category ID.")) return;
-
     const deleted = await Category.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: "Category not found." });
     invalidateCategoryCache();
-    return res.status(200).json({ success: true, message: `Category "${deleted.name}" deleted successfully!` });
-  } catch (error) {
-    return sendServerError(res, "Failed to delete category", error);
+    return res.json({ success: true, message: `Category "${deleted.name}" deleted successfully!` });
+  } catch (err) {
+    return sendServerError(res, "Failed to delete category", err);
   }
 };
 

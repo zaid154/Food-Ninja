@@ -93,7 +93,7 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     expect(await screen.findByRole("button", { name: "Biryani" })).toBeInTheDocument();
     const allBtn = screen.getByRole("button", { name: "All" });
     expect(allBtn).toHaveAttribute("aria-pressed", "true");
-    expect(allBtn).toHaveClass("bg-emerald-50/70");
+    expect(allBtn).toHaveClass("bg-emerald-50");
     ALL_11_CATEGORIES.forEach((cat) => {
       const catBtn = screen.getByRole("button", { name: cat.name });
       expect(catBtn).toBeInTheDocument();

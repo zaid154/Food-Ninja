@@ -1,24 +1,18 @@
 import { configureStore } from "@reduxjs/toolkit";
-import cartReducers from "./cartSlice";
-import wishlistReducers from "./wishlistSlice";
-import ordersReducers from "./ordersSlice";
+import cart from "./cartSlice";
+import wishlist from "./wishlistSlice";
+import orders from "./ordersSlice";
 import { readStorage, writeStorage } from "./storage";
 
 const appStore = configureStore({
-    reducer: {
-        cart: cartReducers,
-        wishlist: wishlistReducers,
-        orders: ordersReducers
-    }
+  reducer: { cart, wishlist, orders },
 });
 
 appStore.subscribe(() => {
-    const state = appStore.getState();
-    if (!readStorage("loggedUser", null)) {
-        writeStorage("cart", state.cart.item);
-    }
-    writeStorage("wishlist", state.wishlist.item);
-    writeStorage("orders", state.orders.list);
+  const state = appStore.getState();
+  if (!readStorage("loggedUser", null)) writeStorage("cart", state.cart.item);
+  writeStorage("wishlist", state.wishlist.item);
+  writeStorage("orders", state.orders.list);
 });
 
 export default appStore;

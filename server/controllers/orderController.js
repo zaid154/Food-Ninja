@@ -3,140 +3,95 @@ const Settings = require("../models/settingsModel");
 const { getStoreStatus } = require("./settingsController");
 const { resolveItemPricing } = require("../utils/calculateServerOrderTotal");
 const { buildOwnerFilter, resolveIdOrNumericQuery, sendServerError } = require("../utils/controllerHelpers");
-const {
-  isRazorpayConfigured,
-  isDemoPaymentAllowed,
-  verifyRazorpayTransaction,
-} = require("./paymentController");
+const { isRazorpayConfigured, isDemoPaymentAllowed, verifyRazorpayTransaction } = require("./paymentController");
 
-const ALLOWED_ORDER_STATUSES = ["Placed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
+const STATUSES = ["Placed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
 
-const isOrderOwner = (order, user) => {
-  if (!order || !user) return false;
-  if (order.userId && String(order.userId) === String(user._id)) return true;
-  if (order.userEmail && user.email && order.userEmail.toLowerCase() === user.email.toLowerCase()) return true;
-  return false;
-};
+const isOwner = (order, user) =>
+  Boolean(order && user && (
+    (order.userId && String(order.userId) === String(user._id)) ||
+    (order.userEmail && user.email && order.userEmail.toLowerCase() === user.email.toLowerCase())
+  ));
 
 const getOrders = async (req, res) => {
   try {
-    if (req.user.role === "admin") {
-      const emailFilter = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
-      const query = emailFilter && emailFilter !== "all" ? { userEmail: emailFilter } : {};
-      const orders = await Order.find(query).sort({ createdAt: -1 });
-      return res.status(200).json({ orders });
+    if (req.user.role !== "admin") {
+      return res.json({ orders: await Order.find(buildOwnerFilter(req.user)).sort({ createdAt: -1 }) });
     }
-
-    const orders = await Order.find(buildOwnerFilter(req.user)).sort({ createdAt: -1 });
-    return res.status(200).json({ orders });
-  } catch (error) {
-    return sendServerError(res, "Failed to fetch orders", error);
+    const mail = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
+    const filter = mail && mail !== "all" ? { userEmail: mail } : {};
+    return res.json({ orders: await Order.find(filter).sort({ createdAt: -1 }) });
+  } catch (err) {
+    return sendServerError(res, "Failed to fetch orders", err);
   }
 };
 
 const getOrderById = async (req, res) => {
   try {
     const query = resolveIdOrNumericQuery(req.params.id);
-    if (!query) return res.status(404).json({ message: "Order not found." });
-
-    const order = await Order.findOne(query);
+    const order = query ? await Order.findOne(query) : null;
     if (!order) return res.status(404).json({ message: "Order not found." });
-
-    if (req.user.role !== "admin" && !isOrderOwner(order, req.user)) {
+    if (req.user.role !== "admin" && !isOwner(order, req.user)) {
       return res.status(403).json({ message: "Forbidden: You can only view your own orders." });
     }
-
-    return res.status(200).json({ order });
-  } catch (error) {
-    return sendServerError(res, "Failed to fetch order", error);
+    return res.json({ order });
+  } catch (err) {
+    return sendServerError(res, "Failed to fetch order", err);
   }
 };
 
 const createOrder = async (req, res) => {
   try {
-    if (req.user.isBlocked) {
-      return res.status(403).json({
-        message: "This account is blocked and cannot place orders. Please contact the restaurant for help.",
-      });
-    }
-
+    if (req.user.isBlocked) return res.status(403).json({ message: "This account is blocked and cannot place orders. Please contact the restaurant for help." });
     const { customerName, phone, address, items, payment } = req.body || {};
 
     if (typeof customerName !== "string" || customerName.trim().length < 2 || customerName.trim().length > 100) {
       return res.status(400).json({ message: "Please provide a valid customer name (2–100 characters)." });
     }
     const cleanPhone = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      return res.status(400).json({ message: "Please provide a valid 10-digit Indian mobile number." });
-    }
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) return res.status(400).json({ message: "Please provide a valid 10-digit Indian mobile number." });
     if (typeof address !== "string" || address.trim().length < 5 || address.trim().length > 400) {
       return res.status(400).json({ message: "Please provide a complete delivery address." });
     }
-
     const payMode = typeof payment === "string" ? payment.trim() : "Cash on Delivery";
-    if (!["Cash on Delivery", "Online Payment"].includes(payMode)) {
-      return res.status(400).json({ message: "Invalid payment method." });
-    }
+    if (!["Cash on Delivery", "Online Payment"].includes(payMode)) return res.status(400).json({ message: "Invalid payment method." });
 
-    const settings = (await Settings.findOne({ key: "store_settings" })) || new Settings();
-    const storeStatus = getStoreStatus(settings);
-    if (!storeStatus.isEffectiveOpen) {
-      return res.status(403).json({ message: storeStatus.effectiveClosedReason });
-    }
+    const status = getStoreStatus((await Settings.findOne({ key: "store_settings" })) || new Settings());
+    if (!status.isEffectiveOpen) return res.status(403).json({ message: status.effectiveClosedReason });
 
-    // Authoritative server-side dish lookup & fee calculation
     const pricing = await resolveItemPricing(items);
-    if (pricing.errorMessage) {
-      return res.status(pricing.errorStatus || 400).json({ message: pricing.errorMessage });
-    }
+    if (pricing.errorMessage) return res.status(pricing.errorStatus || 400).json({ message: pricing.errorMessage });
 
-    let serverPaymentStatus = "Pending";
-    let serverPaymentMethod = "Cash on Delivery";
-    let verifiedRzOrderId = "";
-    let verifiedRzPaymentId;
+    let payStatus = "Pending";
+    let payMethod = "Cash on Delivery";
+    let rzOrderId = "";
+    let rzPayId;
 
     if (payMode === "Online Payment") {
-      const rawOrderId = typeof req.body.razorpayOrderId === "string" ? req.body.razorpayOrderId.trim() : "";
-      const rawPaymentId = typeof req.body.razorpayPaymentId === "string" ? req.body.razorpayPaymentId.trim() : "";
-      const rawSignature = typeof req.body.razorpaySignature === "string" ? req.body.razorpaySignature.trim() : "";
+      const oid = typeof req.body.razorpayOrderId === "string" ? req.body.razorpayOrderId.trim() : "";
+      const pid = typeof req.body.razorpayPaymentId === "string" ? req.body.razorpayPaymentId.trim() : "";
+      const sig = typeof req.body.razorpaySignature === "string" ? req.body.razorpaySignature.trim() : "";
 
       if (isRazorpayConfigured()) {
-        const expectedPaise = Math.round(pricing.total * 100);
-        const check = await verifyRazorpayTransaction({
-          razorpayOrderId: rawOrderId,
-          razorpayPaymentId: rawPaymentId,
-          razorpaySignature: rawSignature,
-          expectedAmountInPaise: expectedPaise,
-        });
-        if (!check.ok) {
-          return res.status(check.status).json({ message: check.message });
-        }
-
-        const existingPayment = await Order.findOne({ razorpayPaymentId: rawPaymentId }).select("_id").lean();
-        if (existingPayment) {
+        const check = await verifyRazorpayTransaction({ razorpayOrderId: oid, razorpayPaymentId: pid, razorpaySignature: sig, expectedAmountInPaise: Math.round(pricing.total * 100) });
+        if (!check.ok) return res.status(check.status).json({ message: check.message });
+        if (await Order.findOne({ razorpayPaymentId: pid }).select("_id").lean()) {
           return res.status(409).json({ message: "This payment reference has already been redeemed for an order." });
         }
-
-        serverPaymentStatus = "Paid";
-        serverPaymentMethod = check.method || "Online Payment";
-        verifiedRzOrderId = rawOrderId;
-        verifiedRzPaymentId = rawPaymentId;
-      } else if (isDemoPaymentAllowed() && rawOrderId.startsWith("order_demo_") && rawPaymentId.startsWith("pay_demo_")) {
-        serverPaymentStatus = "Paid";
-        serverPaymentMethod = "Demo/Test";
-        verifiedRzOrderId = rawOrderId;
-        verifiedRzPaymentId = rawPaymentId;
+        payStatus = "Paid";
+        payMethod = check.method || "Online Payment";
+      } else if (isDemoPaymentAllowed() && oid.startsWith("order_demo_") && pid.startsWith("pay_demo_")) {
+        payStatus = "Paid";
+        payMethod = "Demo/Test";
       } else {
         return res.status(400).json({ message: "Valid verified online payment credentials are required." });
       }
+      rzOrderId = oid;
+      rzPayId = pid;
     }
 
-    const totalItems = pricing.itemCount;
-    const estDelivery = totalItems > 4 ? "40–50 mins" : "25–30 mins";
-    const generatedId = Date.now() * 100 + Math.floor(Math.random() * 100);
-
-    const newOrder = new Order({
-      id: generatedId,
+    const order = await Order.create({
+      id: Date.now() * 100 + Math.floor(Math.random() * 100),
       userId: req.user._id,
       userEmail: req.user.email,
       customerName: customerName.trim(),
@@ -150,30 +105,20 @@ const createOrder = async (req, res) => {
       discount: pricing.discount,
       total: pricing.total,
       payment: payMode,
-      paymentStatus: serverPaymentStatus,
-      paymentMethod: serverPaymentMethod,
-      razorpayOrderId: verifiedRzOrderId,
-      ...(verifiedRzPaymentId ? { razorpayPaymentId: verifiedRzPaymentId } : {}),
-      razorpaySignature: "", // Never persist raw cryptographic signatures long-term
-      estDelivery,
+      paymentStatus: payStatus,
+      paymentMethod: payMethod,
+      razorpayOrderId: rzOrderId,
+      ...(rzPayId ? { razorpayPaymentId: rzPayId } : {}),
+      razorpaySignature: "",
+      estDelivery: pricing.itemCount > 4 ? "40–50 mins" : "25–30 mins",
       status: "Placed",
-      date: new Date().toLocaleString("en-US", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-      }),
+      date: new Date().toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }),
     });
 
-    await newOrder.save();
-    return res.status(201).json({ message: "Order placed successfully!", order: newOrder });
-  } catch (error) {
-    if (error && error.code === 11000) {
-      return res.status(409).json({ message: "Duplicate order or payment ID detected." });
-    }
-    return sendServerError(res, "Failed to create order", error);
+    return res.status(201).json({ message: "Order placed successfully!", order });
+  } catch (err) {
+    if (err?.code === 11000) return res.status(409).json({ message: "Duplicate order or payment ID detected." });
+    return sendServerError(res, "Failed to create order", err);
   }
 };
 
@@ -183,42 +128,26 @@ const updateOrderStatus = async (req, res) => {
     if (!query) return res.status(404).json({ message: "Order not found." });
 
     const { status } = req.body || {};
-    if (typeof status !== "string" || !ALLOWED_ORDER_STATUSES.includes(status)) {
-      return res.status(400).json({ message: `Invalid status. Must be one of: ${ALLOWED_ORDER_STATUSES.join(", ")}` });
+    if (typeof status !== "string" || !STATUSES.includes(status)) {
+      return res.status(400).json({ message: `Invalid status. Must be one of: ${STATUSES.join(", ")}` });
     }
 
-    const existingOrder = await Order.findOne(query);
-    if (!existingOrder) return res.status(404).json({ message: "Order not found." });
+    const existing = await Order.findOne(query);
+    if (!existing) return res.status(404).json({ message: "Order not found." });
 
     if (req.user.role === "admin") {
-      const updated = await Order.findOneAndUpdate(query, { status }, { new: true, runValidators: true });
-      return res.status(200).json({ message: "Order status updated!", order: updated });
+      const order = await Order.findOneAndUpdate(query, { status }, { new: true, runValidators: true });
+      return res.json({ message: "Order status updated!", order });
     }
+    if (!isOwner(existing, req.user)) return res.status(403).json({ message: "Forbidden: You cannot modify another user's order." });
+    if (status !== "Cancelled") return res.status(403).json({ message: "Forbidden: Only restaurant administrators can advance order fulfillment states." });
+    if (existing.status !== "Placed") return res.status(400).json({ message: `Cannot cancel order once kitchen has marked it ${existing.status}.` });
 
-    if (!isOrderOwner(existingOrder, req.user)) {
-      return res.status(403).json({ message: "Forbidden: You cannot modify another user's order." });
-    }
-
-    if (status !== "Cancelled") {
-      return res.status(403).json({ message: "Forbidden: Only restaurant administrators can advance order fulfillment states." });
-    }
-
-    if (existingOrder.status !== "Placed") {
-      return res.status(400).json({ message: `Cannot cancel order once kitchen has marked it ${existingOrder.status}.` });
-    }
-
-    const cancelled = await Order.findOneAndUpdate(
-      { ...query, status: "Placed" },
-      { status: "Cancelled" },
-      { new: true, runValidators: true }
-    );
-    if (!cancelled) {
-      return res.status(409).json({ message: "Order status changed before cancellation could complete." });
-    }
-
-    return res.status(200).json({ message: "Order cancelled successfully.", order: cancelled });
-  } catch (error) {
-    return sendServerError(res, "Failed to update order status", error);
+    const order = await Order.findOneAndUpdate({ ...query, status: "Placed" }, { status: "Cancelled" }, { new: true, runValidators: true });
+    if (!order) return res.status(409).json({ message: "Order status changed before cancellation could complete." });
+    return res.json({ message: "Order cancelled successfully.", order });
+  } catch (err) {
+    return sendServerError(res, "Failed to update order status", err);
   }
 };
 

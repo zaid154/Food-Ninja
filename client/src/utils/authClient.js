@@ -1,12 +1,12 @@
 import { API_BASE_URL } from "./Constants";
 
-const TOKEN_KEY = "fn_token";
-const USER_KEY = "loggedUser";
-const ADMIN_FLAG_KEY = "adminAuth";
+const TOKEN = "fn_token";
+const USER = "loggedUser";
+const ADMIN_FLAG = "adminAuth";
 
 export const getAuthToken = () => {
   try {
-    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
+    return localStorage.getItem(TOKEN) || sessionStorage.getItem(TOKEN) || "";
   } catch {
     return "";
   }
@@ -14,7 +14,7 @@ export const getAuthToken = () => {
 
 export const getStoredUser = () => {
   try {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = localStorage.getItem(USER);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -23,34 +23,25 @@ export const getStoredUser = () => {
 
 export const setAuthSession = (token, user) => {
   try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-    sessionStorage.removeItem(ADMIN_FLAG_KEY);
-    localStorage.removeItem(ADMIN_FLAG_KEY);
+    if (token) localStorage.setItem(TOKEN, token);
+    if (user) localStorage.setItem(USER, JSON.stringify(user));
+    sessionStorage.removeItem(ADMIN_FLAG);
+    localStorage.removeItem(ADMIN_FLAG);
   } catch {}
 };
 
 export const clearAuthSession = () => {
   try {
-    localStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    sessionStorage.removeItem(ADMIN_FLAG_KEY);
-    localStorage.removeItem(ADMIN_FLAG_KEY);
+    [TOKEN, USER, ADMIN_FLAG].forEach((k) => localStorage.removeItem(k));
+    [TOKEN, ADMIN_FLAG].forEach((k) => sessionStorage.removeItem(k));
   } catch {}
 };
 
-export const authFetch = (url, options = {}) => {
+export const authFetch = (url, opts = {}) => {
   const token = getAuthToken();
-  const headers = { ...(options.headers || {}) };
-  if (token && !headers.Authorization) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  return fetch(url, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  const headers = { ...opts.headers };
+  if (token && !headers.Authorization) headers.Authorization = `Bearer ${token}`;
+  return fetch(url, { ...opts, headers, credentials: "include" });
 };
 
 export const fetchCurrentSessionUser = async () => {

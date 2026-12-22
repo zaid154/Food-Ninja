@@ -1,24 +1,24 @@
-import logo from "url:../assets/logo.png";
-import logoBlades from "url:../assets/logo-blades.png";
-import logoStar from "url:../assets/logo-star.png";
+import logo from "../assets/logo.png";
+import logoBlades from "../assets/logo-blades.png";
+import logoStar from "../assets/logo-star.png";
+
 export const LOGO = logo;
 export const LOGO_BLADES = logoBlades;
 export const LOGO_STAR = logoStar;
 
-const defaultUrl =
+const fallbackUrl =
   typeof window !== "undefined" && window.location.hostname === "localhost"
     ? "http://localhost:5005/api"
     : "https://food-ninja-l6b1.onrender.com/api";
 
-const rawApiUrl = process.env.REACT_APP_API_URL || process.env.API_URL || defaultUrl;
-export const API_BASE_URL = rawApiUrl.endsWith("/api") ? rawApiUrl : `${rawApiUrl.replace(/\/$/, "")}/api`;
+const rawApi = process.env.REACT_APP_API_URL || process.env.API_URL || fallbackUrl;
+export const API_BASE_URL = rawApi.endsWith("/api") ? rawApi : `${rawApi.replace(/\/$/, "")}/api`;
 
-export const getDishFallbackImage = (width = 300) =>
-  `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=${width}&auto=format&fit=crop&q=80`;
+export const getDishFallbackImage = (w = 300) =>
+  `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=${w}&auto=format&fit=crop&q=80`;
 
 export const DEFAULT_DISH_IMAGE = getDishFallbackImage(300);
 
-// Single source of truth for demo store metadata before /api/settings responds
 export const DEFAULT_STORE_SETTINGS = {
   restaurantName: "Food Ninja",
   fssaiNumber: "10020011000123",

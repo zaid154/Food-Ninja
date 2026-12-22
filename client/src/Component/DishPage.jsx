@@ -1,0 +1,305 @@
+import { useState, useEffect, useContext } from "react";
+import { useParams, useLocation, Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { addCart, removeCart } from "../utils/cartSlice";
+import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
+import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
+import { authFetch, getAuthToken, getStoredUser } from "../utils/authClient";
+import UserContext from "./Usercontext";
+import { RevealSection } from "./MotionPrimitives";
+import { useToast } from "./ToastContext";
+import DishHero from "./dish/Hero";
+import DishTabs from "./dish/Tabs";
+import DishReviewsSection from "./dish/ReviewsSection";
+
+const DEFAULT_ELIG = { checking: true, eligible: false, reason: "not_logged_in", message: "", orderId: null };
+
+const toList = (val, sep = /[,;\n|]+|\s{2,}/) =>
+  (Array.isArray(val) ? val : String(val || "").split(sep))
+    .map((s) => String(s || "").trim())
+    .filter(Boolean);
+
+const DishSkeleton = () => (
+  <div aria-busy="true" aria-label="Loading dish" className="min-h-[75vh] bg-white px-4 py-8 sm:px-6">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 items-start">
+      <div className="lg:col-span-6 h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl skeleton" />
+      <div className="lg:col-span-6 space-y-4 py-2">
+        <div className="h-5 w-40 rounded-lg skeleton" />
+        <div className="h-10 w-3/4 rounded-xl skeleton" />
+        <div className="h-5 w-1/2 rounded-lg skeleton" />
+        <div className="h-24 rounded-2xl skeleton" />
+        <div className="h-16 rounded-2xl skeleton" />
+      </div>
+    </div>
+  </div>
+);
+
+const DishPage = () => {
+  const { id } = useParams();
+  const { state } = useLocation();
+  const dispatch = useDispatch();
+  const { user } = useContext(UserContext);
+  const { showToast } = useToast();
+
+  const [tab, setTab] = useState("description");
+  const [portion, setPortion] = useState("Full");
+  const [reviews, setReviews] = useState([]);
+  const [formOpen, setFormOpen] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [okMsg, setOkMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [dishState, setDishState] = useState({ id: null, dish: null, loading: true });
+  const [elig, setElig] = useState(DEFAULT_ELIG);
+
+  const savedUser = getStoredUser() || {};
+  const rawName = user?.name || savedUser.name || "Customer";
+  const displayName = rawName.includes(" ") ? rawName.trim() : rawName.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+  const email = (savedUser.email || user?.email || "").trim().toLowerCase();
+
+  const cartItems = useSelector((s) => s.cart.item);
+  const wishlist = useSelector((s) => s.wishlist.item);
+
+  useEffect(() => {
+    window.scrollTo?.(0, 0);
+    const reqId = String(id ?? "");
+    const ctrl = new AbortController();
+
+    setPortion("Full");
+    setTab("description");
+    setFormOpen(false);
+    setReviews([]);
+    setErr("");
+    setOkMsg("");
+    setElig(DEFAULT_ELIG);
+    setDishState({ id: reqId, dish: null, loading: true });
+
+    if (!id) {
+      setDishState({ id: reqId, dish: null, loading: false });
+      return () => ctrl.abort();
+    }
+
+    fetch(`${API_BASE_URL}/recipes/${encodeURIComponent(id)}`, { signal: ctrl.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const match = data && String(data.id ?? data._id ?? "") === reqId ? data : null;
+        setDishState({ id: reqId, dish: match, loading: false });
+      })
+      .catch((e) => {
+        if (e.name !== "AbortError") setDishState({ id: reqId, dish: null, loading: false });
+      });
+
+    return () => ctrl.abort();
+  }, [id]);
+
+  const navDish = state?.product;
+  const navHit = navDish && [navDish.id, navDish._id].some((pid) => String(pid) === String(id));
+  const reqHit = dishState.id === String(id ?? "");
+  const fetched = reqHit ? dishState.dish : null;
+  const dish = navHit ? { ...navDish, ...(fetched || {}) } : fetched;
+  const loading = !navHit && (!reqHit || dishState.loading);
+
+  const loadReviews = async (stop = () => false) => {
+    if (!dish?.id) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/recipes/${dish.id}/reviews`);
+      const data = res.ok ? await res.json() : null;
+      if (!stop() && data?.success && Array.isArray(data.reviews)) setReviews(data.reviews);
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!dish?.id) return undefined;
+    let dead = false;
+    const stop = () => dead;
+    loadReviews(stop);
+
+    const checkElig = async () => {
+      if (!email && !getAuthToken()) {
+        if (!dead) setElig({ ...DEFAULT_ELIG, checking: false, message: "Log in with your registered email to check review eligibility." });
+        return;
+      }
+      try {
+        const res = await authFetch(`${API_BASE_URL}/recipes/${dish.id}/review-eligibility`);
+        const data = res.ok ? await res.json() : null;
+        if (dead) return;
+        if (data?.success) {
+          setElig({ checking: false, eligible: data.eligible, reason: data.reason || (data.eligible ? "" : "not_ordered"), message: data.message, orderId: data.orderId || null });
+        } else {
+          setElig({ checking: false, eligible: false, reason: "not_ordered", message: "Only verified customers who have ordered and received this dish can write a review.", orderId: null });
+        }
+      } catch {
+        if (!dead) setElig({ checking: false, eligible: false, reason: "error", message: "Only verified buyers with a delivered order can write a review.", orderId: null });
+      }
+    };
+
+    checkElig();
+    return () => { dead = true; };
+  }, [dish?.id, email]);
+
+  if (!dish) {
+    if (loading) return <DishSkeleton />;
+    return (
+      <section className="flex min-h-[70vh] items-center justify-center px-4 text-center">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Dish unavailable</h1>
+          <p className="mt-2 text-sm text-slate-500">This dish could not be found. Please choose another item from the menu.</p>
+          <Link to="/menu" className="mt-5 btn-primary rounded-xl">Back to FoodNinja Menu</Link>
+        </div>
+      </section>
+    );
+  }
+
+  const img = dish.image || getDishFallbackImage(800);
+  const portions = dish.hasPortions
+    ? [
+        { value: "Full", label: "Full Plate", price: Number(dish.price) },
+        ...(Number(dish.halfPrice) > 0 ? [{ value: "Half", label: "Half Plate", price: Number(dish.halfPrice) }] : []),
+        ...(Number(dish.quarterPrice) > 0 ? [{ value: "Quarter", label: "Quarter Plate", price: Number(dish.quarterPrice) }] : []),
+      ]
+    : [];
+  const activePortion = portions.find((o) => o.value === portion) || portions[0];
+  const portionKey = dish.hasPortions ? activePortion?.value || "Full" : "";
+  const price = activePortion?.price || dish.price || 150;
+  const cartQty = cartItems.find((i) => String(i.id) === String(dish.id) && (i.portionSize || (i.hasPortions ? "Full" : "")) === portionKey)?.quantity || 0;
+  const isLiked = wishlist.some((i) => String(i.id) === String(dish.id));
+  const isVeg = dish.dietary !== "Non-Veg" && dish.isVeg !== false;
+  const prepTime = dish.deliveryTime || "25–35 mins";
+
+  const reviewCount = reviews.length;
+  const baseCount = Number(dish.reviewCount) || 0;
+  const avg = reviewCount > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviewCount : Number(dish.rating) > 0 ? Number(dish.rating) : null;
+  const hasRating = avg !== null;
+  const displayRating = hasRating ? avg.toFixed(1) : "New";
+  const ratingLabel = reviewCount > 0 ? `${reviewCount} verified ${reviewCount === 1 ? "review" : "reviews"}` : baseCount > 0 ? `${baseCount} ratings` : "No reviews yet";
+
+  const ingredients = dish.ingredients ? toList(dish.ingredients) : ["Fresh vegetables and herbs", "House spice blend", "Cooking oil"];
+  const features = toList(dish.keyFeatures, /[\n,]+/);
+  const highlights = features.length ? features : [
+    `Freshly cooked ${dish.cuisine ? `${dish.cuisine} ` : ""}${dish.category ? `${dish.category} ` : ""}dish`,
+    `Prepared in the ${isVeg ? "Vegetarian" : "Non-Vegetarian"} section of our kitchen`,
+    `Estimated prep & delivery time: ${prepTime}`,
+    dish.servingInfo || (portions.length ? `Available in ${portions.map((o) => o.label).join(", ")}` : "Packed in sealed food-grade containers"),
+  ];
+  const nutrition = [
+    { label: "Energy", value: dish.caloriesPerServing, unit: "kcal" },
+    { label: "Protein", value: dish.proteinGrams, unit: "g" },
+    { label: "Carbs", value: dish.carbsGrams, unit: "g" },
+    { label: "Fat", value: dish.fatGrams, unit: "g" },
+  ].filter((n) => n.value !== null && n.value !== undefined && n.value !== "" && Number.isFinite(Number(n.value)));
+  const specs = [
+    ...(dish.cuisine ? [{ label: "Cuisine", val: dish.cuisine }] : []),
+    ...(dish.category ? [{ label: "Category", val: dish.category }] : []),
+    { label: "Dietary Zone", val: isVeg ? "Vegetarian" : "Non-Vegetarian" },
+    { label: "Est. Delivery", val: prepTime },
+  ];
+
+  const addItem = () => {
+    const label = dish.hasPortions ? portionKey : "";
+    dispatch(addCart({ ...dish, price, portionSize: label, caloriesPerServing: dish.caloriesPerServing }));
+    showToast({ variant: "cart", title: "Added to Cart", message: label ? `${dish.name} (${label} Plate)` : dish.name, image: dish.image, actionLabel: "Cart", actionTo: "/cart" });
+  };
+
+  const removeItem = () => dispatch(removeCart({ id: dish.id, portionSize: portionKey, hasPortions: Boolean(dish.hasPortions) }));
+
+  const toggleLike = () => {
+    if (isLiked) {
+      dispatch(removeWishlist(dish.id));
+      showToast({ variant: "info", title: "Removed from Favorites", message: dish.name, image: dish.image });
+    } else {
+      dispatch(addWishlist(dish));
+      showToast({ variant: "wishlist", title: "Saved to Favorites", message: dish.name, image: dish.image, actionLabel: "Wishlist", actionTo: "/wishlist" });
+    }
+  };
+
+  const postReview = async (e) => {
+    e.preventDefault();
+    setErr("");
+    setOkMsg("");
+    if (!comment.trim()) return setErr("Please enter your review comment.");
+    try {
+      setSaving(true);
+      const res = await authFetch(`${API_BASE_URL}/recipes/${dish.id}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, comment: comment.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) return setErr(data.message || "Failed to submit review.");
+      setOkMsg("Thank you! Your verified review has been submitted.");
+      setComment("");
+      if (data.review) setReviews((prev) => [data.review, ...prev]);
+      else loadReviews();
+      setTimeout(() => { setFormOpen(false); setOkMsg(""); }, 2000);
+    } catch {
+      setErr("Failed to submit review. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const isHealthy = String(dish.category || "").toLowerCase() === "healthy";
+  const catLink = dish.category ? `/menu?category=${encodeURIComponent(dish.category)}` : "/menu";
+
+  return (
+    <div className="bg-white pt-3 sm:pt-4 pb-2 sm:pb-4 text-slate-800">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <nav aria-label="Breadcrumb" className="mb-3 sm:mb-4 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
+          <Link to="/" className="hover:text-emerald-700">Home</Link>
+          <span aria-hidden="true" className="text-slate-300">/</span>
+          <Link to="/menu" className="hover:text-emerald-700">Menu</Link>
+          {dish.category && (
+            <>
+              <span aria-hidden="true" className="text-slate-300">/</span>
+              <Link to={catLink} className="hover:text-emerald-700">{dish.category}</Link>
+            </>
+          )}
+          <span aria-hidden="true" className="text-slate-300">/</span>
+          <span className="font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-xs">{dish.name}</span>
+        </nav>
+
+        <DishHero
+          product={dish} mainDishImg={img} isVegDish={isVeg} isLiked={isLiked} onLike={toggleLike}
+          displayRating={displayRating} hasNumericRating={hasRating} ratingCountLabel={ratingLabel} prepTimeText={prepTime}
+          portionOptions={portions} portionKey={portionKey} selectedPortionOption={activePortion} onSelectPortion={setPortion}
+          price={price} cartQty={cartQty} onAddToCart={addItem} onRemoveFromCart={removeItem}
+        />
+
+        <DishTabs
+          activeTab={tab} onTabChange={setTab} writtenReviewCount={reviewCount} highlightItems={highlights}
+          nutritionRows={nutrition} dishSpecsRows={specs} ingredientsList={ingredients} displayRating={displayRating}
+          ratingCountLabel={ratingLabel} eligibilityEligible={elig.eligible}
+          onScrollToReviews={() => document.getElementById("customer-reviews")?.scrollIntoView?.({ behavior: "smooth" })}
+        />
+
+        <DishReviewsSection
+          product={dish} mainDishImg={img} displayRating={displayRating} hasNumericRating={hasRating}
+          ratingCountLabel={ratingLabel} writtenReviewCount={reviewCount} historicalRatingCount={baseCount}
+          eligibility={elig} displayName={displayName} price={price} reviews={reviews}
+          showReviewForm={formOpen} setShowReviewForm={setFormOpen} reviewRating={rating} setReviewRating={setRating}
+          reviewComment={comment} setReviewComment={setComment} submittingReview={saving}
+          reviewSuccess={okMsg} setReviewSuccess={setOkMsg} reviewError={err} setReviewError={setErr}
+          onSubmitReview={postReview} onAddToCart={addItem}
+        />
+
+        <RevealSection y={16} duration={0.45} className="rounded-2xl bg-[#ebf7eb] border border-emerald-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h4 className="text-sm font-black text-slate-900">
+              {isHealthy ? "Craving more healthy choices?" : dish.category ? `Explore more ${dish.category} & signature dishes` : "Craving more signature flavors?"}
+            </h4>
+            <p className="text-xs text-slate-600 mt-0.5">
+              {isHealthy ? "Browse balanced bowls and lighter meals cooked fresh in our kitchen." : "Browse 128 freshly prepared dishes across 11 categories."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {dish.category && <Link to={catLink} className="btn-secondary rounded-xl border-emerald-600 text-emerald-800 hover:bg-emerald-50">More {dish.category} →</Link>}
+            <Link to="/menu" className="btn-primary rounded-xl px-4 py-2">Browse Full Menu →</Link>
+          </div>
+        </RevealSection>
+      </div>
+    </div>
+  );
+};
+
+export default DishPage;

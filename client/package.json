@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "Food Ninja Frontend Web Application",
   "scripts": {
-    "start": "parcel index.html",
-    "dev": "parcel index.html",
-    "build": "parcel build index.html --dist-dir dist",
-    "postbuild": "node -e \"const fs=require('fs'); if(fs.existsSync('favicon.ico')){fs.copyFileSync('favicon.ico','dist/favicon.ico');}\"",
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "jest",
     "watch-jest": "jest --watch"
   },
@@ -19,18 +19,19 @@
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@babel/preset-env": "^7.29.2",
+    "@babel/preset-react": "^7.29.17",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-jest": "^30.3.0",
     "jest": "^30.3.0",
     "jest-environment-jsdom": "^30.3.0",
-    "parcel": "^2.16.3"
+    "vite": "^8.4.5"
   },
   "dependencies": {
-    "@babel/preset-react": "^7.28.5",
     "@reduxjs/toolkit": "^2.11.2",
-    "@tailwindcss/postcss": "^4.2.1",
     "motion": "^14.14.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -2,16 +2,16 @@ const Recipe = require("../models/recipeModel");
 const { escapeRegex, isValidHttpUrl } = require("../middleware/securityMiddleware");
 const { createCache } = require("../utils/cacheManager");
 const { invalidateCategoryCache } = require("./categoryController");
-const { INDIAN_CUISINES } = require("../utils/cuisineConstants");
+const { INDIAN_CUISINES, SNACK_CATEGORIES, HEALTHY_NAME_REGEX } = require("../utils/cuisineConstants");
 const { resolveIdOrNumericQuery, sendServerError } = require("../utils/controllerHelpers");
 
-const recipeCache = createCache({
-  name: "recipes",
-  maxEntries: 150,
-  defaultTtlMs: 45_000,
-  defaultRefreshAheadRatio: 0.75,
-  defaultStaleGraceMs: 20_000,
-});
+const recipeCache = createCache({ name: "recipes", maxEntries: 150, defaultTtlMs: 45_000 });
+const SORTS = {
+  price_asc: { effectivePrice: 1, id: 1 },
+  price_desc: { effectivePrice: -1, id: -1 },
+  rating: { rating: -1, id: -1 },
+  rating_desc: { rating: -1, id: -1 },
+};
 
 const invalidateRecipeCaches = () => {
   recipeCache.invalidatePrefix("recipes:");
@@ -19,154 +19,101 @@ const invalidateRecipeCaches = () => {
   invalidateCategoryCache();
 };
 
-const optionalNumber = (v) => {
+const optNum = (v) => {
   if (v === "" || v === null || v === undefined) return null;
-  const num = Number(v);
-  return Number.isFinite(num) && num >= 0 ? num : null;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : null;
 };
 
-const normalizeList = (v, separator = /[\n,]/) =>
-  Array.isArray(v)
-    ? v.map((item) => String(item || "").trim()).filter(Boolean)
-    : String(v || "").split(separator).map((s) => s.trim()).filter(Boolean);
+const toList = (v, sep = /[\n,]/) =>
+  (Array.isArray(v) ? v : String(v || "").split(sep)).map((s) => String(s || "").trim()).filter(Boolean);
 
-const createValidationError = (message) => {
-  const err = new Error(message);
-  err.status = 400;
-  return err;
+const badReq = (msg) => Object.assign(new Error(msg), { status: 400 });
+
+const catFilter = (name) => {
+  const lower = name.toLowerCase();
+  if (lower === "indian") return [{ category: /indian/i }, { cuisine: { $in: INDIAN_CUISINES.map((c) => new RegExp(`^${escapeRegex(c)}$`, "i")) } }];
+  if (lower === "snacks") return [{ category: { $in: SNACK_CATEGORIES.map((c) => new RegExp(`^${escapeRegex(c)}$`, "i")) } }];
+  if (lower === "healthy") return [{ category: /^healthy$/i }, { category: { $nin: [/^desserts$/i, /^beverages$/i] }, name: HEALTHY_NAME_REGEX }];
+  const rx = new RegExp(`^${escapeRegex(name)}$`, "i");
+  return [{ category: rx }, { cuisine: rx }];
 };
 
-const buildCategoryConditions = (categoryName) => {
-  if (categoryName.toLowerCase() === "indian") {
-    const regexes = INDIAN_CUISINES.map((cuisine) => new RegExp(`^${escapeRegex(cuisine)}$`, "i"));
-    return [{ category: /indian/i }, { cuisine: { $in: regexes } }];
-  }
-  const regex = new RegExp(`^${escapeRegex(categoryName)}$`, "i");
-  return [{ category: regex }, { cuisine: regex }];
-};
-
-const parseDishPayload = (body) => {
+const parseDish = (b) => {
   const d = {};
-  if (body.name !== undefined) {
-    const cleanName = String(body.name).trim();
-    if (!cleanName || cleanName.length > 140) {
-      throw createValidationError("Dish name must be between 1 and 140 characters.");
-    }
-    d.name = cleanName;
+  if (b.name !== undefined) {
+    const name = String(b.name).trim();
+    if (!name || name.length > 140) throw badReq("Dish name must be between 1 and 140 characters.");
+    d.name = name;
   }
-  if (body.category !== undefined) d.category = String(body.category).trim().slice(0, 60) || "Fast Food";
-  if (body.price !== undefined) {
-    const price = Number(body.price);
-    if (!Number.isFinite(price) || price <= 0 || price > 100000) {
-      throw createValidationError("Dish price must be a positive number.");
-    }
+  if (b.category !== undefined) d.category = String(b.category).trim().slice(0, 60) || "Fast Food";
+  if (b.price !== undefined) {
+    const price = Number(b.price);
+    if (!Number.isFinite(price) || price <= 0 || price > 100000) throw badReq("Dish price must be a positive number.");
     d.price = price;
   }
-  if (body.image !== undefined) {
-    const imgUrl = String(body.image).trim();
-    if (!isValidHttpUrl(imgUrl, { allowEmpty: false })) {
-      throw createValidationError("Image must be a valid http:// or https:// URL.");
-    }
-    d.image = imgUrl;
+  if (b.image !== undefined) {
+    const img = String(b.image).trim();
+    if (!isValidHttpUrl(img, { allowEmpty: false })) throw badReq("Image must be a valid http:// or https:// URL.");
+    d.image = img;
   }
-  if (body.imageFit !== undefined) d.imageFit = body.imageFit === "contain" ? "contain" : "cover";
-  if (body.isVeg !== undefined || body.dietary !== undefined) {
-    d.isVeg = body.isVeg === undefined ? body.dietary !== "Non-Veg" : Boolean(body.isVeg);
-    d.dietary = ["Veg", "Non-Veg", "Vegan"].includes(body.dietary) ? body.dietary : (d.isVeg ? "Veg" : "Non-Veg");
+  if (b.imageFit !== undefined) d.imageFit = b.imageFit === "contain" ? "contain" : "cover";
+  if (b.isVeg !== undefined || b.dietary !== undefined) {
+    d.isVeg = b.isVeg === undefined ? b.dietary !== "Non-Veg" : Boolean(b.isVeg);
+    d.dietary = ["Veg", "Non-Veg", "Vegan"].includes(b.dietary) ? b.dietary : (d.isVeg ? "Veg" : "Non-Veg");
   }
-  ["caloriesPerServing", "proteinGrams", "carbsGrams", "fatGrams"].forEach((k) => {
-    if (body[k] !== undefined) d[k] = optionalNumber(body[k]);
-  });
-  ["halfPrice", "quarterPrice", "originalPrice"].forEach((k) => {
-    if (body[k] !== undefined) {
-      const val = Number(body[k] || 0);
-      if (!Number.isFinite(val) || val < 0 || val > 100000) {
-        throw createValidationError(`${k} must be a non-negative number.`);
-      }
-      d[k] = val;
-    }
-  });
-  if (body.hasPortions !== undefined) d.hasPortions = Boolean(body.hasPortions);
-  if (body.servingInfo !== undefined) d.servingInfo = String(body.servingInfo).trim().slice(0, 200);
-  if (body.deliveryTime !== undefined) d.deliveryTime = String(body.deliveryTime).trim().slice(0, 50) || "25-30 mins";
-  if (body.cuisine !== undefined) d.cuisine = String(body.cuisine).trim().slice(0, 60) || "Indian";
-  if (body.description !== undefined) d.description = String(body.description).trim().slice(0, 1500) || "Freshly made restaurant preparation.";
-  if (body.inStock !== undefined) d.inStock = Boolean(body.inStock);
-  if (body.ingredients !== undefined) d.ingredients = normalizeList(body.ingredients, ",");
-  if (body.keyFeatures !== undefined) d.keyFeatures = normalizeList(body.keyFeatures);
+  for (const k of ["caloriesPerServing", "proteinGrams", "carbsGrams", "fatGrams"]) {
+    if (b[k] !== undefined) d[k] = optNum(b[k]);
+  }
+  for (const k of ["halfPrice", "quarterPrice", "originalPrice"]) {
+    if (b[k] === undefined) continue;
+    const val = Number(b[k] || 0);
+    if (!Number.isFinite(val) || val < 0 || val > 100000) throw badReq(`${k} must be a non-negative number.`);
+    d[k] = val;
+  }
+  if (b.hasPortions !== undefined) d.hasPortions = Boolean(b.hasPortions);
+  if (b.servingInfo !== undefined) d.servingInfo = String(b.servingInfo).trim().slice(0, 200);
+  if (b.deliveryTime !== undefined) d.deliveryTime = String(b.deliveryTime).trim().slice(0, 50) || "25-30 mins";
+  if (b.cuisine !== undefined) d.cuisine = String(b.cuisine).trim().slice(0, 60) || "Indian";
+  if (b.description !== undefined) d.description = String(b.description).trim().slice(0, 1500) || "Freshly made restaurant preparation.";
+  if (b.inStock !== undefined) d.inStock = Boolean(b.inStock);
+  if (b.ingredients !== undefined) d.ingredients = toList(b.ingredients, ",");
+  if (b.keyFeatures !== undefined) d.keyFeatures = toList(b.keyFeatures);
   return d;
 };
 
 const getRecipes = async (req, res) => {
   try {
     const { page: rawPage, limit: rawLimit, category, search, sort, all, dietary, vegOnly } = req.query;
-    const filter = {};
-    const andConditions = [];
-
-    const searchTrim = typeof search === "string" ? search.trim().slice(0, 100) : "";
-    const catList = typeof category === "string" && category.trim() && category.toLowerCase() !== "all"
+    const and = [];
+    const q = typeof search === "string" ? search.trim().slice(0, 100) : "";
+    const cats = typeof category === "string" && category.trim() && category.toLowerCase() !== "all"
       ? category.slice(0, 200).split(",").map((c) => c.trim()).filter(Boolean).slice(0, 20)
       : [];
+    const rawDiet = typeof dietary === "string" ? dietary.trim().toLowerCase() : "";
+    const diet = vegOnly === "true" || rawDiet === "veg" || rawDiet === "pure-veg" ? "veg" : (rawDiet === "non-veg" || rawDiet === "nonveg" ? "non-veg" : "all");
 
-    const rawDietary = typeof dietary === "string" ? dietary.trim().toLowerCase() : "";
-    const normalizedDietary =
-      vegOnly === "true" || rawDietary === "veg" || rawDietary === "pure-veg"
-        ? "veg"
-        : rawDietary === "non-veg" || rawDietary === "nonveg"
-        ? "non-veg"
-        : "all";
-
-    if (catList.length > 0) {
-      andConditions.push({ $or: catList.flatMap(buildCategoryConditions) });
+    if (cats.length) and.push({ $or: cats.flatMap(catFilter) });
+    if (q) {
+      const rx = new RegExp(escapeRegex(q), "i");
+      and.push({ $or: [{ name: rx }, { category: rx }, { cuisine: rx }, { description: rx }] });
     }
+    if (diet === "veg") and.push({ isVeg: { $ne: false }, dietary: { $ne: "Non-Veg" } });
+    if (diet === "non-veg") and.push({ $or: [{ isVeg: false }, { dietary: "Non-Veg" }] });
 
-    if (searchTrim) {
-      const sRegex = new RegExp(escapeRegex(searchTrim), "i");
-      andConditions.push({
-        $or: [{ name: sRegex }, { category: sRegex }, { cuisine: sRegex }, { description: sRegex }],
-      });
-    }
-
-    if (normalizedDietary === "veg") {
-      andConditions.push({ isVeg: { $ne: false }, dietary: { $ne: "Non-Veg" } });
-    } else if (normalizedDietary === "non-veg") {
-      andConditions.push({ $or: [{ isVeg: false }, { dietary: "Non-Veg" }] });
-    }
-
-    if (andConditions.length === 1) {
-      Object.assign(filter, andConditions[0]);
-    } else if (andConditions.length > 1) {
-      filter.$and = andConditions;
-    }
-
-    const normalizedSort = typeof sort === "string" && ["price_asc", "price_desc", "rating", "rating_desc"].includes(sort) ? sort : "default";
-    const isPriceSort = normalizedSort === "price_asc" || normalizedSort === "price_desc";
-    const sortByKey = {
-      price_asc: { effectivePrice: 1, id: 1 },
-      price_desc: { effectivePrice: -1, id: -1 },
-      rating: { rating: -1, id: -1 },
-      rating_desc: { rating: -1, id: -1 },
-    };
-    const sortObj = sortByKey[normalizedSort] || { id: -1 };
-
-    const canonicalCats = [...catList].map((c) => c.toLowerCase()).sort().join(",") || "all";
+    const filter = and.length === 1 ? and[0] : (and.length > 1 ? { $and: and } : {});
+    const sortKey = typeof sort === "string" && Object.hasOwn(SORTS, sort) ? sort : "default";
+    const isPrice = sortKey === "price_asc" || sortKey === "price_desc";
+    const sortObj = SORTS[sortKey] || { id: -1 };
     const isAll = all === "true";
     const page = isAll ? 1 : Math.max(1, parseInt(rawPage, 10) || 1);
     const limit = isAll ? 500 : Math.min(24, Math.max(1, parseInt(rawLimit, 10) || 12));
+    const catKey = [...cats].map((c) => c.toLowerCase()).sort().join(",") || "all";
+    const cacheKey = `recipes:${q ? `s=${q.toLowerCase()}:` : ""}c=${catKey}:d=${diet}:sort=${sortKey}:all=${isAll}:p=${page}:l=${limit}`;
 
-    const cacheKey = searchTrim
-      ? `recipes:search:c=${canonicalCats}:d=${normalizedDietary}:s=${searchTrim.toLowerCase()}:sort=${normalizedSort}:all=${isAll}:p=${page}:l=${limit}`
-      : `recipes:list:c=${canonicalCats}:d=${normalizedDietary}:sort=${normalizedSort}:all=${isAll}:p=${page}:l=${limit}`;
-
-    const cacheOpts = searchTrim
-      ? { ttlMs: 10_000, refreshAheadRatio: 0.8, staleGraceMs: 0 }
-      : { ttlMs: 45_000, refreshAheadRatio: 0.75, staleGraceMs: 20_000 };
-
-    const loadSortedRecipes = async (skipCount, limitCount) => {
-      if (!isPriceSort) {
-        return Recipe.find(filter).sort(sortObj).skip(skipCount).limit(limitCount).lean();
-      }
-      // Sort by the same minimum starting price displayed on DishCard ("From ₹XX")
+    const loadPage = (skip, take) => {
+      if (!isPrice) return Recipe.find(filter).sort(sortObj).skip(skip).limit(take).lean();
+      // Match DishCard's starting price ("From ₹XX") when sorting portioned dishes
       return Recipe.aggregate([
         { $match: filter },
         {
@@ -174,57 +121,31 @@ const getRecipes = async (req, res) => {
             effectivePrice: {
               $cond: {
                 if: { $eq: ["$hasPortions", true] },
-                then: {
-                  $min: [
-                    "$price",
-                    { $cond: [{ $gt: ["$halfPrice", 0] }, "$halfPrice", "$price"] },
-                    { $cond: [{ $gt: ["$quarterPrice", 0] }, "$quarterPrice", "$price"] },
-                  ],
-                },
+                then: { $min: ["$price", { $cond: [{ $gt: ["$halfPrice", 0] }, "$halfPrice", "$price"] }, { $cond: [{ $gt: ["$quarterPrice", 0] }, "$quarterPrice", "$price"] }] },
                 else: "$price",
               },
             },
           },
         },
         { $sort: sortObj },
-        ...(skipCount > 0 ? [{ $skip: skipCount }] : []),
-        { $limit: limitCount },
+        ...(skip > 0 ? [{ $skip: skip }] : []),
+        { $limit: take },
         { $project: { effectivePrice: 0 } },
       ]);
     };
 
-    const payload = await recipeCache.getOrLoad(
-      cacheKey,
-      async () => {
-        if (isAll) {
-          const recipes = await loadSortedRecipes(0, 500);
-          return {
-            success: true,
-            recipes,
-            foods: recipes,
-            pagination: { currentPage: 1, limit: recipes.length, totalItems: recipes.length, totalPages: 1 },
-          };
-        }
+    const payload = await recipeCache.getOrLoad(cacheKey, async () => {
+      if (isAll) {
+        const recipes = await loadPage(0, 500);
+        return { success: true, recipes, foods: recipes, pagination: { currentPage: 1, limit: recipes.length, totalItems: recipes.length, totalPages: 1 } };
+      }
+      const [totalItems, recipes] = await Promise.all([Recipe.countDocuments(filter), loadPage((page - 1) * limit, limit)]);
+      return { success: true, recipes, foods: recipes, pagination: { currentPage: page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) || 1 } };
+    }, q ? { ttlMs: 10_000 } : undefined);
 
-        const skip = (page - 1) * limit;
-        const [totalItems, recipes] = await Promise.all([
-          Recipe.countDocuments(filter),
-          loadSortedRecipes(skip, limit),
-        ]);
-
-        return {
-          success: true,
-          recipes,
-          foods: recipes,
-          pagination: { currentPage: page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) || 1 },
-        };
-      },
-      cacheOpts
-    );
-
-    return res.status(200).json(payload);
-  } catch (error) {
-    return sendServerError(res, "Failed to fetch food items", error);
+    return res.json(payload);
+  } catch (err) {
+    return sendServerError(res, "Failed to fetch food items", err);
   }
 };
 
@@ -232,45 +153,37 @@ const getRecipe = async (req, res) => {
   try {
     const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Food item not found." });
-
-    const itemKey = query.id !== undefined ? `recipe:id:${query.id}` : `recipe:_id:${query._id}`;
-    const recipe = await recipeCache.getOrLoad(
-      itemKey,
-      () => Recipe.findOne(query).lean(),
-      { shouldCache: (doc) => doc !== null && doc !== undefined }
-    );
+    const key = query.id !== undefined ? `recipe:id:${query.id}` : `recipe:_id:${query._id}`;
+    let recipe = recipeCache.get(key);
+    if (recipe === undefined) {
+      recipe = await Recipe.findOne(query).lean();
+      if (recipe) recipeCache.set(key, recipe);
+    }
     if (!recipe) return res.status(404).json({ message: "Food item not found." });
-    return res.status(200).json(recipe);
-  } catch (error) {
-    return sendServerError(res, "Failed to fetch food item", error);
+    return res.json(recipe);
+  } catch (err) {
+    return sendServerError(res, "Failed to fetch food item", err);
   }
 };
 
 const addRecipe = async (req, res) => {
   try {
     const { name, price, image } = req.body || {};
-    if (!name || price === undefined || !image) {
-      return res.status(400).json({ message: "Name, price and image are required." });
-    }
-
-    const payload = parseDishPayload(req.body);
-    const lastItem = await Recipe.findOne().sort({ id: -1 });
-    const nextId = lastItem ? Number(lastItem.id) + 1 : 1;
-
-    const newFood = new Recipe({
-      id: nextId,
+    if (!name || price === undefined || !image) return res.status(400).json({ message: "Name, price and image are required." });
+    const payload = parseDish(req.body);
+    const last = await Recipe.findOne().sort({ id: -1 });
+    const food = await Recipe.create({
+      id: last ? Number(last.id) + 1 : 1,
       rating: 4.8,
       reviewCount: 0,
       instructions: ["Prepared fresh on order", "Packed hygienically in spill-proof box", "Delivered hot to your doorstep"],
       ...payload,
     });
-
-    await newFood.save();
     invalidateRecipeCaches();
-    return res.status(201).json({ message: "Dish added successfully!", food: newFood });
-  } catch (error) {
-    if (error.status) return res.status(error.status).json({ message: error.message });
-    return sendServerError(res, "Failed to add dish", error);
+    return res.status(201).json({ message: "Dish added successfully!", food });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message });
+    return sendServerError(res, "Failed to add dish", err);
   }
 };
 
@@ -278,52 +191,39 @@ const updateRecipe = async (req, res) => {
   try {
     const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Dish not found" });
-
-    const updateData = parseDishPayload(req.body || {});
-    const updated = await Recipe.findOneAndUpdate(query, { $set: updateData }, { returnDocument: "after" });
-    if (!updated) return res.status(404).json({ message: "Dish not found" });
+    const food = await Recipe.findOneAndUpdate(query, { $set: parseDish(req.body || {}) }, { returnDocument: "after" });
+    if (!food) return res.status(404).json({ message: "Dish not found" });
     invalidateRecipeCaches();
-    return res.status(200).json({ message: "Dish updated successfully!", food: updated });
-  } catch (error) {
-    if (error.status) return res.status(error.status).json({ message: error.message });
-    return sendServerError(res, "Failed to update dish", error);
+    return res.json({ message: "Dish updated successfully!", food });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message });
+    return sendServerError(res, "Failed to update dish", err);
   }
 };
 
 const updateRecipeStock = async (req, res) => {
   try {
     const query = resolveIdOrNumericQuery(req.params.id);
-    if (!query) return res.status(404).json({ message: "Dish not found" });
-
-    const existing = await Recipe.findOne(query);
-    if (!existing) return res.status(404).json({ message: "Dish not found" });
-
-    const nextStock = req.body?.inStock !== undefined ? Boolean(req.body.inStock) : !existing.inStock;
-    existing.inStock = nextStock;
-    await existing.save();
+    const doc = query ? await Recipe.findOne(query) : null;
+    if (!doc) return res.status(404).json({ message: "Dish not found" });
+    doc.inStock = req.body?.inStock !== undefined ? Boolean(req.body.inStock) : !doc.inStock;
+    await doc.save();
     invalidateRecipeCaches();
-
-    return res.status(200).json({
-      message: `Dish is now ${nextStock ? "In Stock" : "Sold Out"}`,
-      dish: existing,
-      food: existing,
-    });
-  } catch (error) {
-    return sendServerError(res, "Failed to update stock status", error);
+    return res.json({ message: `Dish is now ${doc.inStock ? "In Stock" : "Sold Out"}`, dish: doc, food: doc });
+  } catch (err) {
+    return sendServerError(res, "Failed to update stock status", err);
   }
 };
 
 const deleteRecipe = async (req, res) => {
   try {
     const query = resolveIdOrNumericQuery(req.params.id);
-    if (!query) return res.status(404).json({ message: "Dish not found" });
-
-    const deleted = await Recipe.findOneAndDelete(query);
+    const deleted = query ? await Recipe.findOneAndDelete(query) : null;
     if (!deleted) return res.status(404).json({ message: "Dish not found" });
     invalidateRecipeCaches();
-    return res.status(200).json({ message: "Dish deleted successfully!" });
-  } catch (error) {
-    return sendServerError(res, "Failed to delete dish", error);
+    return res.json({ message: "Dish deleted successfully!" });
+  } catch (err) {
+    return sendServerError(res, "Failed to delete dish", err);
   }
 };
 

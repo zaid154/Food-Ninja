@@ -1,6 +1,6 @@
 # Food Ninja Frontend
 
-React 18 storefront and admin dashboard built with React Router v6, Redux Toolkit, Motion, Tailwind CSS v4, and Parcel 2.
+React 18 storefront and admin dashboard built with React Router v6, Redux Toolkit, Motion, Tailwind CSS v4, and Vite 8.
 
 ## Main Features
 
@@ -22,10 +22,10 @@ client/
 │   ├── assets/                     # logo.png, logo-blades.png, logo-star.png
 │   ├── Component/
 │   │   ├── admin/                  # Overview, Dishes, DishForm, Categories, Orders, Customers, Settings, Inquiries, Login, OrderInvoiceModal, SettingsLivePreview
-│   │   ├── checkout/               # CheckoutDeliveryPayment, CheckoutOrderSummary
-│   │   ├── contact/                # ContactInfoCards, ContactFaqSection
-│   │   ├── dish/                   # DishHero, DishTabs, DishReviewsSection
-│   │   ├── menu/                   # MenuFilterBar, MenuCategoryStrip, MenuPagination, PortionPickerModal
+│   │   ├── checkout/               # DeliveryPayment, OrderSummary
+│   │   ├── contact/                # InfoCards, FaqSection
+│   │   ├── dish/                   # Hero, Tabs, ReviewsSection
+│   │   ├── menu/                   # FilterBar, CategoryStrip, Pagination, PortionPickerModal
 │   │   ├── OrderIssueForm.js       # Shared order support form
 │   │   ├── MotionPrimitives.js     # Shared Motion config & reveal helpers
 │   │   ├── SharedUI.js             # Spinners, VegBadge, useStoreSettings, SafeLink
@@ -33,9 +33,10 @@ client/
 │   ├── mockData/fileMock.js        # Jest asset mock
 │   ├── utils/                      # Store, slices, Constants (DEFAULT_STORE_SETTINGS), authClient, settingsClient, orderPricing (+ .test.js), storage, brand, storeNotices
 │   ├── App.css                     # Tailwind v4 imports & keyframes
-│   └── App.js                      # Routes & legacy <Navigate replace /> redirects
-├── favicon.ico
-├── index.html                      # Parcel entry point
+│   └── App.jsx                     # Routes & legacy <Navigate replace /> redirects
+├── public/favicon.ico
+├── index.html                      # Vite entry point
+├── vite.config.mjs                 # Vite 8 + React + Tailwind v4 config
 ├── jest.config.js
 └── package.json
 ```
@@ -48,16 +49,17 @@ npm install
 npm start
 ```
 
-Runs at [http://localhost:1234](http://localhost:1234) and connects to the backend API at [http://localhost:5005](http://localhost:5005) on `localhost`. Override with `REACT_APP_API_URL` or `API_URL` in `client/.env`:
+Runs at [http://localhost:1234](http://localhost:1234) and connects to the backend API at [http://localhost:5005](http://localhost:5005) on `localhost`. Override with `VITE_API_URL` (legacy `REACT_APP_API_URL` also works) in `client/.env`:
 
 ```env
-API_URL=http://localhost:5005/api
+VITE_API_URL=http://localhost:5005/api
 ```
 
 ## Available Scripts
 
 | Command | Purpose |
 |---|---|
-| `npm start` | Start Parcel dev server at `http://localhost:1234` |
+| `npm run dev` / `npm start` | Start Vite dev server at `http://localhost:1234` |
 | `npm test -- --watchAll=false` | Run all 8 Jest suites (28 tests) |
-| `npm run build` | Production build to `dist/` (recommended: remove `.parcel-cache` and `dist` first when changing `url:` assets) |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Preview built `dist/` bundle at `http://localhost:1234` |

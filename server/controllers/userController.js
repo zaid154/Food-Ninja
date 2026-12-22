@@ -4,23 +4,12 @@ const User = require("../models/userModel");
 const { getJwtSecret, getCookieOptions } = require("../middleware/securityMiddleware");
 const { EMAIL_REGEX, sendServerError, validateObjectId } = require("../utils/controllerHelpers");
 
-const safeUserDto = (user) => ({
-  id: user._id,
-  _id: user._id,
-  name: user.name,
-  email: user.email,
-  role: user.role,
-  isBlocked: Boolean(user.isBlocked),
-  phone: user.phone || "",
-  address: user.address || "",
+const toUserDto = (u) => ({
+  id: u._id, _id: u._id, name: u.name, email: u.email, role: u.role,
+  isBlocked: Boolean(u.isBlocked), phone: u.phone || "", address: u.address || "",
 });
 
-const signAuthToken = (user) =>
-  jwt.sign(
-    { id: String(user._id), role: user.role },
-    getJwtSecret(),
-    { algorithm: "HS256", expiresIn: "7d" }
-  );
+const signToken = (u) => jwt.sign({ id: String(u._id), role: u.role }, getJwtSecret(), { algorithm: "HS256", expiresIn: "7d" });
 
 const register = async (req, res) => {
   try {
@@ -28,47 +17,26 @@ const register = async (req, res) => {
     if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
       return res.status(400).json({ message: "Name, email, and password must be valid text values." });
     }
-
     const cleanName = name.trim();
     const cleanEmail = email.toLowerCase().trim();
-    const cleanPhone = typeof phone === "string" ? phone.trim().slice(0, 20) : "";
+    if (cleanName.length < 2 || cleanName.length > 80) return res.status(400).json({ message: "Name must be between 2 and 80 characters." });
+    if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length > 120) return res.status(400).json({ message: "Please provide a valid email address." });
+    if (password.length < 6 || password.length > 128) return res.status(400).json({ message: "Password must be between 6 and 128 characters long." });
+    if (await User.findOne({ email: cleanEmail })) return res.status(400).json({ message: "An account with this email already exists." });
 
-    if (cleanName.length < 2 || cleanName.length > 80) {
-      return res.status(400).json({ message: "Name must be between 2 and 80 characters." });
-    }
-    if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length > 120) {
-      return res.status(400).json({ message: "Please provide a valid email address." });
-    }
-    if (password.length < 6 || password.length > 128) {
-      return res.status(400).json({ message: "Password must be between 6 and 128 characters long." });
-    }
-
-    const existing = await User.findOne({ email: cleanEmail });
-    if (existing) {
-      return res.status(400).json({ message: "An account with this email already exists." });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const newUser = new User({
+    const user = await User.create({
       name: cleanName,
       email: cleanEmail,
-      password: hashedPassword,
-      phone: cleanPhone,
-      role: "user", // Always force non-privileged role on public signup
+      password: await bcrypt.hash(password, 12),
+      phone: typeof phone === "string" ? phone.trim().slice(0, 20) : "",
+      role: "user", // Always force non-admin role on public signup
       isBlocked: false,
     });
-    await newUser.save();
-
-    const token = signAuthToken(newUser);
+    const token = signToken(user);
     res.cookie("fn_token", token, getCookieOptions(false));
-
-    return res.status(201).json({
-      message: "User registered successfully!",
-      token,
-      user: safeUserDto(newUser),
-    });
-  } catch (error) {
-    return sendServerError(res, "Registration failed", error);
+    return res.status(201).json({ message: "User registered successfully!", token, user: toUserDto(user) });
+  } catch (err) {
+    return sendServerError(res, "Registration failed", err);
   }
 };
 
@@ -78,50 +46,31 @@ const login = async (req, res) => {
     if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
       return res.status(400).json({ message: "Valid email and password strings are required." });
     }
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
+    const match = user?.password?.startsWith("$2") && await bcrypt.compare(password, user.password);
+    if (!match) return res.status(401).json({ message: "Invalid email or password." });
+    if (user.isBlocked) return res.status(403).json({ message: "This account is blocked. Please contact the restaurant for help." });
 
-    const cleanEmail = email.toLowerCase().trim();
-    const user = await User.findOne({ email: cleanEmail }).select("+password");
-    if (!user || !user.password) {
-      return res.status(401).json({ message: "Invalid email or password." });
-    }
-
-    const isMatch = user.password.startsWith("$2")
-      ? await bcrypt.compare(password, user.password)
-      : false;
-
-    if (!isMatch) {
-      return res.status(401).json({ message: "Invalid email or password." });
-    }
-    if (user.isBlocked) {
-      return res.status(403).json({ message: "This account is blocked. Please contact the restaurant for help." });
-    }
-
-    const token = signAuthToken(user);
+    const token = signToken(user);
     res.cookie("fn_token", token, getCookieOptions(false));
-
-    return res.status(200).json({
-      message: "Login successful!",
-      token,
-      user: safeUserDto(user),
-    });
-  } catch (error) {
-    return sendServerError(res, "Login failed", error);
+    return res.json({ message: "Login successful!", token, user: toUserDto(user) });
+  } catch (err) {
+    return sendServerError(res, "Login failed", err);
   }
 };
 
-const getMe = async (req, res) => res.status(200).json({ success: true, user: safeUserDto(req.user) });
+const getMe = (req, res) => res.json({ success: true, user: toUserDto(req.user) });
 
-const logout = async (_req, res) => {
+const logout = (_req, res) => {
   res.clearCookie("fn_token", getCookieOptions(true));
-  return res.status(200).json({ success: true, message: "Logged out successfully." });
+  return res.json({ success: true, message: "Logged out successfully." });
 };
 
 const getUsers = async (_req, res) => {
   try {
-    const users = await User.find().sort({ createdAt: -1 });
-    return res.status(200).json({ users });
-  } catch (error) {
-    return sendServerError(res, "Failed to fetch users", error);
+    return res.json({ users: await User.find().sort({ createdAt: -1 }) });
+  } catch (err) {
+    return sendServerError(res, "Failed to fetch users", err);
   }
 };
 
@@ -137,16 +86,11 @@ const updateUserBlockStatus = async (req, res) => {
     if (user.role === "admin" || String(user._id) === String(req.user._id)) {
       return res.status(403).json({ message: "Admin accounts cannot be blocked." });
     }
-
     user.isBlocked = isBlocked;
     await user.save();
-
-    return res.status(200).json({
-      message: isBlocked ? "Customer blocked successfully." : "Customer unblocked successfully.",
-      user: safeUserDto(user),
-    });
-  } catch (error) {
-    return sendServerError(res, "Failed to update customer status", error);
+    return res.json({ message: isBlocked ? "Customer blocked successfully." : "Customer unblocked successfully.", user: toUserDto(user) });
+  } catch (err) {
+    return sendServerError(res, "Failed to update customer status", err);
   }
 };
 

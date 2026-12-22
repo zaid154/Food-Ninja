@@ -1,36 +1,25 @@
 const Cart = require("../models/cartModel");
 const Recipe = require("../models/recipeModel");
 
-const PORTION_PRICES = {
-  "": (recipe) => recipe.price,
-  Full: (recipe) => recipe.price,
-  Half: (recipe) => recipe.halfPrice,
-  Quarter: (recipe) => recipe.quarterPrice,
+const PORTION_PRICE = {
+  "": (r) => r.price,
+  Full: (r) => r.price,
+  Half: (r) => r.halfPrice,
+  Quarter: (r) => r.quarterPrice,
 };
 
-const formatCartItems = (items, recipes) => {
-  const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-  return items.flatMap((item) => {
-    const recipe = recipeById.get(item.recipeId);
-    if (!recipe) return [];
-    const portionSize = recipe.hasPortions ? (item.portionSize || "Full") : "";
-    const price = PORTION_PRICES[portionSize]?.(recipe);
+const formatItems = (items, recipes) => {
+  const byId = new Map(recipes.map((r) => [r.id, r]));
+  return items.flatMap((it) => {
+    const r = byId.get(it.recipeId);
+    if (!r) return [];
+    const portionSize = r.hasPortions ? it.portionSize || "Full" : "";
+    const price = PORTION_PRICE[portionSize]?.(r);
     if (!Number.isFinite(price) || price <= 0) return [];
-
     return [{
-      id: recipe.id,
-      _id: recipe._id,
-      name: recipe.name,
-      image: recipe.image,
-      category: recipe.category,
-      isVeg: recipe.isVeg,
-      dietary: recipe.dietary,
-      price,
-      hasPortions: Boolean(recipe.hasPortions),
-      portionSize,
-      caloriesPerServing: recipe.caloriesPerServing ?? null,
-      inStock: recipe.inStock,
-      quantity: item.quantity,
+      id: r.id, _id: r._id, name: r.name, image: r.image, category: r.category,
+      isVeg: r.isVeg, dietary: r.dietary, price, hasPortions: Boolean(r.hasPortions),
+      portionSize, caloriesPerServing: r.caloriesPerServing ?? null, inStock: r.inStock, quantity: it.quantity,
     }];
   });
 };
@@ -39,8 +28,8 @@ const getMyCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ userId: req.user._id }).lean();
     const items = cart?.items || [];
-    const recipes = await Recipe.find({ id: { $in: items.map((item) => item.recipeId) } }).lean();
-    return res.status(200).json({ success: true, items: formatCartItems(items, recipes) });
+    const recipes = await Recipe.find({ id: { $in: items.map((it) => it.recipeId) } }).lean();
+    return res.json({ success: true, items: formatItems(items, recipes) });
   } catch {
     return res.status(500).json({ success: false, message: "Failed to load cart." });
   }
@@ -48,48 +37,49 @@ const getMyCart = async (req, res) => {
 
 const saveMyCart = async (req, res) => {
   try {
-    const requestedItems = req.body?.items;
-    if (!Array.isArray(requestedItems) || requestedItems.length > 50) {
+    const reqItems = req.body?.items;
+    if (!Array.isArray(reqItems) || reqItems.length > 50) {
       return res.status(400).json({ success: false, message: "Cart items must be a list of up to 50 dishes." });
     }
 
-    const normalized = new Map();
-    for (const item of requestedItems) {
-      const recipeId = Number(item?.id);
-      const quantity = Number(item?.quantity);
-      const portionSize = typeof item?.portionSize === "string" ? item.portionSize : "";
-      if (!Number.isInteger(recipeId) || recipeId < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+    const merged = new Map();
+    for (const it of reqItems) {
+      const recipeId = Number(it?.id);
+      const qty = Number(it?.quantity);
+      const portionSize = typeof it?.portionSize === "string" ? it.portionSize : "";
+      if (!Number.isInteger(recipeId) || recipeId < 1 || !Number.isInteger(qty) || qty < 1 || qty > 10) {
         return res.status(400).json({ success: false, message: "Each cart item needs a valid dish and quantity (1–10)." });
       }
-      if (!Object.prototype.hasOwnProperty.call(PORTION_PRICES, portionSize)) {
+      if (!Object.hasOwn(PORTION_PRICE, portionSize)) {
         return res.status(400).json({ success: false, message: "Invalid dish portion." });
       }
       const key = `${recipeId}:${portionSize}`;
-      const existing = normalized.get(key);
-      normalized.set(key, { recipeId, portionSize, quantity: Math.min(10, quantity + (existing?.quantity || 0)) });
+      merged.set(key, { recipeId, portionSize, quantity: Math.min(10, qty + (merged.get(key)?.quantity || 0)) });
     }
 
-    const storedItems = [...normalized.values()];
-    const recipes = await Recipe.find({ id: { $in: storedItems.map((item) => item.recipeId) } }).lean();
-    if (recipes.length !== new Set(storedItems.map((item) => item.recipeId)).size) {
+    const items = [...merged.values()];
+    const ids = items.map((it) => it.recipeId);
+    const recipes = await Recipe.find({ id: { $in: ids } }).lean();
+    if (recipes.length !== new Set(ids).size) {
       return res.status(400).json({ success: false, message: "One or more dishes are no longer available." });
     }
-    const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-    for (const item of storedItems) {
-      const recipe = recipeById.get(item.recipeId);
-      const chosenPortion = recipe.hasPortions ? (item.portionSize || "Full") : "";
-      if (chosenPortion === "Half" && recipe.halfPrice <= 0 || chosenPortion === "Quarter" && recipe.quarterPrice <= 0) {
-        return res.status(400).json({ success: false, message: `The selected portion for ${recipe.name} is unavailable.` });
+
+    const byId = new Map(recipes.map((r) => [r.id, r]));
+    for (const it of items) {
+      const r = byId.get(it.recipeId);
+      const p = r.hasPortions ? it.portionSize || "Full" : "";
+      if ((p === "Half" && r.halfPrice <= 0) || (p === "Quarter" && r.quarterPrice <= 0)) {
+        return res.status(400).json({ success: false, message: `The selected portion for ${r.name} is unavailable.` });
       }
-      item.portionSize = chosenPortion;
+      it.portionSize = p;
     }
 
     const cart = await Cart.findOneAndUpdate(
       { userId: req.user._id },
-      { $set: { items: storedItems } },
+      { $set: { items } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     ).lean();
-    return res.status(200).json({ success: true, items: formatCartItems(cart.items, recipes) });
+    return res.json({ success: true, items: formatItems(cart.items, recipes) });
   } catch {
     return res.status(500).json({ success: false, message: "Failed to save cart." });
   }

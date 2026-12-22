@@ -47,7 +47,7 @@ Food Ninja is a full-stack food ordering platform built with the MERN stack (Mon
 
 ## Tech Stack
 
-- **Frontend:** React 18, React Router v6, Redux Toolkit, Motion (`motion/react`), Tailwind CSS v4, Parcel 2
+- **Frontend:** React 18, React Router v6, Redux Toolkit, Motion (`motion/react`), Tailwind CSS v4, Vite 8
 - **Backend:** Node.js, Express 5, Mongoose 9, Razorpay SDK, bcryptjs, jsonwebtoken
 - **Database:** MongoDB Atlas
 - **Testing:** Jest 30 & React Testing Library (**28 tests across 8 suites**)
@@ -80,20 +80,21 @@ Food Ninja/
 │   ├── src/
 │   │   ├── assets/                     # logo.png, logo-blades.png, logo-star.png
 │   │   ├── Component/
-│   │   │   ├── admin/                  # Overview, Dishes, DishForm, Categories, Orders, Customers, Settings, Inquiries, Login, Invoice & SettingsLivePreview
-│   │   │   ├── checkout/               # CheckoutDeliveryPayment, CheckoutOrderSummary
-│   │   │   ├── contact/                # ContactInfoCards, ContactFaqSection
-│   │   │   ├── dish/                   # DishHero, DishTabs, DishReviewsSection
-│   │   │   ├── menu/                   # MenuFilterBar, MenuCategoryStrip, MenuPagination, PortionPickerModal
+│   │   │   ├── admin/                  # Overview, Dishes, DishForm, Categories, Orders, Customers, Settings, Inquiries, Login, OrderInvoiceModal & SettingsLivePreview
+│   │   │   ├── checkout/               # DeliveryPayment, OrderSummary
+│   │   │   ├── contact/                # InfoCards, FaqSection
+│   │   │   ├── dish/                   # Hero, Tabs, ReviewsSection
+│   │   │   ├── menu/                   # FilterBar, CategoryStrip, Pagination, PortionPickerModal
 │   │   │   ├── OrderIssueForm.js       # Shared support form (OrderHelpModal & OrderResolutionPage)
 │   │   │   ├── MotionPrimitives.js     # Shared Motion configs & reveal helpers
 │   │   │   ├── SharedUI.js             # Spinners, badges, store settings hook & safe links
 │   │   │   └── __tests__/              # 7 component test suites (+ orderPricing.test.js in utils/)
 │   │   ├── utils/                      # Redux store/slices, Constants, authClient, settingsClient, orderPricing, storage, brand, storeNotices
 │   │   ├── App.css                     # Tailwind v4 & keyframes (shimmer, float, orbit, shuriken spin)
-│   │   └── App.js                      # Routes, redirects & layout shell
-│   ├── favicon.ico
-│   ├── index.html                      # Parcel HTML entry
+│   │   └── App.jsx                     # Routes, redirects & layout shell
+│   ├── public/favicon.ico
+│   ├── index.html                      # Vite HTML entry
+│   ├── vite.config.mjs                 # Vite 8 + React + Tailwind v4 config
 │   ├── jest.config.js
 │   └── package.json
 ├── render.yaml
@@ -145,8 +146,7 @@ npm start
 ```bash
 cd client
 npm test -- --watchAll=false
-# Clean rebuild (recommended with multiple url: asset imports in Parcel)
-rm -rf .parcel-cache dist && npm run build
+npm run build
 ```
 
 ---

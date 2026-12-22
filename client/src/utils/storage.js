@@ -1,19 +1,19 @@
 export const readStorage = (key, fallback) => {
-    try {
-        const value = localStorage.getItem(key);
-        return value ? JSON.parse(value) : fallback;
-    } catch {
-        return fallback;
-    }
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
 };
 
 export const readArrayStorage = (key) => {
-    const value = readStorage(key, []);
-    return Array.isArray(value) ? value : [];
+  const val = readStorage(key, []);
+  return Array.isArray(val) ? val : [];
 };
 
-export const writeStorage = (key, value) => {
-    try {
-        localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
+export const writeStorage = (key, val) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
 };
