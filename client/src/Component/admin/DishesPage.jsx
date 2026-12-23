@@ -66,8 +66,11 @@ const AdminDishesPage = (props) => {
     try {
       const res = await authFetch(`${API_BASE_URL}/recipes/${id}`, { method: "DELETE" });
       if (res.ok) {
+        if (context.setFoods) {
+          context.setFoods((prev) => prev.filter((f) => f.id !== id && f._id !== id));
+        }
         showToast("Dish removed from menu");
-        if (onRefresh) onRefresh();
+        if (onRefresh) await onRefresh();
       } else {
         showDialog("Failed to delete dish.", { title: "Could not delete dish", variant: "error" });
       }

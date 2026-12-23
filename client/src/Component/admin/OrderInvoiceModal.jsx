@@ -261,13 +261,13 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
 
           {printMode === "bill" && (
             <div className="py-2 space-y-1 text-[10.5px] border-b border-dashed border-slate-300">
-              <div className="flex justify-between text-slate-600"><span>Item Subtotal ({itemCount} items)</span><span>₹${subtotal}</span></div>
+              <div className="flex justify-between text-slate-600"><span>Item Subtotal ({itemCount} items)</span><span>₹{subtotal}</span></div>
               <div className="flex justify-between text-slate-600"><span>Delivery Fee</span><span>{deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}</span></div>
               {pricing.hasCompleteBreakdown && (
                 <>
                   <div className="flex justify-between text-slate-600"><span>Packaging</span><span>₹{packagingFee}</span></div>
                   <div className="flex justify-between text-slate-600"><span>GST</span><span>₹{taxes}</span></div>
-                  <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−₹${discountAmount}</span></div>
+                  <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−₹{discountAmount}</span></div>
                 </>
               )}
               <div className="flex justify-between pt-1.5 border-t border-slate-200 text-sm font-black text-slate-900">

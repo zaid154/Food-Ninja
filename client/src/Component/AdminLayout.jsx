@@ -438,6 +438,7 @@ const AdminLayout = () => {
           context={{
             orders,
             foods,
+            setFoods,
             categories,
             inquiries,
             loading,

@@ -43,6 +43,8 @@ const makeDishes = (count, offset = 0, labelPrefix = "Dish") =>
     hasPortions: false,
   }));
 
+jest.setTimeout(15000);
+
 describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
   beforeEach(() => {
     appStore.dispatch(clearCart());

@@ -1,9 +1,6 @@
 const Settings = require("../models/settingsModel");
-const { createCache } = require("../utils/cacheManager");
 const { sendServerError } = require("../utils/controllerHelpers");
 
-const settingsCache = createCache({ name: "settings", maxEntries: 8, defaultTtlMs: 120_000 });
-const CACHE_KEY = "settings:store";
 const TZ = "Asia/Kolkata";
 const TEXT_KEYS = "restaurantName fssaiNumber gstinNumber storePhone storeEmail storeAddress announcement openingTime closingTime operatingHoursText closedNoticeMessage".split(" ");
 const NUM_KEYS = "deliveryFee freeDeliveryThreshold packagingFee taxRate minOrderValue".split(" ");
@@ -47,7 +44,7 @@ const withStatus = (doc) => {
 
 const getSettings = async (_req, res) => {
   try {
-    const settings = await settingsCache.getOrLoad(CACHE_KEY, () => Settings.findOne({ key: "store_settings" }).lean());
+    const settings = await Settings.findOne({ key: "store_settings" }).lean();
     return res.json({ success: true, settings: settings ? withStatus(settings) : null });
   } catch (err) {
     return sendServerError(res, "Failed to fetch settings", err);
@@ -82,7 +79,6 @@ const updateSettings = async (req, res) => {
     }
 
     const doc = await Settings.findOneAndUpdate({ key: "store_settings" }, { $set: update }, { returnDocument: "after", upsert: true });
-    settingsCache.invalidate(CACHE_KEY);
     return res.json({ success: true, message: "Store charges and operational settings updated successfully!", settings: withStatus(doc) });
   } catch (err) {
     return sendServerError(res, "Failed to update settings", err);

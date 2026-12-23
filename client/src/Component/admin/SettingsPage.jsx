@@ -5,7 +5,6 @@ import { authFetch } from "../../utils/authClient";
 import { getKitchenHoursClosedNotice, getStoreCurrentMinutes } from "../../utils/storeNotices";
 import { calculateOrderPricing } from "../../utils/orderPricing";
 import { useAppDialog } from "../AppDialog";
-import SettingsLivePreview from "./SettingsLivePreview";
 
 const INPUT_CLASS =
   "w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500";
@@ -95,8 +94,6 @@ const AdminSettingsPage = (props) => {
   const [savedSettings, setSavedSettings] = useState({ ...DEFAULT_STORE_SETTINGS });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [previewMode, setPreviewMode] = useState("customer");
-  const [previewOpen, setPreviewOpen] = useState(false);
 
   const isDirty =
     JSON.stringify(normalizeSettings(settings)) !== JSON.stringify(normalizeSettings(savedSettings));
@@ -208,18 +205,6 @@ const AdminSettingsPage = (props) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setPreviewOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800"
-          >
-            <svg className="h-3.5 w-3.5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 3h16v18l-3-2-3 2-3-2-3 2-4-2z" />
-              <path d="M8 8h8M8 12h8M8 16h4" />
-            </svg>
-            Bill Preview
-          </button>
-
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
               isPreviewOpen
@@ -516,25 +501,6 @@ const AdminSettingsPage = (props) => {
 
         <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />
       </form>
-
-      <SettingsLivePreview
-        isOpen={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        mode={previewMode}
-        onModeChange={setPreviewMode}
-        settings={settings}
-        isPreviewOpen={isPreviewOpen}
-        previewDate={previewDate}
-        previewItems={PREVIEW_ITEMS}
-        previewQuantity={sampleQty}
-        previewSubtotal={sampleSubtotal}
-        previewDelivery={previewPricing.deliveryFee}
-        previewPackagingFee={previewPricing.packagingFee}
-        previewTax={previewPricing.taxes}
-        previewPricing={previewPricing}
-        previewGrandTotal={previewPricing.grandTotal}
-        previewBannerText={bannerText}
-      />
     </div>
   );
 };

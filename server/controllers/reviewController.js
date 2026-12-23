@@ -1,11 +1,7 @@
 const Review = require("../models/reviewModel");
 const Recipe = require("../models/recipeModel");
 const Order = require("../models/orderModel");
-const { createCache } = require("../utils/cacheManager");
-const { invalidateRecipeCaches } = require("./recipeController");
 const { buildOwnerFilter, sendServerError } = require("../utils/controllerHelpers");
-
-const reviewCache = createCache({ name: "reviews", maxEntries: 150, defaultTtlMs: 45_000 });
 
 const calcRating = (list) => {
   const count = list.length;
@@ -24,12 +20,9 @@ const getReviewsForRecipe = async (req, res) => {
   try {
     const recipeId = parseId(req.params.id, res);
     if (!recipeId) return;
-    const payload = await reviewCache.getOrLoad(`reviews:${recipeId}`, async () => {
-      const reviews = await Review.find({ recipeId }).sort({ createdAt: -1 }).lean();
-      const { count, avg } = calcRating(reviews);
-      return { success: true, count, averageRating: avg, reviews };
-    });
-    return res.json(payload);
+    const reviews = await Review.find({ recipeId }).sort({ createdAt: -1 }).lean();
+    const { count, avg } = calcRating(reviews);
+    return res.json({ success: true, count, averageRating: avg, reviews });
   } catch (err) {
     return sendServerError(res, "Failed to fetch reviews", err);
   }
@@ -107,8 +100,6 @@ const addReviewForRecipe = async (req, res) => {
 
     const { count, avg } = calcRating(await Review.find({ recipeId }).lean());
     await Recipe.findOneAndUpdate({ id: recipeId }, { rating: avg, reviewCount: count });
-    reviewCache.invalidate(`reviews:${recipeId}`);
-    invalidateRecipeCaches();
 
     return res.status(201).json({ success: true, message: "Review submitted successfully!", review, averageRating: avg, totalReviews: count });
   } catch (err) {
