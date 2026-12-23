@@ -10,7 +10,7 @@ const keySecret = () => process.env.RAZORPAY_KEY_SECRET || "";
 const isRazorpayConfigured = () => Boolean(keyId() && keySecret() && !keyId().includes("placeholder") && !keyId().includes("YOUR_"));
 const isDemoPaymentAllowed = () => !isRazorpayConfigured() && process.env.NODE_ENV !== "production";
 
-const safeHexEq = (expected, actual) => {
+const isSafeHexEqual = (expected, actual) => {
   if (typeof expected !== "string" || typeof actual !== "string") return false;
   if (!/^[a-f0-9]+$/i.test(actual) || expected.length !== actual.length) return false;
   try {
@@ -21,24 +21,36 @@ const safeHexEq = (expected, actual) => {
 };
 
 const verifyRazorpayTransaction = async ({ razorpayOrderId, razorpayPaymentId, razorpaySignature, expectedAmountInPaise = null }) => {
-  const oid = typeof razorpayOrderId === "string" ? razorpayOrderId.trim() : "";
-  const pid = typeof razorpayPaymentId === "string" ? razorpayPaymentId.trim() : "";
-  const sig = typeof razorpaySignature === "string" ? razorpaySignature.trim() : "";
-  if (!oid || !pid || !sig) return { ok: false, status: 400, message: "Missing required Razorpay payment verification fields." };
+  const orderId = typeof razorpayOrderId === "string" ? razorpayOrderId.trim() : "";
+  const paymentId = typeof razorpayPaymentId === "string" ? razorpayPaymentId.trim() : "";
+  const signature = typeof razorpaySignature === "string" ? razorpaySignature.trim() : "";
+  if (!orderId || !paymentId || !signature) {
+    return { ok: false, status: 400, message: "Missing required Razorpay payment verification fields." };
+  }
 
-  const expected = crypto.createHmac("sha256", keySecret()).update(`${oid}|${pid}`).digest("hex");
-  if (!safeHexEq(expected, sig)) return { ok: false, status: 400, message: "Invalid payment signature verification failed." };
+  const expectedSignature = crypto.createHmac("sha256", keySecret()).update(`${orderId}|${paymentId}`).digest("hex");
+  if (!isSafeHexEqual(expectedSignature, signature)) {
+    return { ok: false, status: 400, message: "Invalid payment signature verification failed." };
+  }
 
   try {
-    const rzp = new Razorpay({ key_id: keyId(), key_secret: keySecret() });
-    const pay = await rzp.payments.fetch(pid);
-    if (!pay || pay.order_id !== oid) return { ok: false, status: 400, message: "Payment does not belong to the supplied order." };
-    if (pay.currency !== "INR") return { ok: false, status: 400, message: "Invalid payment currency." };
-    if (!["captured", "authorized"].includes(pay.status)) return { ok: false, status: 400, message: `Payment is not completed (status: ${pay.status || "unknown"}).` };
-    if (expectedAmountInPaise !== null && Number(pay.amount) !== Number(expectedAmountInPaise)) {
+    const razorpayClient = new Razorpay({ key_id: keyId(), key_secret: keySecret() });
+    const payment = await razorpayClient.payments.fetch(paymentId);
+
+    if (!payment || payment.order_id !== orderId) {
+      return { ok: false, status: 400, message: "Payment does not belong to the supplied order." };
+    }
+    if (payment.currency !== "INR") {
+      return { ok: false, status: 400, message: "Invalid payment currency." };
+    }
+    if (!["captured", "authorized"].includes(payment.status)) {
+      return { ok: false, status: 400, message: `Payment is not completed (status: ${payment.status || "unknown"}).` };
+    }
+    if (expectedAmountInPaise !== null && Number(payment.amount) !== Number(expectedAmountInPaise)) {
       return { ok: false, status: 400, message: "Paid amount does not match the server-calculated order total." };
     }
-    return { ok: true, method: pay.method || "", payment: pay };
+
+    return { ok: true, method: payment.method || "", payment };
   } catch {
     return { ok: false, status: 502, message: "Unable to confirm payment status with payment gateway." };
   }

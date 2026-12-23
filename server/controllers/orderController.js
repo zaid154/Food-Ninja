@@ -40,63 +40,87 @@ const getOrderById = async (req, res) => {
   }
 };
 
+const validateOrderInput = (body) => {
+  const { customerName, phone, address, payment } = body || {};
+
+  if (typeof customerName !== "string" || customerName.trim().length < 2 || customerName.trim().length > 100) {
+    return { error: "Please provide a valid customer name (2–100 characters)." };
+  }
+
+  const cleanPhone = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
+  if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+    return { error: "Please provide a valid 10-digit Indian mobile number." };
+  }
+
+  if (typeof address !== "string" || address.trim().length < 5 || address.trim().length > 400) {
+    return { error: "Please provide a complete delivery address." };
+  }
+
+  const paymentMode = typeof payment === "string" ? payment.trim() : "Cash on Delivery";
+  if (!["Cash on Delivery", "Online Payment"].includes(paymentMode)) {
+    return { error: "Invalid payment method." };
+  }
+
+  return { customerName: customerName.trim(), cleanPhone, address: address.trim(), paymentMode };
+};
+
+const verifyOnlinePayment = async (body, totalAmount) => {
+  const razorpayOrderId = typeof body.razorpayOrderId === "string" ? body.razorpayOrderId.trim() : "";
+  const razorpayPaymentId = typeof body.razorpayPaymentId === "string" ? body.razorpayPaymentId.trim() : "";
+  const razorpaySignature = typeof body.razorpaySignature === "string" ? body.razorpaySignature.trim() : "";
+
+  if (isRazorpayConfigured()) {
+    const check = await verifyRazorpayTransaction({
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature,
+      expectedAmountInPaise: Math.round(totalAmount * 100),
+    });
+    if (!check.ok) return { errorStatus: check.status, error: check.message };
+
+    const alreadyUsed = await Order.findOne({ razorpayPaymentId }).select("_id").lean();
+    if (alreadyUsed) {
+      return { errorStatus: 409, error: "This payment reference has already been redeemed for an order." };
+    }
+
+    return { paymentStatus: "Paid", paymentMethod: check.method || "Online Payment", razorpayOrderId, razorpayPaymentId };
+  }
+
+  if (isDemoPaymentAllowed() && razorpayOrderId.startsWith("order_demo_") && razorpayPaymentId.startsWith("pay_demo_")) {
+    return { paymentStatus: "Paid", paymentMethod: "Demo/Test", razorpayOrderId, razorpayPaymentId };
+  }
+
+  return { errorStatus: 400, error: "Valid verified online payment credentials are required." };
+};
+
 const createOrder = async (req, res) => {
   try {
-    if (req.user.isBlocked) return res.status(403).json({ message: "This account is blocked and cannot place orders. Please contact the restaurant for help." });
-    const { customerName, phone, address, items, payment } = req.body || {};
-
-    if (typeof customerName !== "string" || customerName.trim().length < 2 || customerName.trim().length > 100) {
-      return res.status(400).json({ message: "Please provide a valid customer name (2–100 characters)." });
+    if (req.user.isBlocked) {
+      return res.status(403).json({ message: "This account is blocked and cannot place orders. Please contact the restaurant for help." });
     }
-    const cleanPhone = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) return res.status(400).json({ message: "Please provide a valid 10-digit Indian mobile number." });
-    if (typeof address !== "string" || address.trim().length < 5 || address.trim().length > 400) {
-      return res.status(400).json({ message: "Please provide a complete delivery address." });
-    }
-    const payMode = typeof payment === "string" ? payment.trim() : "Cash on Delivery";
-    if (!["Cash on Delivery", "Online Payment"].includes(payMode)) return res.status(400).json({ message: "Invalid payment method." });
 
-    const status = getStoreStatus((await Settings.findOne({ key: "store_settings" })) || new Settings());
-    if (!status.isEffectiveOpen) return res.status(403).json({ message: status.effectiveClosedReason });
+    const input = validateOrderInput(req.body);
+    if (input.error) return res.status(400).json({ message: input.error });
 
-    const pricing = await resolveItemPricing(items);
+    const storeStatus = getStoreStatus((await Settings.findOne({ key: "store_settings" })) || new Settings());
+    if (!storeStatus.isEffectiveOpen) return res.status(403).json({ message: storeStatus.effectiveClosedReason });
+
+    const pricing = await resolveItemPricing(req.body?.items);
     if (pricing.errorMessage) return res.status(pricing.errorStatus || 400).json({ message: pricing.errorMessage });
 
-    let payStatus = "Pending";
-    let payMethod = "Cash on Delivery";
-    let rzOrderId = "";
-    let rzPayId;
-
-    if (payMode === "Online Payment") {
-      const oid = typeof req.body.razorpayOrderId === "string" ? req.body.razorpayOrderId.trim() : "";
-      const pid = typeof req.body.razorpayPaymentId === "string" ? req.body.razorpayPaymentId.trim() : "";
-      const sig = typeof req.body.razorpaySignature === "string" ? req.body.razorpaySignature.trim() : "";
-
-      if (isRazorpayConfigured()) {
-        const check = await verifyRazorpayTransaction({ razorpayOrderId: oid, razorpayPaymentId: pid, razorpaySignature: sig, expectedAmountInPaise: Math.round(pricing.total * 100) });
-        if (!check.ok) return res.status(check.status).json({ message: check.message });
-        if (await Order.findOne({ razorpayPaymentId: pid }).select("_id").lean()) {
-          return res.status(409).json({ message: "This payment reference has already been redeemed for an order." });
-        }
-        payStatus = "Paid";
-        payMethod = check.method || "Online Payment";
-      } else if (isDemoPaymentAllowed() && oid.startsWith("order_demo_") && pid.startsWith("pay_demo_")) {
-        payStatus = "Paid";
-        payMethod = "Demo/Test";
-      } else {
-        return res.status(400).json({ message: "Valid verified online payment credentials are required." });
-      }
-      rzOrderId = oid;
-      rzPayId = pid;
+    let paymentInfo = { paymentStatus: "Pending", paymentMethod: "Cash on Delivery", razorpayOrderId: "" };
+    if (input.paymentMode === "Online Payment") {
+      paymentInfo = await verifyOnlinePayment(req.body || {}, pricing.total);
+      if (paymentInfo.error) return res.status(paymentInfo.errorStatus).json({ message: paymentInfo.error });
     }
 
     const order = await Order.create({
       id: Date.now() * 100 + Math.floor(Math.random() * 100),
       userId: req.user._id,
       userEmail: req.user.email,
-      customerName: customerName.trim(),
-      phone: cleanPhone,
-      address: address.trim(),
+      customerName: input.customerName,
+      phone: input.cleanPhone,
+      address: input.address,
       items: pricing.items,
       subtotal: pricing.subtotal,
       deliveryFee: pricing.deliveryFee,
@@ -104,11 +128,11 @@ const createOrder = async (req, res) => {
       taxes: pricing.taxes,
       discount: pricing.discount,
       total: pricing.total,
-      payment: payMode,
-      paymentStatus: payStatus,
-      paymentMethod: payMethod,
-      razorpayOrderId: rzOrderId,
-      ...(rzPayId ? { razorpayPaymentId: rzPayId } : {}),
+      payment: input.paymentMode,
+      paymentStatus: paymentInfo.paymentStatus,
+      paymentMethod: paymentInfo.paymentMethod,
+      razorpayOrderId: paymentInfo.razorpayOrderId,
+      ...(paymentInfo.razorpayPaymentId ? { razorpayPaymentId: paymentInfo.razorpayPaymentId } : {}),
       razorpaySignature: "",
       estDelivery: pricing.itemCount > 4 ? "40–50 mins" : "25–30 mins",
       status: "Placed",

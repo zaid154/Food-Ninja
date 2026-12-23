@@ -10,7 +10,7 @@ const toFiniteNonNegative = (value, fallback = 0) => {
 
 const VALID_PORTIONS = new Set(["", "Full", "Half", "Quarter"]);
 
-const resolveItemPricing = async (rawItems) => {
+const parseCartRequests = (rawItems) => {
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
     return { errorStatus: 400, errorMessage: "Order must include at least one item." };
   }
@@ -38,37 +38,46 @@ const resolveItemPricing = async (rawItems) => {
       return { errorStatus: 400, errorMessage: `Invalid portion size "${portionSize}".` };
     }
 
-    const rawMongoId = item._id;
-    const rawNumId = item.id;
-    const numId = rawNumId !== undefined && rawNumId !== null && typeof rawNumId !== "boolean" && rawNumId !== ""
-      ? Number(rawNumId)
+    const numId = item.id !== undefined && item.id !== null && typeof item.id !== "boolean" && item.id !== ""
+      ? Number(item.id)
       : NaN;
+    const mongoId = typeof item._id === "string" && mongoose.isValidObjectId(item._id)
+      ? item._id
+      : (typeof item.id === "string" && mongoose.isValidObjectId(item.id) ? item.id : null);
 
     if (Number.isInteger(numId) && numId > 0) {
       numericIds.push(numId);
-    } else if (typeof rawMongoId === "string" && mongoose.isValidObjectId(rawMongoId)) {
-      objectIds.push(rawMongoId);
-    } else if (typeof rawNumId === "string" && mongoose.isValidObjectId(rawNumId)) {
-      objectIds.push(rawNumId);
+    } else if (mongoId) {
+      objectIds.push(mongoId);
     } else {
       return { errorStatus: 400, errorMessage: "Each item must reference a valid dish ID." };
     }
 
     normalizedRequests.push({
       numId: Number.isInteger(numId) && numId > 0 ? numId : null,
-      objId: (typeof rawMongoId === "string" && mongoose.isValidObjectId(rawMongoId))
-        ? rawMongoId
-        : (typeof rawNumId === "string" && mongoose.isValidObjectId(rawNumId) ? rawNumId : null),
+      objId: mongoId,
       qty,
       portionSize,
     });
   }
 
-  const orClauses = [];
-  if (numericIds.length > 0) orClauses.push({ id: { $in: numericIds } });
-  if (objectIds.length > 0) orClauses.push({ _id: { $in: objectIds } });
+  return { normalizedRequests, numericIds, objectIds };
+};
 
-  const dishes = await Recipe.find({ $or: orClauses }).lean();
+const resolveDishUnitPrice = (dish, requestedPortion) => {
+  if (!dish.hasPortions) {
+    return { unitPrice: Number(dish.price), finalPortion: "" };
+  }
+
+  const portion = requestedPortion || "Full";
+  if (portion === "Full") return { unitPrice: Number(dish.price), finalPortion: "Full" };
+  if (portion === "Half" && Number(dish.halfPrice) > 0) return { unitPrice: Number(dish.halfPrice), finalPortion: "Half" };
+  if (portion === "Quarter" && Number(dish.quarterPrice) > 0) return { unitPrice: Number(dish.quarterPrice), finalPortion: "Quarter" };
+
+  return { error: `Portion "${portion}" is not available for "${dish.name}".` };
+};
+
+const buildVerifiedItems = (normalizedRequests, dishes) => {
   const byNumId = new Map(dishes.map((d) => [d.id, d]));
   const byObjId = new Map(dishes.map((d) => [String(d._id), d]));
 
@@ -77,35 +86,12 @@ const resolveItemPricing = async (rawItems) => {
   let itemCount = 0;
 
   for (const reqItem of normalizedRequests) {
-    const dish = (reqItem.numId !== null && byNumId.get(reqItem.numId))
-      || (reqItem.objId && byObjId.get(reqItem.objId));
+    const dish = (reqItem.numId !== null && byNumId.get(reqItem.numId)) || (reqItem.objId && byObjId.get(reqItem.objId));
+    if (!dish) return { errorStatus: 400, errorMessage: "One or more dishes in your cart no longer exist." };
+    if (dish.inStock === false) return { errorStatus: 400, errorMessage: `"${dish.name}" is currently sold out.` };
 
-    if (!dish) {
-      return { errorStatus: 400, errorMessage: "One or more dishes in your cart no longer exist." };
-    }
-    if (dish.inStock === false) {
-      return { errorStatus: 400, errorMessage: `"${dish.name}" is currently sold out.` };
-    }
-
-    let finalPortion = "";
-    let unitPrice = Number(dish.price);
-
-    if (dish.hasPortions) {
-      const requestedPortion = reqItem.portionSize || "Full";
-      if (requestedPortion === "Full") {
-        unitPrice = Number(dish.price);
-        finalPortion = "Full";
-      } else if (requestedPortion === "Half" && Number(dish.halfPrice) > 0) {
-        unitPrice = Number(dish.halfPrice);
-        finalPortion = "Half";
-      } else if (requestedPortion === "Quarter" && Number(dish.quarterPrice) > 0) {
-        unitPrice = Number(dish.quarterPrice);
-        finalPortion = "Quarter";
-      } else {
-        return { errorStatus: 400, errorMessage: `Portion "${requestedPortion}" is not available for "${dish.name}".` };
-      }
-    }
-
+    const { unitPrice, finalPortion, error } = resolveDishUnitPrice(dish, reqItem.portionSize);
+    if (error) return { errorStatus: 400, errorMessage: error };
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       return { errorStatus: 400, errorMessage: `Dish "${dish.name}" has an invalid price configuration.` };
     }
@@ -129,40 +115,48 @@ const resolveItemPricing = async (rawItems) => {
     });
   }
 
+  return { verifiedItems, subtotal, itemCount };
+};
+
+const computeOrderFees = (subtotal, settings) => {
+  const freeDeliveryThreshold = toFiniteNonNegative(settings.freeDeliveryThreshold, 499);
+  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : toFiniteNonNegative(settings.deliveryFee, 30);
+  const packagingFee = toFiniteNonNegative(settings.packagingFee, 15);
+  const taxRate = Math.min(30, toFiniteNonNegative(settings.taxRate, 5));
+  const taxes = Math.round((subtotal * taxRate) / 100);
+  const discount = 0; // Server-enforced; no client discounts accepted
+  const total = Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discount);
+
+  return { deliveryFee, packagingFee, taxRate, taxes, discount, total };
+};
+
+const resolveItemPricing = async (rawItems) => {
+  const parsed = parseCartRequests(rawItems);
+  if (parsed.errorMessage) return parsed;
+
+  const orClauses = [];
+  if (parsed.numericIds.length > 0) orClauses.push({ id: { $in: parsed.numericIds } });
+  if (parsed.objectIds.length > 0) orClauses.push({ _id: { $in: parsed.objectIds } });
+
+  const dishes = await Recipe.find({ $or: orClauses }).lean();
+  const built = buildVerifiedItems(parsed.normalizedRequests, dishes);
+  if (built.errorMessage) return built;
+
   const settings = (await Settings.findOne({ key: "store_settings" }).lean()) || {};
   const minOrderValue = toFiniteNonNegative(settings.minOrderValue, 0);
-  if (minOrderValue > 0 && subtotal < minOrderValue) {
+  if (minOrderValue > 0 && built.subtotal < minOrderValue) {
     return {
       errorStatus: 400,
       errorMessage: `Minimum order value is ₹${minOrderValue}. Please add more dishes to proceed.`,
     };
   }
 
-  const freeDeliveryThreshold = toFiniteNonNegative(settings.freeDeliveryThreshold, 499);
-  const isFreeDelivery = subtotal >= freeDeliveryThreshold;
-  const deliveryFee = isFreeDelivery ? 0 : toFiniteNonNegative(settings.deliveryFee, 30);
-  const packagingFee = toFiniteNonNegative(settings.packagingFee, 15);
-  const taxRate = Math.min(30, toFiniteNonNegative(settings.taxRate, 5));
-  const taxes = Math.round((subtotal * taxRate) / 100);
-  const discount = 0; // No promo/coupon feature; never accept client-supplied discounts
-  const total = Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discount);
-
-  if (!Number.isFinite(total) || total <= 0) {
+  const fees = computeOrderFees(built.subtotal, settings);
+  if (!Number.isFinite(fees.total) || fees.total <= 0) {
     return { errorStatus: 400, errorMessage: "Calculated order total must be greater than zero." };
   }
 
-  return {
-    items: verifiedItems,
-    itemCount,
-    subtotal,
-    deliveryFee,
-    packagingFee,
-    taxRate,
-    taxes,
-    discount,
-    total,
-    settings,
-  };
+  return { items: built.verifiedItems, itemCount: built.itemCount, subtotal: built.subtotal, ...fees, settings };
 };
 
 module.exports = { resolveItemPricing };
