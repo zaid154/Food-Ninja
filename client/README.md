@@ -4,15 +4,15 @@ React 18 storefront and admin dashboard built with React Router v6, Redux Toolki
 
 ## Main Features
 
-- **Storefront & Menu (`/`, `/menu`):** Browse 128 dishes across 11 categories with dynamic admin-configured category themes, 12-per-page pagination, `Pure Veg` / `Non-Veg` dietary toggles, 250ms debounced instant search, and `effectivePrice` sorting.
+- **Storefront & Menu (`/`, `/menu`):** Browse 120 dishes across 11 categories with dynamic admin-configured category themes, 12-per-page pagination, `Pure Veg` / `Non-Veg` dietary toggles, 250ms debounced instant search, and server-side price/rating sorting.
 - **Dish Details & Quick-Customize (`/restaurant/:id`):** Portion picker modal on menu cards and uniform fixed-height photo frames on dish pages with Full / Half / Quarter pricing, nutrition macros, allergens, and honest `New` labels on unrated dishes.
 - **Cart, Checkout & Live Tracking (`/cart`, `/checkout`, `/orders/:id`):** MongoDB cart sync for signed-in users (guest storage otherwise), Razorpay/COD checkout, and 10-second live order tracking polling (paused automatically on hidden tabs).
-- **Verified Reviews & Support:** Delivered-buyer reviews, shared `OrderIssueForm` across `OrderHelpModal` and `/orders/:id/resolution`, and `/contact` with inline validation, copy-to-clipboard toasts, FAQ accordion, and `sessionStorage`-cached founder GitHub info.
+- **Verified Reviews & Support:** Delivered-buyer reviews and `/contact` with inline validation, copy-to-clipboard toasts, FAQ accordion, and `sessionStorage`-cached founder GitHub info.
 - **Admin Dashboard (`/admin`):**
   - **Overview (`/admin`):** 5 KPI cards, recent orders with dish photo thumbnails, and quick actions.
   - **Dishes & Editor (`/admin/foods`, `/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggle, portion pricing, `cover`/`contain` fit, native `<select>`/`<datalist>` pickers, and macros (`/admin/dishes*` redirects here).
   - **Orders (`/admin/orders`):** Date/status filters, dish thumbnails + Veg/Non-Veg dots, status updates, and **80mm thermal receipt / KOT printing** (`OrderInvoiceModal.jsx`).
-  - **Categories, Customers, Inquiries & Settings:** Theme presets, customer block/unblock, urgent order tickets, native `<input type="time" />` IST hours, and `SettingsLivePreview.jsx` bill preview.
+  - **Categories, Customers, Inquiries & Settings:** Theme presets, customer block/unblock, urgent order tickets, native `<input type="time" />` IST hours, and live bill settings.
 
 ## Source Layout
 
@@ -21,15 +21,16 @@ client/
 ├── src/
 │   ├── assets/                     # logo.png, logo-blades.png, logo-star.png
 │   ├── Component/
-│   │   ├── admin/                  # OverviewPage, DishesPage, DishFormPage, CategoriesPage, OrdersPage, CustomersPage, SettingsPage, InquiriesPage, LoginPage, OrderInvoiceModal, SettingsLivePreview
+│   │   ├── admin/                  # OverviewPage, DishesPage, DishFormPage, CategoriesPage, OrdersPage, CustomersPage, SettingsPage, InquiriesPage, LoginPage, OrderInvoiceModal
 │   │   ├── checkout/               # DeliveryPayment, OrderSummary
 │   │   ├── contact/                # InfoCards, FaqSection
 │   │   ├── dish/                   # Hero, Tabs, ReviewsSection
 │   │   ├── menu/                   # FilterBar, CategoryStrip, Pagination, PortionPickerModal
-│   │   ├── CartAccountSync.js      # MongoDB cart sync for signed-in users
-│   │   ├── OrderIssueForm.jsx      # Shared order support form
-│   │   ├── MotionPrimitives.jsx    # Shared Motion config & reveal helpers
-│   │   ├── SharedUI.jsx            # Spinners, VegBadge, useStoreSettings, SafeLink
+│   │   ├── HomePage, MenuPage, DishPage, DishCard, CartPage, CheckoutPage, WishlistPage
+│   │   ├── OrdersPage, OrderDetailsPage, OrderConfirmationPage, LoginPage, RegisterPage
+│   │   ├── AboutPage, ContactPage, PrivacyPage, TermsPage, LegalDocumentLayout
+│   │   ├── Header, Footer, AdminLayout, ProtectedRoute, AppDialog, RouteErrorPage
+│   │   ├── ToastContext.jsx, Usercontext.js, MotionPrimitives.jsx, SharedUI.jsx
 │   │   └── __tests__/              # 7 component test suites
 │   ├── mockData/fileMock.js        # Jest asset mock
 │   ├── utils/                      # Store, slices, Constants (DEFAULT_STORE_SETTINGS), authClient, settingsClient, orderPricing (+ .test.js), storage, brand.jsx, storeNotices
@@ -37,6 +38,7 @@ client/
 │   └── App.jsx                     # Routes & legacy <Navigate replace /> redirects
 ├── public/favicon.ico
 ├── index.html                      # Vite entry point
+├── vercel.json                     # Vercel SPA & API rewrite config
 ├── vite.config.mjs                 # Vite 8 + React + Tailwind v4 config
 ├── babel.config.js                 # Used by Jest (babel-jest) only; Vite uses Oxc
 ├── jest.config.js
@@ -62,6 +64,6 @@ VITE_API_URL=http://localhost:5005/api
 | Command | Purpose |
 |---|---|
 | `npm run dev` / `npm start` | Start Vite dev server at `http://localhost:1234` |
-| `npm test -- --watchAll=false` | Run all 8 Jest suites (28 tests) |
+| `npm test -- --watchAll=false` | Run all 8 Jest suites (27 tests) |
 | `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview built `dist/` bundle at `http://localhost:1234` |

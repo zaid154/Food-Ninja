@@ -14,11 +14,9 @@ server/
 ├── models/                            # Mongoose schemas (Recipe, Order, Cart, Category, User, Review, Inquiry, Settings)
 ├── routes/                            # Express 5 route definitions
 ├── utils/
-│   ├── cacheManager.js                # Bounded in-memory TTL cache for catalog reads
 │   ├── calculateServerOrderTotal.js   # Canonical server-side pricing calculation
-│   ├── controllerHelpers.js           # Shared ID, ObjectId, owner-filter & error helpers
-│   └── cuisineConstants.js            # Shared Indian, Snacks & Healthy category matchers
-├── data/                              # Initial 128-dish, order & review seed datasets
+│   └── controllerHelpers.js           # Shared ID, ObjectId, owner-filter & error helpers
+├── data/                              # Initial 120-dish, order & review seed datasets
 ├── seedData.js                        # Database seeder (npm run seed)
 ├── server.js                          # Express app, middleware & route mounts
 └── package.json
@@ -48,7 +46,7 @@ Start with `npm run dev` or `npm start`. Seed sample data with `npm run seed`.
 
 ## Key Behaviors
 
-- **Catalog Filtering & Sorting (`GET /api/recipes`):** Supports `page`, `limit`, `all=true`, `search` (escaped via `escapeRegex`), `category`, `dietary=veg|non-veg` / `vegOnly=true`, and `sort=recommended|price_asc|price_desc|rating`. `Snacks` matches `Street Food` dishes (12) and `Healthy` matches healthy dish names excluding Desserts/Beverages (10) via `cuisineConstants.js`; `/api/categories` projects `name`, `category`, and `cuisine` so every `dishCount` matches the filtered menu total. Price sorting aggregates `effectivePrice` (lowest positive portion price when `hasPortions` is true).
+- **Catalog Filtering & Sorting (`GET /api/recipes`):** Supports `page`, `limit`, `all=true`, `search` (escaped via `escapeRegex`), `category` (matches `category` or `cuisine`), `dietary=veg|non-veg` / `vegOnly=true`, and `sort=recommended|price_asc|price_desc|rating`. `/api/categories` aggregates dish counts per category so category totals reflect seeded/admin dishes accurately.
 - **Store Hours & Closed Notices (IST):** `GET /api/settings` returns `{ success: true, settings }` (`null` until first save), computing `isEffectiveOpen`, `isWithinHours`, and `effectiveClosedReason` in IST (daytime or overnight ranges). `POST /api/orders` and `POST /api/payment/create-order` return HTTP `403` when closed.
 - **Security & Pricing:** `calculateServerOrderTotal.js` recalculates order pricing server-side. `paymentController.js` enforces Razorpay HMAC SHA256 verification (`crypto.timingSafeEqual`) + gateway payment lookup, and restricts demo mode to non-production setups without live keys.
 - **Account Blocking:** `PATCH /api/users/:id/block` toggles `{ "isBlocked": true|false }` for non-admin accounts. Blocked customers cannot log in, place orders, or start checkout.
