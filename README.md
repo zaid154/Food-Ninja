@@ -1,6 +1,6 @@
 # Food Ninja — Full Stack Food Delivery Web App
 
-Food Ninja is a full-stack food ordering platform built with the MERN stack (MongoDB, Express 5, React 18, Node.js). It provides a storefront with 120 seeded dishes across 11 categories, dietary & portion filtering, debounced instant search, verified buyer reviews, live order tracking, Razorpay checkout with server-side verification, kitchen operating hours scheduling (IST), and an admin dashboard with 80mm thermal receipt / KOT printing.
+Food Ninja is a full-stack food ordering platform built with the MERN stack (MongoDB `foodNinja`, Express 5, React 18, Node.js). It provides a storefront with 128 seeded dishes (8 signature + 120 extended dishes across categories), dietary & portion filtering, debounced instant search, verified buyer reviews, live order tracking, Razorpay checkout with server-side verification, kitchen operating hours scheduling (IST), and an admin dashboard with 80mm thermal receipt / KOT printing.
 
 ---
 
@@ -15,8 +15,8 @@ Food Ninja is a full-stack food ordering platform built with the MERN stack (Mon
 ## Features
 
 ### Customer Experience
-- **120-Dish Catalog Across 11 Categories:** Browse Biryani, Pizza, Burgers, Chinese, Indian, Rolls, Momos, Desserts, Beverages, Snacks, and Healthy dishes with dynamic admin-configured category themes and clean 12-per-page pagination.
-- **Pure Veg / Non-Veg Filtering & Instant Search:** Toggle `Pure Veg` (67 seeded dishes) or `Non-Veg` (53 seeded dishes) with server-side filtering (`?dietary=veg|non-veg` / `vegOnly=true`) and 250ms debounced instant search in both the navbar and `/menu` (synced safely to URL query params).
+- **128-Dish Catalog Across Categories:** Browse Biryani, Pizza, Burgers, Chinese, Indian, Rolls, Momos, Desserts, Beverages, Snacks, Healthy dishes, and regional Indian classics with dynamic admin-configured category themes and clean 12-per-page pagination.
+- **Pure Veg / Non-Veg Filtering & Instant Search:** Toggle `Pure Veg` (71 seeded dishes) or `Non-Veg` (57 seeded dishes) with server-side filtering (`?dietary=veg|non-veg` / `vegOnly=true`) and 250ms debounced instant search in both the navbar and `/menu` (synced safely to URL query params).
 - **Price & Rating Sorting:** `Price: Low to High`, `Price: High to Low`, and top-rated sorting execute directly in MongoDB via `/api/recipes?sort=...`.
 - **Quick-Customize Portion Modal & Uniform Dish Pages:** Choose Full, Half, or Quarter plates from a modal/drawer on menu cards or on `/restaurant/:id` (with consistent fixed-height photo frames, macros, allergens, and MRP discounts). Unrated dishes show `New` instead of placeholder ratings.
 - **Verified Buyer Reviews:** Review submission is unlocked strictly after order delivery and validated server-side.
@@ -71,8 +71,8 @@ Food Ninja/
 │   ├── utils/
 │   │   ├── calculateServerOrderTotal.js# Canonical server-side pricing math
 │   │   └── controllerHelpers.js        # Shared ID, ObjectId, owner-filter & error helpers
-│   ├── data/                           # 120-dish seed datasets (North, South/East/West, World, Orders/Reviews)
-│   ├── seedData.js                     # Database seeder (npm run seed)
+│   ├── data/                           # Seed datasets (dishesNorth, dishesSouthEastWest, dishesWorld, seedDishes [120], seedOrdersAndReviews)
+│   ├── seedData.js                     # Database seeder (128 dishes + sole admin zaidm1323@gmail.com; npm run seed)
 │   └── server.js                       # Express 5 entry point & route mounts
 ├── client/
 │   ├── src/
@@ -121,16 +121,14 @@ npm install
 Create `server/.env` (see `server/.env.example`):
 ```env
 PORT=5005
-MONGO_URI=your_mongodb_connection_string
+MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/foodNinja
 JWT_SECRET=your_64_char_random_hex_secret
 CLIENT_URL=http://localhost:1234,https://your-frontend.vercel.app
 RAZORPAY_KEY_ID=your_razorpay_key_id        # Optional in non-production demo mode
 RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-ADMIN_EMAIL=your_admin_email@example.com
-ADMIN_PASSWORD=your_strong_admin_password
 ```
 
-Seed the database and start the server:
+Seed the database (sole admin `zaidm1323@gmail.com` is defined strictly inside `server/seedData.js`) and start the server:
 ```bash
 npm run seed
 npm start

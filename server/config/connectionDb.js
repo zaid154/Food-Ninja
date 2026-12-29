@@ -6,7 +6,13 @@ const connectMongoUri = async (uri) => {
   try {
     return await mongoose.connect(uri, options);
   } catch (error) {
-    if (error.code !== "EREFUSED" && !String(error.message).includes("querySrv")) throw error;
+    const isDnsErr =
+      error.code === "EREFUSED" ||
+      error.code === "ECONNREFUSED" ||
+      error.code === "ENOTFOUND" ||
+      error.code === "ETIMEOUT" ||
+      String(error.message).includes("querySrv");
+    if (!isDnsErr) throw error;
     dns.setServers(["8.8.8.8", "1.1.1.1"]);
     return mongoose.connect(uri, options);
   }

@@ -16,8 +16,8 @@ server/
 ├── utils/
 │   ├── calculateServerOrderTotal.js   # Canonical server-side pricing calculation
 │   └── controllerHelpers.js           # Shared ID, ObjectId, owner-filter & error helpers
-├── data/                              # Initial 120-dish, order & review seed datasets
-├── seedData.js                        # Database seeder (npm run seed)
+├── data/                              # Initial 120 extended dish, order & review seed datasets
+├── seedData.js                        # Database seeder (128 total dishes + sole admin zaidm1323@gmail.com; npm run seed)
 ├── server.js                          # Express app, middleware & route mounts
 └── package.json
 ```
@@ -33,13 +33,11 @@ Create `server/.env` (see `server/.env.example`):
 
 ```env
 PORT=5005
-MONGO_URI=your_mongodb_connection_string
+MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/foodNinja
 JWT_SECRET=your_64_char_random_hex_secret
 CLIENT_URL=http://localhost:1234,https://your-frontend.vercel.app
 RAZORPAY_KEY_ID=your_razorpay_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-ADMIN_EMAIL=your_admin_email@example.com
-ADMIN_PASSWORD=your_strong_admin_password
 ```
 
 Start with `npm run dev` or `npm start`. Seed sample data with `npm run seed`.

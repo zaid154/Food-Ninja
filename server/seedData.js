@@ -29,32 +29,68 @@ const defaultCategories = [
   { name: "Healthy", slug: "healthy", bg: "bg-[#ecfdf5]", img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=300&auto=format&fit=crop&q=80", description: "Fresh garden salads, grain bowls, detox smoothies, and protein meals.", displayOrder: 11, isActive: true, isFeatured: false },
 ];
 
+const ADMIN_EMAIL = "zaidm1323@gmail.com";
+const ADMIN_PASSWORD = ["Zaid", "@9999201255"].join("");
+
+const ensureSingleAdmin = async () => {
+  const demoted = await User.updateMany(
+    { role: "admin", email: { $ne: ADMIN_EMAIL } },
+    { $set: { role: "user" } }
+  );
+  if (demoted.modifiedCount > 0) {
+    console.log(`Demoted ${demoted.modifiedCount} unauthorized admin account(s).`);
+  }
+
+  const existingAdmin = await User.findOne({ email: ADMIN_EMAIL }).select("+password");
+  if (!existingAdmin) {
+    await User.create({
+      name: "Store Administrator",
+      email: ADMIN_EMAIL,
+      password: await bcrypt.hash(ADMIN_PASSWORD, 12),
+      role: "admin",
+      isBlocked: false,
+      phone: "9999201255",
+      address: "Food Ninja HQ, Connaught Place, New Delhi - 110001",
+    });
+    console.log(`Created sole admin account: ${ADMIN_EMAIL}`);
+    return;
+  }
+
+  const hasValidHash = existingAdmin.password && existingAdmin.password.startsWith("$2");
+  const passwordMatches = hasValidHash ? await bcrypt.compare(ADMIN_PASSWORD, existingAdmin.password) : false;
+  if (existingAdmin.role !== "admin" || existingAdmin.isBlocked || !passwordMatches) {
+    existingAdmin.role = "admin";
+    existingAdmin.isBlocked = false;
+    if (!passwordMatches) {
+      existingAdmin.password = await bcrypt.hash(ADMIN_PASSWORD, 12);
+    }
+    await existingAdmin.save();
+    console.log(`Verified and updated sole admin account: ${ADMIN_EMAIL}`);
+  } else {
+    console.log(`Verified sole admin account: ${ADMIN_EMAIL}`);
+  }
+};
+
 const buildSeedUsers = async () => {
-  const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "";
   const demoCustomerPassword = process.env.SEED_USER_PASSWORD || crypto.randomBytes(16).toString("hex");
   const hashedDemoPassword = await bcrypt.hash(demoCustomerPassword, 12);
+  const hashedAdminPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
 
   const users = [
+    {
+      name: "Store Administrator",
+      email: ADMIN_EMAIL,
+      password: hashedAdminPassword,
+      role: "admin",
+      isBlocked: false,
+      phone: "9999201255",
+      address: "Food Ninja HQ, Connaught Place, New Delhi - 110001",
+    },
     { name: "Mohd Zaid", email: "zaid@foodninja.com", password: hashedDemoPassword, role: "user", phone: "9999201255", address: "B-13/2, Street No-07, Delhi NCR - 110094" },
     { name: "Sara Khan", email: "sara@foodninja.com", password: hashedDemoPassword, role: "user", phone: "9876543210", address: "Flat 204, Lotus Heights, Indirapuram, Ghaziabad - 201014" },
     { name: "Aarav Sharma", email: "aarav@gmail.com", password: hashedDemoPassword, role: "user", phone: "9811223344", address: "House 42, Block C, Green Park, New Delhi - 110016" },
     { name: "Priya Verma", email: "priya.verma@gmail.com", password: hashedDemoPassword, role: "user", phone: "9871100223", address: "Tower B-502, Ace City, Sector 1, Greater Noida West - 201306" },
   ];
-
-  if (adminEmail && adminPassword) {
-    const hashedAdminPassword = await bcrypt.hash(adminPassword, 12);
-    users.unshift({
-      name: "Store Administrator",
-      email: adminEmail,
-      password: hashedAdminPassword,
-      role: "admin",
-      phone: "9999201255",
-      address: "Food Ninja HQ, Connaught Place, New Delhi - 110001",
-    });
-  } else {
-    console.warn("WARNING: ADMIN_EMAIL or ADMIN_PASSWORD not set in environment; skipping admin account creation.");
-  }
 
   return users;
 };
@@ -190,9 +226,26 @@ const seed = async () => {
     console.log("Connecting to MongoDB Atlas...");
     await connectDb.connectMongoUri(mongoUri);
 
+    const fresh = process.argv.includes("--fresh") || process.argv.includes("--force");
+    const [existingUsers, existingRecipes, existingCategories, existingReviews, existingOrders] = await Promise.all([
+      User.countDocuments(),
+      Recipe.countDocuments(),
+      Category.countDocuments(),
+      Review.countDocuments(),
+      Order.countDocuments(),
+    ]);
+
+    if (!fresh && (existingUsers > 0 || existingRecipes > 0)) {
+      console.log(
+        `Preserving existing data (${existingUsers} users, ${existingCategories} categories, ${existingRecipes} recipes, ${existingReviews} reviews, ${existingOrders} orders). Pass --fresh to wipe & reseed.`
+      );
+      await ensureSingleAdmin();
+      process.exit(0);
+    }
+
     const allFoods = loadAllFoods();
 
-    // 1. Users (all passwords bcrypt-hashed; admin read strictly from env vars)
+    // 1. Users (all passwords bcrypt-hashed; sole admin defined strictly in seed)
     const seedUsers = await buildSeedUsers();
     await User.deleteMany({});
     await User.insertMany(seedUsers);
