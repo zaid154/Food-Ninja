@@ -2,6 +2,7 @@ import { useState, useEffect, useContext, useRef } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { clearCart } from "../utils/cartSlice";
+import { getCartCounts } from "../utils/orderPricing";
 import { clearWishlist } from "../utils/wishlistSlice";
 import { clearOrders } from "../utils/ordersSlice";
 import UserContext from "./Usercontext";
@@ -92,7 +93,7 @@ const Header = () => {
   });
 
   const cartItems = useSelector((state) => state.cart.item);
-  const cartCount = cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  const { itemCount: cartCount } = getCartCounts(cartItems);
   const prevCartCount = useRef(cartCount);
 
   useEffect(() => {

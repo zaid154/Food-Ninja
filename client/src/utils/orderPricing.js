@@ -13,19 +13,35 @@ const calculateItemsSubtotal = (items = []) =>
     return sum + unitPrice * quantity;
   }, 0);
 
+export const getCartCounts = (items = []) => {
+  const dishCount = new Set(
+    items.map((item) => String(item.id ?? item._id ?? "")).filter(Boolean)
+  ).size;
+  const itemCount = items.reduce((count, item) => count + toNumber(item.quantity ?? 1, 1), 0);
+  const dishLabel = dishCount === 1 ? "Dish" : "Dishes";
+  const itemLabel = itemCount === 1 ? "Item" : "Items";
+  return {
+    dishCount,
+    itemCount,
+    summaryLabel: `${dishCount} ${dishLabel} · ${itemCount} ${itemLabel}`,
+  };
+};
+
 export const calculateOrderPricing = ({
   items = [],
   subtotal: customSubtotal,
   settings = {},
   discount = 0,
 } = {}) => {
-  const itemCount = items.reduce((count, item) => count + toNumber(item.quantity ?? 1, 1), 0);
+  const { dishCount, itemCount, summaryLabel } = getCartCounts(items);
   const subtotal = customSubtotal === undefined ? calculateItemsSubtotal(items) : toNumber(customSubtotal);
   const taxRate = toNumber(settings.taxRate, 5);
 
   if (itemCount === 0 && subtotal === 0) {
     return {
+      dishCount: 0,
       itemCount: 0,
+      summaryLabel: "0 Dishes · 0 Items",
       subtotal: 0,
       taxableAmount: 0,
       deliveryFee: 0,
@@ -52,7 +68,9 @@ export const calculateOrderPricing = ({
   const grandTotal = roundRupees(totalBeforeDiscount - discountAmount);
 
   return {
+    dishCount,
     itemCount,
+    summaryLabel,
     subtotal,
     taxableAmount,
     deliveryFee,

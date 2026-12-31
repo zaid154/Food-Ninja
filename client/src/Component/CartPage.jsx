@@ -27,7 +27,9 @@ const CartPage = () => {
 
   const pricing = calculateOrderPricing({ items: cartItems, settings });
   const {
+    dishCount,
     itemCount: totalItems,
+    summaryLabel,
     subtotal: totalAmount,
     isFreeDelivery,
     deliveryFee,
@@ -93,11 +95,14 @@ const CartPage = () => {
     <section className="min-h-screen bg-slate-50 px-4 py-5 sm:py-7 md:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900">Shopping Cart</h1>
-            <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold border border-emerald-200">
-              {totalItems} {totalItems === 1 ? "item" : "items"}
-            </span>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900">Shopping Cart</h1>
+              <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold border border-emerald-200">
+                {dishCount} {dishCount === 1 ? "Dish" : "Dishes"}
+              </span>
+            </div>
+            <p className="mt-1 text-xs font-medium text-slate-500">{summaryLabel}</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -295,13 +300,23 @@ const CartPage = () => {
             <aside className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 text-xs space-y-3.5">
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Bill Details</h2>
-                <span className="text-[10px] font-bold text-slate-400">{totalItems} {totalItems === 1 ? "item" : "items"}</span>
+                <span className="text-[10px] font-bold text-slate-400">{summaryLabel}</span>
               </div>
 
               <div className="space-y-2.5 text-xs text-slate-600">
                 <div className="flex items-center justify-between">
-                  <span>Items Total ({totalItems})</span>
-                  <span className="font-bold text-slate-900">₹{totalAmount}</span>
+                  <span>Total Dishes</span>
+                  <span className="font-bold text-slate-900 tabular-nums">{dishCount}</span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span>Total Items</span>
+                  <span className="font-bold text-slate-900 tabular-nums">{totalItems}</span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span>Items Subtotal</span>
+                  <span className="font-bold text-slate-900 tabular-nums">₹{totalAmount}</span>
                 </div>
 
                 <div className="flex items-center justify-between">
