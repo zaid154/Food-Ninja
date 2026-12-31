@@ -12,6 +12,7 @@ const Category = require("./models/categoryModel");
 const defaultCategories = require("./data/categories200");
 const { buildSeedUsers } = require("./data/seedUsers");
 const seedReviews = require("./data/seedReviews");
+const { buildSeedOrders } = require("./data/seedOrders");
 
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
@@ -75,7 +76,7 @@ const seed = async () => {
 
     const seedUsers = await buildSeedUsers();
     await User.deleteMany({});
-    await User.insertMany(seedUsers);
+    const insertedUsers = await User.insertMany(seedUsers);
 
     await Category.deleteMany({});
     await Category.insertMany(defaultCategories);
@@ -83,17 +84,25 @@ const seed = async () => {
     await Recipe.deleteMany({});
     await Recipe.insertMany(dishes);
 
+    const seedOrders = buildSeedOrders({
+      users: insertedUsers,
+      dishes,
+      reviews: seedReviews,
+    });
+    await Order.deleteMany({});
+    await Order.insertMany(seedOrders);
+
     await Review.deleteMany({});
     await Review.insertMany(seedReviews);
 
     const syncedDishes = await syncRecipeRatingsFromReviews();
-    await Order.deleteMany({});
 
     console.log(`=======================================================`);
     console.log(`SEEDED SUCCESSFULLY!`);
     console.log(`- Dishes: ${dishes.length} (ratings synced for ${syncedDishes} dishes)`);
     console.log(`- Categories: ${defaultCategories.length}`);
-    console.log(`- Users: ${seedUsers.length}`);
+    console.log(`- Users: ${insertedUsers.length}`);
+    console.log(`- Orders: ${seedOrders.length}`);
     console.log(`- Reviews: ${seedReviews.length}`);
     console.log(`=======================================================`);
     process.exit(0);
