@@ -144,7 +144,7 @@ const HomePage = () => {
   return (
     <div className="bg-white">
       {/* Zomato-Style Full-Bleed Atmospheric Hero */}
-      <section className="relative flex min-h-[460px] items-center justify-center overflow-hidden bg-slate-950 py-14 sm:min-h-[520px] sm:py-20">
+      <section className="relative flex min-h-[500px] items-center justify-center overflow-hidden bg-slate-950 pb-14 pt-24 sm:min-h-[560px] sm:pb-20 sm:pt-28">
         <img
           src={HERO_BG_IMAGE}
           alt="FoodNinja Gourmet Spread"

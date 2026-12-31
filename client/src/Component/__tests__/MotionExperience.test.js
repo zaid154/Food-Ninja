@@ -126,7 +126,7 @@ describe("FoodNinja Motion Experience", () => {
     expect(screen.getByText("6 Dishes")).toBeInTheDocument();
     expect(screen.getAllByText("Explore")).toHaveLength(6);
 
-    const biryaniBtn = screen.getByRole("button", { name: /Biryani/i });
+    const biryaniBtn = screen.getByRole("button", { name: /Biryani\s*7 Dishes/i });
     expect(biryaniBtn).toHaveClass("bg-white");
     fireEvent.click(biryaniBtn);
     expect(await screen.findByTestId("menu-route-spy")).toHaveTextContent("/menu?category=Biryani");

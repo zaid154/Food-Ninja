@@ -197,14 +197,20 @@ const Header = () => {
     storeSettings &&
     (storeSettings.isEffectiveOpen === false || storeSettings.restaurantOpen === false);
 
+  const isHomePage = location.pathname === "/";
+  const isHomeOverlay = isHomePage && !isScrolled && !mobileOpen;
+
+  const headerPositionClass = isHomePage ? "fixed left-0 right-0 top-0" : "sticky top-0";
+  const headerSurfaceClass = isHomeOverlay
+    ? "border-transparent bg-gradient-to-b from-slate-950/75 via-slate-950/35 to-transparent shadow-none"
+    : isScrolled
+      ? "border-slate-200 bg-white/95 backdrop-blur-md shadow-md"
+      : "border-slate-100 bg-white shadow-none";
+
   return (
     <header
       data-scrolled={isScrolled ? "true" : "false"}
-      className={`sticky top-0 z-50 border-b transition-[box-shadow,border-color,background-color] duration-300 ${
-        isScrolled
-          ? "border-slate-200 bg-white shadow-md"
-          : "border-slate-100 bg-white shadow-none"
-      }`}
+      className={`${headerPositionClass} z-50 border-b transition-[box-shadow,border-color,background-color] duration-300 ${headerSurfaceClass}`}
     >
       <AnimatePresence initial={false}>
         {isClosed ? (
@@ -230,8 +236,11 @@ const Header = () => {
             alt={normalizeBrandName(storeSettings?.restaurantName)}
             className="h-8 w-8 rounded-full border border-slate-200 bg-white object-contain ring-2 ring-emerald-500/15 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-105 sm:h-9 sm:w-9"
           />
-          <span className="whitespace-nowrap text-lg font-black text-slate-900 sm:text-xl">
-            <BrandWordmark name={storeSettings?.restaurantName} accentClass="text-emerald-600" />
+          <span className={`whitespace-nowrap text-lg font-black sm:text-xl ${isHomeOverlay ? "text-white" : "text-slate-900"}`}>
+            <BrandWordmark
+              name={storeSettings?.restaurantName}
+              accentClass={isHomeOverlay ? "text-emerald-400" : "text-emerald-600"}
+            />
           </span>
         </Link>
 
@@ -243,7 +252,13 @@ const Header = () => {
               end={item.end}
               className={({ isActive }) =>
                 `relative whitespace-nowrap rounded-md py-1 text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 ${
-                  isActive ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
+                  isHomeOverlay
+                    ? isActive
+                      ? "text-white"
+                      : "text-white/80 hover:text-white"
+                    : isActive
+                      ? "text-slate-900"
+                      : "text-slate-600 hover:text-slate-900"
                 }`
               }
             >
@@ -254,7 +269,9 @@ const Header = () => {
                     <m.span
                       layoutId="header-nav-indicator"
                       transition={FN_SPRING}
-                      className="absolute bottom-[-20px] left-0 right-0 h-[2.5px] rounded-full bg-emerald-600"
+                      className={`absolute bottom-[-20px] left-0 right-0 h-[2.5px] rounded-full ${
+                        isHomeOverlay ? "bg-emerald-400" : "bg-emerald-600"
+                      }`}
                     />
                   )}
                 </>
@@ -322,7 +339,9 @@ const Header = () => {
                     }}
                     title="Search dishes"
                     aria-label="Search"
-                    className="cursor-pointer p-1 text-slate-700 transition hover:text-slate-950"
+                    className={`cursor-pointer p-1 transition ${
+                      isHomeOverlay ? "text-white/90 hover:text-white" : "text-slate-700 hover:text-slate-950"
+                    }`}
                   >
                     <SearchIcon />
                   </m.button>
@@ -341,14 +360,27 @@ const Header = () => {
               title="Search dishes"
               aria-label="Search"
               className={`cursor-pointer p-1 transition lg:hidden ${
-                searchOpen ? "text-emerald-700" : "text-slate-700 hover:text-slate-950"
+                searchOpen
+                  ? isHomeOverlay
+                    ? "text-emerald-300"
+                    : "text-emerald-700"
+                  : isHomeOverlay
+                    ? "text-white/90 hover:text-white"
+                    : "text-slate-700 hover:text-slate-950"
               }`}
             >
               <SearchIcon />
             </button>
           </div>
 
-          <Link to="/cart" title="Cart" aria-label="Cart" className="relative p-1 text-slate-700 transition hover:text-slate-950">
+          <Link
+            to="/cart"
+            title="Cart"
+            aria-label="Cart"
+            className={`relative p-1 transition ${
+              isHomeOverlay ? "text-white/90 hover:text-white" : "text-slate-700 hover:text-slate-950"
+            }`}
+          >
             <m.span
               className="inline-flex items-center justify-center"
               animate={
@@ -390,13 +422,19 @@ const Header = () => {
                 aria-label="User profile menu"
                 className="group flex cursor-pointer items-center gap-1.5 focus:outline-none"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white ring-2 ring-emerald-500/20 transition group-hover:ring-emerald-500/40">
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white ring-2 transition ${
+                  isHomeOverlay
+                    ? "bg-emerald-600 ring-white/30 group-hover:ring-emerald-300"
+                    : "bg-slate-900 ring-emerald-500/20 group-hover:ring-emerald-500/40"
+                }`}>
                   {userInitial}
                 </div>
                 <svg
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    isHomeOverlay ? "text-white/80" : "text-slate-500"
+                  } ${dropdownOpen ? "rotate-180" : ""}`}
                 >
                   <path
                     fillRule="evenodd"
@@ -456,7 +494,9 @@ const Header = () => {
           ) : (
             <Link
               to="/login"
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:shadow-md active:scale-95 sm:px-3.5"
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:shadow-md active:scale-95 sm:px-3.5 ${
+                isHomeOverlay ? "border border-white/25 bg-white/15 backdrop-blur-sm" : "bg-slate-900"
+              }`}
             >
               <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -469,7 +509,9 @@ const Header = () => {
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
             aria-label="Toggle mobile menu"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-50 md:hidden"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition md:hidden ${
+              isHomeOverlay ? "text-white hover:bg-white/10" : "text-slate-700 hover:bg-slate-50"
+            }`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
               {mobileOpen ? (
