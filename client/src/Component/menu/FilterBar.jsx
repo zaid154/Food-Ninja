@@ -98,7 +98,7 @@ const MenuFilterBar = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 ml-auto w-full sm:w-auto justify-start sm:justify-end">
-          <div className="relative flex-1 sm:flex-none sm:w-48 md:w-56">
+          <div className="relative flex-1 sm:flex-none sm:w-48 md:w-56 focus-within:sm:w-64 md:focus-within:w-72 transition-all duration-200">
             <svg
               viewBox="0 0 24 24"
               className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"
@@ -131,8 +131,10 @@ const MenuFilterBar = ({
           </div>
 
           <div className="inline-flex items-center gap-1.5 shrink-0" role="group" aria-label="Dietary filters">
-            <button
+            <m.button
               type="button"
+              whileTap={{ scale: 0.93 }}
+              transition={FN_SPRING_BOUNCY}
               onClick={() => onToggleDietary("veg")}
               aria-pressed={currentDietary === "veg"}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
@@ -150,9 +152,11 @@ const MenuFilterBar = ({
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               </span>
               <span className="whitespace-nowrap">Pure Veg</span>
-            </button>
-            <button
+            </m.button>
+            <m.button
               type="button"
+              whileTap={{ scale: 0.93 }}
+              transition={FN_SPRING_BOUNCY}
               onClick={() => onToggleDietary("non-veg")}
               aria-pressed={currentDietary === "non-veg"}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
@@ -170,7 +174,7 @@ const MenuFilterBar = ({
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
               </span>
               <span className="whitespace-nowrap">Non-Veg</span>
-            </button>
+            </m.button>
           </div>
 
           <div className="relative" ref={sortRef}>

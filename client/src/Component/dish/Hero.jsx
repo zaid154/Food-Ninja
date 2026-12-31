@@ -1,5 +1,6 @@
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "../MotionPrimitives";
+import { AnimatePresence, FN_EASE, FN_SPRING, FN_SPRING_BOUNCY, m } from "../MotionPrimitives";
 import { VegBadge } from "../SharedUI";
 
 const DishHero = ({
@@ -20,7 +21,22 @@ const DishHero = ({
   cartQty,
   onAddToCart,
   onRemoveFromCart,
-}) => (
+}) => {
+  const [heartBurst, setHeartBurst] = useState(false);
+  const burstTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(burstTimerRef.current), []);
+
+  const handleLikeClick = () => {
+    if (!isLiked) {
+      setHeartBurst(true);
+      clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = setTimeout(() => setHeartBurst(false), 450);
+    }
+    onLike();
+  };
+
+  return (
   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-7">
     <m.div
       initial={{ opacity: 0, scale: 0.97, y: 10 }}
@@ -39,9 +55,10 @@ const DishHero = ({
         <m.button
           type="button"
           whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.86 }}
-          transition={FN_SPRING_BOUNCY}
-          onClick={onLike}
+          whileTap={{ scale: 0.84 }}
+          animate={heartBurst ? { scale: [1, 1.32, 0.92, 1] } : { scale: 1 }}
+          transition={heartBurst ? { duration: 0.36, ease: FN_EASE } : FN_SPRING_BOUNCY}
+          onClick={handleLikeClick}
           className={`absolute right-3.5 top-3.5 sm:right-4 sm:top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
  isLiked ? "text-rose-500" : "text-slate-400 hover:text-rose-500"
  }`}
@@ -49,7 +66,19 @@ const DishHero = ({
           aria-label="Wishlist"
           aria-pressed={isLiked}
         >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill={isLiked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+          <AnimatePresence>
+            {heartBurst && (
+              <m.span
+                aria-hidden="true"
+                initial={{ scale: 0.7, opacity: 0.75 }}
+                animate={{ scale: 1.9, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.42, ease: FN_EASE }}
+                className="pointer-events-none absolute inset-0 rounded-full border-2 border-rose-400"
+              />
+            )}
+          </AnimatePresence>
+          <svg viewBox="0 0 24 24" className="h-5 w-5 relative z-10" fill={isLiked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />
           </svg>
         </m.button>
@@ -230,6 +259,7 @@ const DishHero = ({
       </div>
     </m.div>
   </div>
-);
+  );
+};
 
 export default DishHero;

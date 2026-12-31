@@ -195,8 +195,15 @@ const DishReviewsSection = ({
           </div>
 
           <div className="flex items-center gap-2 pt-1">
-            <button type="submit" disabled={submittingReview} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer">
-              {submittingReview ? "Submitting..." : "Submit Review"}
+            <button type="submit" disabled={submittingReview} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer">
+              {submittingReview ? (
+                <>
+                  <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                  <span>Submitting...</span>
+                </>
+              ) : (
+                "Submit Review"
+              )}
             </button>
             <button type="button" onClick={() => setShowReviewForm(false)} className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer">
               Cancel
