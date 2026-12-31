@@ -99,8 +99,12 @@ const Header = () => {
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("search") || "";
     setQuery(q);
-    if (q) setSearchOpen(true);
-  }, [location.search]);
+    if (location.pathname === "/menu") {
+      setSearchOpen(false);
+    } else if (q) {
+      setSearchOpen(true);
+    }
+  }, [location.pathname, location.search]);
 
   // Debounced live search when the user is already on /menu
   useEffect(() => {
