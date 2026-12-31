@@ -124,13 +124,13 @@ const DishCard = ({ data }) => {
         <Link
           to={`/restaurant/${id}`}
           state={{ product: data }}
-          className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-t-2xl bg-slate-100"
+          className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-t-2xl bg-slate-100"
         >
           <img
             src={image}
             alt={name}
             className={`h-full w-full ${
- data.imageFit === "contain" ? "object-contain p-2.5" : "object-cover"
+ data.imageFit === "contain" ? "object-contain p-2.5" : "object-cover object-center"
  } transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none`}
             loading="lazy"
             onError={(e) => {
@@ -140,13 +140,13 @@ const DishCard = ({ data }) => {
           />
 
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent"
             aria-hidden="true"
           />
 
           <VegBadge
             isVeg={isVeg}
-            className="absolute left-3 top-3 inline-flex rounded-md bg-white/95 backdrop-blur-xs p-1 shadow-xs"
+            className="absolute left-2.5 top-2.5 inline-flex rounded-md bg-white/95 backdrop-blur-xs p-1 shadow-xs"
           />
 
           <m.button
@@ -156,7 +156,7 @@ const DishCard = ({ data }) => {
             whileTap={{ scale: 0.84 }}
             animate={heartBurst ? { scale: [1, 1.32, 0.92, 1] } : { scale: 1 }}
             transition={heartBurst ? { duration: 0.36, ease: FN_EASE } : FN_SPRING_BOUNCY}
-            className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs shadow-xs transition-colors cursor-pointer ${
+            className={`absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs shadow-xs transition-colors cursor-pointer ${
  isLiked ? "text-rose-500" : "text-slate-400 hover:text-rose-500"
  }`}
             title="Save to favorites"
