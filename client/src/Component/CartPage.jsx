@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, clearCart, removeCart } from "../utils/cartSlice";
 import { getClosedStoreNotice } from "../utils/storeNotices";
-import { calculateOrderPricing } from "../utils/orderPricing";
-import { DEFAULT_DISH_IMAGE } from "../utils/Constants";
+import { calculateOrderPricing, formatPortionLabel } from "../utils/orderPricing";
+import { DEFAULT_DISH_IMAGE, LOGO } from "../utils/Constants";
 import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
 import { VegBadge, useStoreSettings } from "./SharedUI";
 
@@ -50,19 +50,19 @@ const CartPage = () => {
           transition={{ duration: 0.35, ease: FN_EASE }}
           className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"
         >
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-3 fn-float-gentle">
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
-          </div>
+          <img
+            src={LOGO}
+            alt="Food Ninja"
+            className="mx-auto mb-3 h-14 w-14 rounded-full border border-slate-200 bg-slate-50 object-contain p-1.5"
+          />
           <h1 className="mt-2 text-xl font-black text-slate-900">Your Cart is Empty</h1>
           <p className="mt-1 text-xs text-slate-500">
-            Looks like you haven't added any delicious food dishes yet.
+            Add freshly prepared dishes from our menu to get started.
           </p>
 
           <div className="mt-6 flex justify-center">
             <Link
-              to="/"
+              to="/menu"
               className="rounded-lg bg-emerald-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-emerald-700 active:scale-95 shadow-sm"
             >
               Explore Food Menu
@@ -206,7 +206,7 @@ const CartPage = () => {
                             {item.portionSize && (
                               <>
                                 <span className="text-slate-300">•</span>
-                                <span className="whitespace-nowrap">{item.portionSize} Plate</span>
+                                <span className="whitespace-nowrap">{formatPortionLabel(item.portionSize, item)}</span>
                               </>
                             )}
                             {(item.cuisine || item.category) && (
