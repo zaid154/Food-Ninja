@@ -16,18 +16,11 @@ const defaultCategories = require("./data/categories200");
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 const loadAllDishes = () => {
-  const partFiles = [
-    "./data/dishesPart1.js",
-    "./data/dishesPart2.js",
-    "./data/dishesPart3.js",
-    "./data/dishesPart4.js",
-  ];
-
   const allDishes = [];
-  for (const relativePath of partFiles) {
-    const fullPath = path.resolve(__dirname, relativePath);
-    if (fs.existsSync(fullPath)) {
-      const part = require(fullPath);
+  for (const cat of defaultCategories) {
+    const filePath = path.resolve(__dirname, "data", "dishes", `${cat.slug}.js`);
+    if (fs.existsSync(filePath)) {
+      const part = require(filePath);
       if (Array.isArray(part)) {
         allDishes.push(...part);
       }

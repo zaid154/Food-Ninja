@@ -58,10 +58,10 @@ const MenuFilterBar = ({
   }, []);
 
   return (
-    <RevealSection y={12} duration={0.4} className="card relative z-20 overflow-visible px-4 py-3.5 sm:px-5 sm:py-4 mb-4">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <RevealSection y={12} duration={0.4} className="relative z-20 overflow-visible rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <h1 className="text-sm sm:text-base font-black text-slate-900 whitespace-nowrap">
+          <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
             Explore Food<span className="text-emerald-600">Ninja</span> Menu
           </h1>
           {loading ? (
@@ -75,7 +75,7 @@ const MenuFilterBar = ({
               initial={{ scale: 0.86, opacity: 0.7 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={FN_SPRING_BOUNCY}
-              className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0"
+              className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 shadow-xs"
             >
               {dishCountLabel} {Number(dishCountLabel) === 1 ? "Dish" : "Dishes"}
             </m.span>

@@ -131,7 +131,7 @@ const DishCard = ({ data }) => {
             alt={name}
             className={`h-full w-full ${
  data.imageFit === "contain" ? "object-contain p-2.5" : "object-cover"
- } transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transform-none`}
+ } transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none`}
             loading="lazy"
             onError={(e) => {
               e.target.onerror = null;
@@ -139,9 +139,14 @@ const DishCard = ({ data }) => {
             }}
           />
 
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+            aria-hidden="true"
+          />
+
           <VegBadge
             isVeg={isVeg}
-            className="absolute left-3 top-3 inline-flex rounded-md bg-white p-1"
+            className="absolute left-3 top-3 inline-flex rounded-md bg-white/95 backdrop-blur-xs p-1 shadow-xs"
           />
 
           <m.button
@@ -151,7 +156,7 @@ const DishCard = ({ data }) => {
             whileTap={{ scale: 0.84 }}
             animate={heartBurst ? { scale: [1, 1.32, 0.92, 1] } : { scale: 1 }}
             transition={heartBurst ? { duration: 0.36, ease: FN_EASE } : FN_SPRING_BOUNCY}
-            className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white transition-colors cursor-pointer ${
+            className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs shadow-xs transition-colors cursor-pointer ${
  isLiked ? "text-rose-500" : "text-slate-400 hover:text-rose-500"
  }`}
             title="Save to favorites"
@@ -180,17 +185,24 @@ const DishCard = ({ data }) => {
             </svg>
           </m.button>
 
-          <div className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-            <span>{Number(rating) > 0 ? Number(rating).toFixed(1) : "New"}</span>
-            {Number(rating) > 0 && (
-              <svg className="h-2.5 w-2.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          {Number(data.originalPrice) > Number(price) && (
+            <div className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-blue-600/95 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow-xs">
+              {Math.round(((Number(data.originalPrice) - Number(price)) / Number(data.originalPrice)) * 100)}% OFF
+            </div>
+          )}
+
+          {data.deliveryTime && (
+            <div className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 rounded-md bg-white/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-slate-800 shadow-xs">
+              <svg viewBox="0 0 24 24" className="h-3 w-3 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" strokeLinecap="round" />
               </svg>
-            )}
-          </div>
+              <span>{data.deliveryTime}</span>
+            </div>
+          )}
 
           {!isAvailable && (
-            <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center rounded-t-2xl">
+            <div className="absolute inset-0 bg-slate-900/45 flex items-center justify-center rounded-t-2xl">
               <span className="rounded-lg bg-slate-900/90 text-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider shadow-md border border-white/20">
                 Sold Out
               </span>
@@ -200,19 +212,44 @@ const DishCard = ({ data }) => {
 
         <div className="flex flex-1 flex-col justify-between p-4">
           <div>
-            <Link to={`/restaurant/${id}`} state={{ product: data }} className="block">
-              <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.625rem] group-hover:text-emerald-700 transition-colors">
-                {name}
-              </h3>
-            </Link>
-            <p className="mt-1 text-xs text-gray-500 line-clamp-2 leading-relaxed">
+            {(data.cuisine || data.caloriesPerServing) && (
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-400">
+                <span className="truncate">{data.cuisine || data.category}</span>
+                {Number(data.caloriesPerServing) > 0 && (
+                  <span className="shrink-0 tabular-nums">{data.caloriesPerServing} kcal</span>
+                )}
+              </div>
+            )}
+            <div className="flex items-start justify-between gap-2">
+              <Link to={`/restaurant/${id}`} state={{ product: data }} className="block min-w-0 flex-1">
+                <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-emerald-700 transition-colors">
+                  {name}
+                </h3>
+              </Link>
+              <div className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <span>{Number(rating) > 0 ? Number(rating).toFixed(1) : "New"}</span>
+                {Number(rating) > 0 && (
+                  <svg className="h-2.5 w-2.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                )}
+              </div>
+            </div>
+            <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
               {description || "Freshly prepared to order in our kitchen."}
             </p>
           </div>
 
-          <div className="mt-3.5 flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-            <div className="text-base font-extrabold text-slate-900 tabular-nums transition-colors duration-200 group-hover:text-emerald-950 whitespace-nowrap">
-              {data.hasPortions ? `From ₹${cardPrice}` : `₹${price}`}
+          <div className="mt-3.5 flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+              <span className="text-base font-extrabold text-slate-900 tabular-nums transition-colors duration-200 group-hover:text-emerald-950">
+                {data.hasPortions ? `From ₹${cardPrice}` : `₹${price}`}
+              </span>
+              {!data.hasPortions && Number(data.originalPrice) > Number(price) && (
+                <span className="text-xs font-medium text-slate-400 line-through tabular-nums">
+                  ₹{data.originalPrice}
+                </span>
+              )}
             </div>
 
             {!isAvailable ? (
