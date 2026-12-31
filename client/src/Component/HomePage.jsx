@@ -201,8 +201,8 @@ const HomePage = () => {
 
   return (
     <div className="bg-white">
-      {/* Full-Bleed Dynamic Viewport Hero (fills 100dvh on laptop, tablet & mobile with zero bottom white strip) */}
-      <section className="relative flex min-h-screen min-h-[100dvh] items-center justify-center overflow-x-clip overflow-y-hidden bg-slate-950 pb-24 pt-20 sm:pb-28 sm:pt-24">
+      {/* Full-Bleed Dynamic Viewport Hero (fluid across 320px–430px+ mobile, tablet & desktop) */}
+      <section className="relative flex min-h-[100svh] sm:min-h-[100dvh] items-center justify-center overflow-x-clip bg-slate-950 pt-24 pb-10 sm:pt-28 sm:pb-16">
         <AnimatePresence mode="sync" initial={false}>
           <m.img
             key={HERO_SLIDES[heroSlideIdx].src}
@@ -223,12 +223,12 @@ const HomePage = () => {
           className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/25 to-slate-950/60"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-4xl px-4 text-center sm:px-8">
           <m.h1
             initial={{ opacity: 0, y: 16 }}
             animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.5, delay: 0.05, ease: FN_EASE }}
-            className="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl"
+            className="text-[clamp(1.75rem,7.5vw,2.5rem)] font-black leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
             Good Food Brings People <span className="text-red-400">Together</span>
           </m.h1>
@@ -237,7 +237,7 @@ const HomePage = () => {
             initial={{ opacity: 0, y: 14 }}
             animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             transition={{ duration: 0.48, delay: 0.16, ease: FN_EASE }}
-            className="mx-auto mt-3 max-w-2xl text-sm text-slate-200 sm:text-lg"
+            className="mx-auto mt-2.5 max-w-2xl text-[clamp(0.875rem,3.5vw,1rem)] leading-relaxed text-slate-200 sm:mt-3 sm:text-lg"
           >
             Discover the best biryanis, stone-baked pizzas, kebabs &amp; street chaat in {city}
           </m.p>
@@ -248,7 +248,7 @@ const HomePage = () => {
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={heroReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.48, delay: 0.24, ease: FN_EASE }}
-            className="relative z-30 mx-auto mt-7 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row sm:items-center sm:gap-0"
+            className="relative z-30 mx-auto mt-5 flex w-full max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:mt-7 sm:flex-row sm:items-center sm:gap-0"
           >
             <div ref={cityDropdownRef} className="relative sm:w-56 sm:shrink-0 sm:border-r sm:border-slate-200">
               <button
@@ -285,7 +285,7 @@ const HomePage = () => {
                     transition={{ duration: 0.16, ease: FN_EASE }}
                     role="listbox"
                     aria-label="Delhi NCR delivery locations"
-                    className="absolute left-0 top-full z-50 mt-2 w-full sm:w-[440px] rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl text-left"
+                    className="absolute left-0 top-full z-50 mt-2 max-h-[45vh] w-full overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-2 text-left shadow-2xl sm:w-[440px]"
                   >
                     <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Delhi &amp; NCR Locations
@@ -334,17 +334,17 @@ const HomePage = () => {
               </AnimatePresence>
             </div>
 
-            <div className="flex flex-1 items-center gap-2 px-3 py-1.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2 border-t border-slate-100 px-2.5 pt-2 pb-1 sm:border-t-0 sm:px-3 sm:py-1.5">
               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
               <input
                 type="text"
-                placeholder="Search for biryani, pizza, momos or a dish..."
+                placeholder="Search biryani, pizza, momos..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                className="min-w-0 w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
               />
             </div>
 
@@ -353,7 +353,7 @@ const HomePage = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={FN_SPRING}
-              className="shrink-0 cursor-pointer rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700"
+              className="w-full shrink-0 cursor-pointer rounded-xl bg-red-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-red-700 sm:w-auto sm:py-3"
             >
               Search
             </m.button>
@@ -364,7 +364,7 @@ const HomePage = () => {
             initial={{ opacity: 0 }}
             animate={heroReady ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.45, delay: 0.34 }}
-            className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-200"
+            className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-xs text-slate-200 sm:mt-5 sm:gap-2"
           >
             <span className="font-medium text-slate-300">Trending:</span>
             {TRENDING_SEARCHES.map((term) => (
@@ -382,8 +382,8 @@ const HomePage = () => {
       </section>
 
       {/* Zomato-Style 3 Quick-Access Experience Cards */}
-      <section className="bg-white py-10 sm:py-12">
-        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+      <section className="bg-white py-8 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <StaggerGrid stagger={0.07} className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             {QUICK_EXPERIENCES.map((item) => (
               <StaggerItem key={item.title}>
@@ -413,8 +413,8 @@ const HomePage = () => {
       </section>
 
       {/* Zomato-Style Curated Collections */}
-      <section className="border-t border-slate-100 bg-slate-50/50 py-12">
-        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+      <section className="border-t border-slate-100 bg-slate-50/50 py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <RevealSection className="mb-7 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">Collections</h2>
@@ -552,8 +552,8 @@ const HomePage = () => {
       </section>
 
       {/* Popular Dishes */}
-      <section className="border-t border-slate-100 bg-white py-12">
-        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+      <section className="border-t border-slate-100 bg-white py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <RevealSection className="mb-8 flex items-end justify-between">
             <div>
               <h2 className="text-2xl font-black text-slate-900">Popular Dishes</h2>
@@ -582,9 +582,9 @@ const HomePage = () => {
       </section>
 
       {/* Bottom Promotional Banner */}
-      <section className="py-8 pb-16" ref={bannerRef}>
-        <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <RevealSection y={26} className="relative overflow-hidden rounded-3xl border border-red-100 bg-gradient-to-br from-[#fff5f6] via-white to-red-50/70 p-8 sm:p-14 shadow-sm">
+      <section className="py-6 pb-12 sm:py-8 sm:pb-16" ref={bannerRef}>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <RevealSection y={26} className="relative overflow-hidden rounded-3xl border border-red-100 bg-gradient-to-br from-[#fff5f6] via-white to-red-50/70 p-5 shadow-sm sm:p-10 lg:p-14">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-7">
                 <h3 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">

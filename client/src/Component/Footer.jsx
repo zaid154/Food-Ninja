@@ -113,7 +113,7 @@ const Footer = () => {
 
   return (
     <footer className="mt-10 overflow-hidden bg-black pb-10 pt-14 text-neutral-300 sm:mt-14">
-      <div className="mx-auto max-w-6xl px-6 sm:px-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">
         {/* Top Brand Row */}
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <Link to="/" className="group inline-flex items-center gap-3">
@@ -135,7 +135,7 @@ const Footer = () => {
         </div>
 
         {/* 5-Column Zomato-Style Grid */}
-        <StaggerGrid stagger={0.06} className="grid grid-cols-2 gap-8 pb-12 sm:grid-cols-3 lg:grid-cols-5">
+        <StaggerGrid stagger={0.06} className="grid grid-cols-2 gap-6 pb-10 sm:gap-8 sm:pb-12 sm:grid-cols-3 lg:grid-cols-5">
           {renderLinksColumn("FoodNinja", COMPANY_LINKS)}
           {renderLinksColumn("Top Categories", CUISINE_LINKS)}
           {renderLinksColumn("For Customers", CUSTOMER_LINKS)}

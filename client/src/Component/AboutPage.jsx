@@ -157,7 +157,7 @@ const AboutPage = () => {
     <div className="bg-white pb-14 pt-6 sm:pt-8 text-slate-800">
       <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-12">
         {/* Clean Editorial Split Hero */}
-        <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 px-6 py-8 sm:px-10 sm:py-11">
+        <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 px-4 py-6 sm:px-10 sm:py-11">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <m.div
               initial={{ opacity: 0, y: 16 }}

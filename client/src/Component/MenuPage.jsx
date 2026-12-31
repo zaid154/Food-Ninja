@@ -224,7 +224,7 @@ const MenuPage = () => {
               gridClass="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"
             />
           ) : error ? (
-            <RevealSection className="rounded-2xl border border-rose-200 bg-rose-50/50 p-12 text-center my-6">
+            <RevealSection className="rounded-2xl border border-rose-200 bg-rose-50/50 p-6 sm:p-12 text-center my-6">
               <h3 className="text-base font-bold text-rose-800">Unable to Load Dishes</h3>
               <p className="mt-1 text-xs text-rose-600">{error}</p>
               <button type="button" onClick={() => fetchDishes()} className="mt-4 rounded-xl bg-rose-600 px-5 py-2 text-xs font-bold text-white hover:bg-rose-700 transition cursor-pointer">
@@ -232,7 +232,7 @@ const MenuPage = () => {
               </button>
             </RevealSection>
           ) : dishes.length === 0 ? (
-            <RevealSection className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-16 text-center my-6">
+            <RevealSection className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-8 sm:p-16 text-center my-6">
               <h3 className="text-base font-bold text-slate-800">No Dishes Found</h3>
               <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">We couldn&apos;t find any dishes matching your current selection.</p>
               <button type="button" onClick={resetAll} className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-red-800 transition cursor-pointer">

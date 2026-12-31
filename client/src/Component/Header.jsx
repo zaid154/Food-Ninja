@@ -214,14 +214,14 @@ const Header = () => {
         ) : null}
       </AnimatePresence>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-10">
-        <Link to="/" className="group flex shrink-0 items-center gap-2 sm:gap-2.5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-10">
+        <Link to="/" className="group flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <img
             src={LOGO}
             alt={normalizeBrandName(storeSettings?.restaurantName)}
             className="h-8 w-8 rounded-full border border-slate-200 bg-white object-contain ring-2 ring-red-500/15 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-105 sm:h-9 sm:w-9"
           />
-          <span className={`whitespace-nowrap text-lg font-black sm:text-xl ${isHomeOverlay ? "text-white" : "text-slate-900"}`}>
+          <span className={`whitespace-nowrap text-base font-black sm:text-xl ${isHomeOverlay ? "text-white" : "text-slate-900"}`}>
             <BrandWordmark
               name={storeSettings?.restaurantName}
               accentClass={isHomeOverlay ? "text-red-400" : "text-red-600"}
@@ -265,7 +265,7 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-4 lg:gap-5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-5">
           <div ref={searchRef} className="relative">
             <div className="hidden lg:block">
               <AnimatePresence mode="wait" initial={false}>

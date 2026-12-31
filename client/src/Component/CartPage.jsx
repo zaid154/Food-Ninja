@@ -47,7 +47,7 @@ const CartPage = () => {
   if (cartLoading && totalItems === 0) {
     return (
       <section className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 py-10">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 text-center shadow-sm">
           <InlineSpinner className="mx-auto h-7 w-7 border-2 border-red-200 border-t-red-600" />
           <p className="mt-3 text-sm font-bold text-slate-800">Loading your cart...</p>
           <p className="mt-1 text-xs text-slate-500">Syncing your saved dishes.</p>
@@ -63,7 +63,7 @@ const CartPage = () => {
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.35, ease: FN_EASE }}
-          className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"
+          className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 text-center shadow-sm"
         >
           <img
             src={LOGO}

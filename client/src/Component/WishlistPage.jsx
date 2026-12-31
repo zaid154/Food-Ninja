@@ -15,7 +15,7 @@ const WishlistPage = () => {
                     initial={{ opacity: 0, y: 16, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ duration: 0.35, ease: FN_EASE }}
-                    className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm"
+                    className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 sm:p-8 text-center shadow-sm"
                 >
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-600 mb-4 fn-float-gentle">
                         <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2">

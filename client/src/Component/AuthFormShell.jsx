@@ -50,7 +50,7 @@ const AuthFormShell = ({
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.38, ease: FN_EASE }}
-        className="w-full max-w-md rounded-2xl bg-white p-7 sm:p-8 shadow-sm border border-slate-200"
+        className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-8 shadow-sm border border-slate-200"
       >
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex justify-center mb-3 group">

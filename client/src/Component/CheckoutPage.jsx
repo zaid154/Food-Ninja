@@ -278,7 +278,7 @@ const CheckoutPage = () => {
     if (items.length === 0) {
         return (
             <section className="flex min-h-[60vh] items-center justify-center px-4 bg-slate-50">
-                <div className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+                <div className="max-w-md rounded-xl border border-slate-200 bg-white p-5 sm:p-8 text-center shadow-sm">
                     <h1 className="text-2xl font-bold text-slate-900">
                         Your Cart is Empty
                     </h1>
