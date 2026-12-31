@@ -162,10 +162,9 @@ const dishes = [
     "cuisine": "Indo-Chinese",
     "price": 285,
     "originalPrice": 335,
-    "image": "https://images.pexels.com/photos/30373030/pexels-photo-30373030.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "image": "https://images.pexels.com/photos/29631468/pexels-photo-29631468.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/30373030/pexels-photo-30373030.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/30740925/pexels-photo-30740925.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/29631468/pexels-photo-29631468.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
