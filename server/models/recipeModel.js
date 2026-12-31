@@ -7,6 +7,7 @@ const recipeSchema = new mongoose.Schema(
     category: { type: String, default: "Fast Food", trim: true },
     price: { type: Number, required: true, default: 199 },
     image: { type: String, required: true },
+    images: { type: [String], default: [] },
     imageFit: { type: String, default: "cover" },
     isVeg: { type: Boolean, default: true },
     dietary: { type: String, default: "Veg" },

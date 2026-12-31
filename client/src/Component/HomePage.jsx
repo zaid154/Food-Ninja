@@ -12,76 +12,63 @@ import {
   StaggerItem,
   m,
   useIntroState,
-  useMotionValue,
   useSafeReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "./MotionPrimitives";
 
-const HEADLINE_LINES = [
-  { text: "Good Food", delay: 0.04, accent: false },
-  { text: "Brings People", delay: 0.13, accent: false },
-  { text: "Together", delay: 0.22, accent: true },
-];
+const HERO_BG_IMAGE =
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&auto=format&fit=crop&q=80";
 
-const HERO_FEATURES = [
+const CITIES = ["Delhi NCR", "Mumbai", "Bengaluru", "Hyderabad", "Pune"];
+
+const TRENDING_SEARCHES = ["Biryani", "Pizza", "Momos", "Tandoori", "Pav Bhaji"];
+
+const QUICK_EXPERIENCES = [
   {
-    title: "Fast Delivery",
-    sub: "Within 30 mins",
-    delay: 0.42,
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="1" y="3" width="15" height="13" />
-        <polygon points="16 8 20 8 23 11 23 16 16 16 8" />
-        <circle cx="5.5" cy="18.5" r="2.5" />
-        <circle cx="18.5" cy="18.5" r="2.5" />
-      </svg>
-    ),
+    title: "Order Online",
+    subtitle: "Freshly cooked dishes delivered hot in 30 mins",
+    image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=700&auto=format&fit=crop&q=80",
+    to: "/menu",
   },
   {
-    title: "Fresh Ingredients",
-    sub: "Always",
-    delay: 0.5,
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V15a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
-      </svg>
-    ),
+    title: "Pure Veg Kitchen",
+    subtitle: "100% vegetarian & vegan curated comfort classics",
+    image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700&auto=format&fit=crop&q=80",
+    to: "/menu?diet=veg",
   },
   {
-    title: "Secure Payment",
-    sub: "100% Safe",
-    delay: 0.58,
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-    ),
+    title: "Tandoor & Kebabs",
+    subtitle: "Charcoal-grilled smoky tikkas and clay-oven platters",
+    image: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=700&auto=format&fit=crop&q=80",
+    to: "/menu?category=Tandoor%20%26%20Kebabs",
   },
 ];
 
-const ACCENT_DISHES = [
+const CURATED_COLLECTIONS = [
   {
-    label: "Biryani",
-    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=240&auto=format&fit=crop&q=80",
-    posClass: "-top-1 right-2 xl:right-4",
-    floatClass: "fn-float-gentle",
-    delay: 0.45,
+    title: "Royal Dum Biryanis",
+    places: "Hyderabadi, Awadhi & Kolkata",
+    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=700&auto=format&fit=crop&q=80",
+    to: "/menu?category=Biryani",
   },
   {
-    label: "Pizza",
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=240&auto=format&fit=crop&q=80",
-    posClass: "bottom-5 -right-2 xl:right-0",
-    floatClass: "fn-float-reverse",
-    delay: 0.55,
+    title: "Stone-Baked Pizzas",
+    places: "24-hr Sourdough & Real Mozzarella",
+    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700&auto=format&fit=crop&q=80",
+    to: "/menu?category=Pizza",
   },
   {
-    label: "Burgers",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=240&auto=format&fit=crop&q=80",
-    posClass: "bottom-6 -left-3 xl:-left-1",
-    floatClass: "fn-float-slow",
-    delay: 0.65,
+    title: "Himalayan Momos",
+    places: "Steamed, Tandoori & Jhol Bowls",
+    image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=700&auto=format&fit=crop&q=80",
+    to: "/menu?category=Momos%20%26%20Dim%20Sum",
+  },
+  {
+    title: "Street Food & Chaat",
+    places: "Pav Bhaji, Golgappe & Chole Bhature",
+    image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700&auto=format&fit=crop&q=80",
+    to: "/menu?category=Street%20Food%20%26%20Chaat",
   },
 ];
 
@@ -90,8 +77,8 @@ const CATEGORY_GLOWS = {
   pizza: "from-orange-200/75 via-rose-100/50 to-transparent",
   burgers: "from-amber-200/80 via-yellow-100/60 to-transparent",
   chinese: "from-rose-200/70 via-orange-100/55 to-transparent",
-  indian: "from-emerald-200/75 via-amber-100/60 to-transparent",
-  rolls: "from-emerald-200/80 via-teal-100/55 to-transparent",
+  "north indian": "from-emerald-200/75 via-amber-100/60 to-transparent",
+  "south indian": "from-emerald-200/80 via-teal-100/55 to-transparent",
 };
 
 const DEFAULT_GLOW = "from-emerald-200/70 via-teal-100/50 to-transparent";
@@ -107,15 +94,11 @@ const HomePage = () => {
   const prefersReduced = useSafeReducedMotion();
   const heroReady = !introVisible;
 
+  const [city, setCity] = useState(CITIES[0]);
   const [query, setQuery] = useState("");
   const [dishes, setDishes] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const tiltX = useMotionValue(0);
-  const tiltY = useMotionValue(0);
-  const rotateX = useSpring(tiltX, { stiffness: 160, damping: 22 });
-  const rotateY = useSpring(tiltY, { stiffness: 160, damping: 22 });
 
   const bannerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -129,7 +112,6 @@ const HomePage = () => {
     const load = async () => {
       try {
         const [dishRes, catRes] = await Promise.all([
-          // Only four popular dishes are shown on the home page.
           fetch(`${API_BASE_URL}/recipes?limit=4`).catch(() => null),
           fetch(`${API_BASE_URL}/categories?featured=true`).catch(() => null),
         ]);
@@ -153,18 +135,6 @@ const HomePage = () => {
     };
   }, []);
 
-  const onHeroMove = (e) => {
-    if (prefersReduced) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    tiltY.set(((e.clientX - rect.left) / rect.width - 0.5) * 8);
-    tiltX.set(-((e.clientY - rect.top) / rect.height - 0.5) * 8);
-  };
-
-  const resetHeroTilt = () => {
-    tiltX.set(0);
-    tiltY.set(0);
-  };
-
   const submitSearch = (e) => {
     e.preventDefault();
     const trimmed = query.trim();
@@ -173,164 +143,200 @@ const HomePage = () => {
 
   return (
     <div className="bg-white">
-      <section className="relative overflow-hidden bg-white pb-12 pt-6 sm:pb-16 sm:pt-10">
-        <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-7">
-              <h1 className="text-4xl font-black leading-[1.08] text-slate-900 sm:text-5xl lg:text-[58px]">
-                {HEADLINE_LINES.map((line) => (
-                  <span key={line.text} className="block overflow-hidden">
-                    <m.span
-                      initial={{ y: "100%", opacity: 0 }}
-                      animate={heroReady ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
-                      transition={{ duration: line.accent ? 0.54 : 0.52, delay: line.delay, ease: FN_EASE }}
-                      className={line.accent ? "block text-emerald-600" : "block"}
-                    >
-                      {line.text}
-                    </m.span>
-                  </span>
-                ))}
-              </h1>
+      {/* Zomato-Style Full-Bleed Atmospheric Hero */}
+      <section className="relative flex min-h-[460px] items-center justify-center overflow-hidden bg-slate-950 py-14 sm:min-h-[520px] sm:py-20">
+        <img
+          src={HERO_BG_IMAGE}
+          alt="FoodNinja Gourmet Spread"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-60"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/55 to-slate-950/85"
+        />
 
-              <m.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.48, delay: 0.28, ease: FN_EASE }}
-                className="max-w-md text-sm leading-relaxed text-slate-500 sm:text-base"
+        <div className="relative z-10 mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
+          <m.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.45, ease: FN_EASE }}
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
+          >
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span>Express 30-Min Delivery · Freshly Cooked to Order</span>
+          </m.div>
+
+          <m.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: FN_EASE }}
+            className="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl"
+          >
+            Good Food Brings People <span className="text-emerald-400">Together</span>
+          </m.h1>
+
+          <m.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.48, delay: 0.16, ease: FN_EASE }}
+            className="mx-auto mt-3 max-w-2xl text-sm text-slate-200 sm:text-lg"
+          >
+            Discover the best biryanis, stone-baked pizzas, kebabs &amp; street chaat in {city}
+          </m.p>
+
+          {/* Zomato-style Unified Location + Search Bar */}
+          <m.form
+            onSubmit={submitSearch}
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={heroReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ duration: 0.48, delay: 0.24, ease: FN_EASE }}
+            className="mx-auto mt-7 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row sm:items-center sm:gap-0"
+          >
+            <div className="flex items-center gap-2 px-3 py-1.5 sm:w-48 sm:shrink-0 sm:border-r sm:border-slate-200">
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-emerald-600" fill="currentColor">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+              </svg>
+              <select
+                aria-label="Select delivery city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full cursor-pointer bg-transparent text-sm font-semibold text-slate-800 focus:outline-none"
               >
-                Explore a wide variety of delicious dishes, prepared with fresh ingredients and delivered to your door.
-              </m.p>
-
-              <m.form
-                onSubmit={submitSearch}
-                initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                animate={heroReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.98 }}
-                transition={{ duration: 0.48, delay: 0.34, ease: FN_EASE }}
-                className="relative flex max-w-lg items-center rounded-full border border-slate-200 bg-white p-1.5 shadow-md transition-all duration-300 focus-within:border-emerald-500 focus-within:shadow-lg focus-within:ring-4 focus-within:ring-emerald-500/10"
-              >
-                <div className="shrink-0 pl-3.5 text-emerald-600">
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Enter your delivery address"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="flex-1 bg-transparent px-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
-                />
-                <m.button
-                  type="submit"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={FN_SPRING}
-                  className="shrink-0 cursor-pointer rounded-full bg-emerald-700 px-7 py-2.5 text-sm font-bold text-white transition-all hover:bg-emerald-800 hover:shadow-md"
-                >
-                  Search
-                </m.button>
-              </m.form>
-
-              <div className="grid max-w-lg grid-cols-3 gap-2 pt-4 text-slate-700 sm:gap-4">
-                {HERO_FEATURES.map((item) => (
-                  <m.div
-                    key={item.title}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                    transition={{ duration: 0.44, delay: item.delay, ease: FN_EASE }}
-                    className="group flex flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition-all duration-300 group-hover:-rotate-3 group-hover:scale-110 group-hover:bg-emerald-100">
-                      {item.icon}
-                    </div>
-                    <div className="min-w-0 leading-tight">
-                      <div className="text-[11px] font-bold text-slate-900 sm:text-xs">{item.title}</div>
-                      <div className="text-[10px] text-slate-400 sm:text-[11px]">{item.sub}</div>
-                    </div>
-                  </m.div>
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
-            <div
-              className="relative flex items-center justify-center pt-6 lg:col-span-5 lg:pt-0"
-              style={{ perspective: 900 }}
-              onMouseMove={onHeroMove}
-              onMouseLeave={resetHeroTilt}
+            <div className="flex flex-1 items-center gap-2 px-3 py-1.5">
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search for biryani, pizza, momos or a dish..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+              />
+            </div>
+
+            <m.button
+              type="submit"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={FN_SPRING}
+              className="shrink-0 cursor-pointer rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
             >
-              <m.div
-                initial={{ opacity: 0, rotate: -18, y: 8 }}
-                animate={heroReady ? { opacity: 1, rotate: -12, y: 0 } : { opacity: 0, rotate: -18, y: 8 }}
-                transition={{ duration: 0.55, delay: 0.24, ease: FN_EASE }}
-                className="pointer-events-none absolute -top-2 left-0 z-20 select-none font-doodle text-emerald-700 sm:-left-8"
+              Search
+            </m.button>
+          </m.form>
+
+          {/* Trending Quick Searches */}
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={heroReady ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.45, delay: 0.34 }}
+            className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-200"
+          >
+            <span className="font-medium text-slate-300">Trending:</span>
+            {TRENDING_SEARCHES.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => navigate(`/menu?search=${encodeURIComponent(term)}`)}
+                className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white backdrop-blur-sm transition hover:border-emerald-400 hover:bg-emerald-600/80"
               >
-                <span className="block text-3xl font-bold leading-none sm:text-4xl">
-                  Healthy <br />
-                  &nbsp;&nbsp;Tasty <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;Fresh
-                </span>
-                <svg className="ml-6 mt-1 h-8 w-16 text-emerald-600" viewBox="0 0 100 40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <m.path
-                    d="M10 25 Q 50 5 90 20"
-                    initial={{ pathLength: 0 }}
-                    animate={heroReady ? { pathLength: 1 } : { pathLength: 0 }}
-                    transition={{ duration: 0.55, delay: 0.46, ease: FN_EASE }}
-                  />
-                  <m.path
-                    d="M75 12 L 90 20 L 80 32"
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={heroReady ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-                    transition={{ duration: 0.35, delay: 0.85, ease: FN_EASE }}
-                  />
-                </svg>
-              </m.div>
-
-              <m.div style={prefersReduced ? undefined : { rotateX, rotateY }} className="relative flex items-center justify-center">
-                <span aria-hidden="true" className="pointer-events-none absolute -inset-4 rounded-full bg-emerald-100/45 blur-2xl" />
-
-                <m.div
-                  initial={{ opacity: 0, scale: 0.86, rotate: -5 }}
-                  animate={heroReady ? { opacity: 1, scale: 1, rotate: 0 } : { opacity: 0, scale: 0.86, rotate: -5 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 22, delay: 0.14 }}
-                  className="fn-float-slow relative h-72 w-72 overflow-hidden rounded-full border-4 border-white shadow-2xl sm:h-96 sm:w-96"
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&auto=format&fit=crop&q=80"
-                    alt="Delicious Healthy Bowl"
-                    className="h-full w-full object-cover"
-                  />
-                </m.div>
-
-                {ACCENT_DISHES.map((dish) => (
-                  <m.div
-                    key={dish.label}
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={heroReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
-                    transition={{ type: "spring", stiffness: 280, damping: 20, delay: dish.delay }}
-                    className={`absolute z-20 hidden lg:block ${dish.posClass}`}
-                  >
-                    <Link
-                      to={`/menu?category=${encodeURIComponent(dish.label)}`}
-                      title={`Explore ${dish.label}`}
-                      className={`${dish.floatClass} block h-14 w-14 rounded-full bg-white p-1 shadow-[0_14px_28px_-8px_rgba(15,23,42,0.22)] ring-1 ring-slate-200/70 transition-transform duration-300 hover:scale-110`}
-                    >
-                      <img
-                        src={dish.image}
-                        alt={dish.label}
-                        loading="lazy"
-                        className="h-full w-full rounded-full object-cover"
-                      />
-                    </Link>
-                  </m.div>
-                ))}
-              </m.div>
-            </div>
-          </div>
+                {term}
+              </button>
+            ))}
+          </m.div>
         </div>
       </section>
 
-      <section id="categories" className="border-t border-slate-100 bg-white py-10">
+      {/* Zomato-Style 3 Quick-Access Experience Cards */}
+      <section className="bg-white py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+          <StaggerGrid stagger={0.07} className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            {QUICK_EXPERIENCES.map((item) => (
+              <StaggerItem key={item.title}>
+                <Link
+                  to={item.to}
+                  className="group block overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+                >
+                  <div className="h-44 w-full overflow-hidden bg-slate-100 sm:h-48">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="px-5 py-4">
+                    <h3 className="text-base font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500">{item.subtitle}</p>
+                  </div>
+                </Link>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Zomato-Style Curated Collections */}
+      <section className="border-t border-slate-100 bg-slate-50/50 py-12">
+        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+          <RevealSection className="mb-7 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">Collections</h2>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                Explore curated lists of top dishes, moods, and flavors in {city}
+              </p>
+            </div>
+            <Link to="/menu" className="group inline-flex items-center gap-1 text-xs font-bold text-emerald-700 transition hover:text-emerald-800 sm:text-sm">
+              <span>All dishes in menu</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </Link>
+          </RevealSection>
+
+          <StaggerGrid stagger={0.07} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CURATED_COLLECTIONS.map((col) => (
+              <StaggerItem key={col.title}>
+                <Link
+                  to={col.to}
+                  className="group relative block h-72 overflow-hidden rounded-2xl bg-slate-900 shadow-md sm:h-80"
+                >
+                  <img
+                    src={col.image}
+                    alt={col.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                    <h3 className="text-lg font-extrabold leading-snug">{col.title}</h3>
+                    <p className="mt-1 flex items-center gap-1 text-xs font-medium text-slate-200">
+                      <span>{col.places}</span>
+                      <span className="transition-transform duration-200 group-hover:translate-x-1">▸</span>
+                    </p>
+                  </div>
+                </Link>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* Browse by Category */}
+      <section id="categories" className="border-t border-slate-100 bg-white py-12">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <RevealSection className="mb-8 flex items-end justify-between">
             <div>
@@ -421,7 +427,8 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="bg-white py-12">
+      {/* Popular Dishes */}
+      <section className="border-t border-slate-100 bg-white py-12">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <RevealSection className="mb-8 flex items-end justify-between">
             <div>
@@ -450,6 +457,7 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Bottom Promotional Banner */}
       <section className="py-8 pb-16" ref={bannerRef}>
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <RevealSection y={26} className="relative overflow-hidden rounded-3xl border border-emerald-100/70 bg-[#eaf6ee] p-8 sm:p-14">
