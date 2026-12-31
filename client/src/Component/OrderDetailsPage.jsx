@@ -5,7 +5,7 @@ import { cancelOrder } from "../utils/ordersSlice";
 import { API_BASE_URL } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import UserContext from "./Usercontext";
-import { getSavedOrderPricing } from "../utils/orderPricing";
+import { getSavedOrderPricing, formatPortionLabel } from "../utils/orderPricing";
 import { useAppDialog } from "./AppDialog";
 import { readArrayStorage } from "../utils/storage";
 import { getOrderStatusMeta } from "./SharedUI";
@@ -353,7 +353,18 @@ const OrderDetailsPage = () => {
                           <span className={`h-2 w-2 rounded-full ${isVeg ? "bg-emerald-600" : "bg-rose-600"}`} />
                         </span>
 
-                        {item.image && (
+                        {item.image && (item.id || item._id ? (
+                          <Link to={`/restaurant/${item.id || item._id}`} className="shrink-0">
+                            <img
+                              src={item.image}
+                              alt={item.name || item.title}
+                              onError={(e) => {
+                                e.target.style.display = "none";
+                              }}
+                              className="h-11 w-11 rounded-lg border border-slate-200 bg-slate-100 object-cover transition hover:opacity-85"
+                            />
+                          </Link>
+                        ) : (
                           <img
                             src={item.image}
                             alt={item.name || item.title}
@@ -362,16 +373,25 @@ const OrderDetailsPage = () => {
                             }}
                             className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover"
                           />
-                        )}
+                        ))}
 
                         <div>
-                          <h4 className="text-sm font-semibold text-slate-800">{item.name || item.title}</h4>
+                          {item.id || item._id ? (
+                            <Link
+                              to={`/restaurant/${item.id || item._id}`}
+                              className="text-sm font-semibold text-slate-800 hover:text-emerald-700 transition"
+                            >
+                              {item.name || item.title}
+                            </Link>
+                          ) : (
+                            <h4 className="text-sm font-semibold text-slate-800">{item.name || item.title}</h4>
+                          )}
                           <div className="mt-0.5 flex items-center gap-2">
                             <p className="text-xs text-slate-400">
                               {qty} × ₹{price}
                             </p>
                             {item.portionSize && (
-                              <span className="text-xs text-emerald-700">{item.portionSize} Plate</span>
+                              <span className="text-xs text-emerald-700">{formatPortionLabel(item.portionSize, item)}</span>
                             )}
                             {isDelivered && (
                               <Link
