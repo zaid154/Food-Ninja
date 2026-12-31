@@ -1,68 +1,120 @@
-const toNum = (val, fallback = 0) => {
-  if (val === undefined || val === null || val === "") return fallback;
-  const n = Number(val);
-  return Number.isFinite(n) ? n : fallback;
+const toNumber = (value, fallback = 0) => {
+  if (value === undefined || value === null || value === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-const sumItems = (items = []) =>
-  items.reduce((sum, it) => sum + toNum(it.price ?? it.caloriesPerServing) * toNum(it.quantity ?? 1, 1), 0);
+const roundRupees = (amount) => Number(Math.max(0, amount).toFixed(2));
 
-export const calculateOrderPricing = ({ items = [], subtotal: givenSub, settings = {}, discount = 0 } = {}) => {
-  const itemCount = items.reduce((n, it) => n + toNum(it.quantity ?? 1, 1), 0);
-  const subtotal = givenSub === undefined ? sumItems(items) : toNum(givenSub);
-  const hasItems = itemCount > 0 || subtotal > 0;
-  const freeAt = toNum(settings.freeDeliveryThreshold, 499);
-  const isFreeDelivery = hasItems && subtotal >= freeAt;
-  const deliveryFee = hasItems ? (isFreeDelivery ? 0 : toNum(settings.deliveryFee, 30)) : 0;
-  const packagingFee = hasItems ? toNum(settings.packagingFee, 15) : 0;
-  const taxRate = toNum(settings.taxRate, 5);
+const calculateItemsSubtotal = (items = []) =>
+  items.reduce((sum, item) => {
+    const unitPrice = toNumber(item.price ?? item.caloriesPerServing);
+    const quantity = toNumber(item.quantity ?? 1, 1);
+    return sum + unitPrice * quantity;
+  }, 0);
+
+export const calculateOrderPricing = ({
+  items = [],
+  subtotal: customSubtotal,
+  settings = {},
+  discount = 0,
+} = {}) => {
+  const itemCount = items.reduce((count, item) => count + toNumber(item.quantity ?? 1, 1), 0);
+  const subtotal = customSubtotal === undefined ? calculateItemsSubtotal(items) : toNumber(customSubtotal);
+  const taxRate = toNumber(settings.taxRate, 5);
+
+  if (itemCount === 0 && subtotal === 0) {
+    return {
+      itemCount: 0,
+      subtotal: 0,
+      taxableAmount: 0,
+      deliveryFee: 0,
+      packagingFee: 0,
+      taxRate,
+      taxes: 0,
+      discountAmount: 0,
+      grandTotal: 0,
+      isFreeDelivery: false,
+    };
+  }
+
+  const freeDeliveryThreshold = toNumber(settings.freeDeliveryThreshold, 499);
+  const isFreeDelivery = subtotal >= freeDeliveryThreshold;
+  const deliveryFee = isFreeDelivery ? 0 : toNumber(settings.deliveryFee, 30);
+  const packagingFee = toNumber(settings.packagingFee, 15);
+
   const includeDeliveryInTax = settings.deliveryTaxable !== false;
-  const taxableAmount = hasItems ? subtotal + packagingFee + (includeDeliveryInTax ? deliveryFee : 0) : 0;
-  const taxes = hasItems ? Number(((taxableAmount * taxRate) / 100).toFixed(2)) : 0;
-  const totalBeforeDiscount = hasItems ? subtotal + packagingFee + deliveryFee + taxes : 0;
-  const discountAmount = hasItems ? Math.max(0, Math.min(toNum(discount), totalBeforeDiscount)) : 0;
-  const grandTotal = Number(Math.max(0, totalBeforeDiscount - discountAmount).toFixed(2));
+  const taxableAmount = subtotal + packagingFee + (includeDeliveryInTax ? deliveryFee : 0);
+  const taxes = roundRupees((taxableAmount * taxRate) / 100);
 
-  return { itemCount, subtotal, taxableAmount, deliveryFee, packagingFee, taxRate, taxes, discountAmount, grandTotal, isFreeDelivery };
+  const totalBeforeDiscount = subtotal + packagingFee + deliveryFee + taxes;
+  const discountAmount = Math.min(Math.max(0, toNumber(discount)), totalBeforeDiscount);
+  const grandTotal = roundRupees(totalBeforeDiscount - discountAmount);
+
+  return {
+    itemCount,
+    subtotal,
+    taxableAmount,
+    deliveryFee,
+    packagingFee,
+    taxRate,
+    taxes,
+    discountAmount,
+    grandTotal,
+    isFreeDelivery,
+  };
 };
 
 export const getSavedOrderPricing = (order = {}) => {
-  const subtotal = toNum(order.subtotal, sumItems(order.items));
-  const deliveryFee = toNum(order.deliveryFee, 30);
-  const hasCompleteBreakdown = [order.packagingFee, order.taxes, order.discount].every((v) => v !== undefined && v !== null);
-  const packagingFee = toNum(order.packagingFee);
-  const taxes = order.taxes == null ? Number((((subtotal + packagingFee + deliveryFee) * 0.05)).toFixed(2)) : toNum(order.taxes);
-  const discountAmount = toNum(order.discount);
-  const calcTotal = Number(Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount).toFixed(2));
-  const grandTotal = order.total == null ? calcTotal : toNum(order.total, calcTotal);
+  const subtotal = toNumber(order.subtotal, calculateItemsSubtotal(order.items));
+  const deliveryFee = toNumber(order.deliveryFee, 30);
+  const packagingFee = toNumber(order.packagingFee);
+  const discountAmount = toNumber(order.discount);
+
+  const hasCompleteBreakdown = [order.packagingFee, order.taxes, order.discount].every(
+    (field) => field !== undefined && field !== null
+  );
+
+  const taxes = order.taxes == null
+    ? roundRupees(((subtotal + packagingFee + deliveryFee) * 5) / 100)
+    : toNumber(order.taxes);
+
+  const calculatedTotal = roundRupees(subtotal + deliveryFee + packagingFee + taxes - discountAmount);
+  const grandTotal = order.total == null ? calculatedTotal : toNumber(order.total, calculatedTotal);
 
   return { subtotal, deliveryFee, packagingFee, taxes, discountAmount, grandTotal, hasCompleteBreakdown };
 };
 
 export const getPortionOptions = (dish = {}, { fullFirst = false } = {}) => {
   if (!dish?.hasPortions) return [];
+
   const labels = dish.portionLabels || {};
-  const list = [];
+  const options = [];
+
   if (Number(dish.quarterPrice) > 0) {
-    list.push({ value: "Quarter", label: labels.quarter || "Quarter Plate", price: Number(dish.quarterPrice) });
+    options.push({ value: "Quarter", label: labels.quarter || "Quarter Plate", price: Number(dish.quarterPrice) });
   }
   if (Number(dish.halfPrice) > 0) {
-    list.push({ value: "Half", label: labels.half || "Half Plate", price: Number(dish.halfPrice) });
+    options.push({ value: "Half", label: labels.half || "Half Plate", price: Number(dish.halfPrice) });
   }
-  list.push({ value: "Full", label: labels.full || "Full Plate", price: Number(dish.price) });
-  return fullFirst ? [...list].reverse() : list;
+  options.push({ value: "Full", label: labels.full || "Full Plate", price: Number(dish.price) });
+
+  return fullFirst ? [...options].reverse() : options;
 };
 
 export const formatPortionLabel = (portionSize, item = {}) => {
   if (!portionSize) return "";
   if (item?.portionLabel) return item.portionLabel;
+
   const key = String(portionSize).toLowerCase();
   if (item?.portionLabels?.[key]) return item.portionLabels[key];
+
   return ["Full", "Half", "Quarter"].includes(portionSize) ? `${portionSize} Plate` : portionSize;
 };
 
 export const getNutritionMultiplier = (dish = {}, portionKey = "") => {
   if (!dish?.hasPortions || !portionKey) return 1;
+
   const halfLabel = dish.portionLabels?.half || "";
   if (halfLabel === "1 Roll (Single)") {
     return portionKey === "Full" ? 2 : 1;
@@ -72,6 +124,7 @@ export const getNutritionMultiplier = (dish = {}, portionKey = "") => {
     if (portionKey === "Quarter") return 0.72;
     return 1;
   }
+
   if (portionKey === "Half") return 0.65;
   if (portionKey === "Quarter") return 0.4;
   return 1;
