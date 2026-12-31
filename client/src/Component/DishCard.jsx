@@ -161,11 +161,11 @@ const DishCard = ({ data }) => {
               {heartBurst && (
                 <m.span
                   aria-hidden="true"
-                  initial={{ scale: 0.7, opacity: 0.75 }}
-                  animate={{ scale: 1.9, opacity: 0 }}
+                  initial={{ scale: 0.75, opacity: 0.9 }}
+                  animate={{ scale: 2.1, opacity: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.42, ease: FN_EASE }}
-                  className="pointer-events-none absolute inset-0 rounded-full border-2 border-rose-400"
+                  transition={{ duration: 0.55, ease: FN_EASE }}
+                  className="pointer-events-none absolute inset-0 rounded-full border-2 border-rose-500 bg-rose-400/25"
                 />
               )}
             </AnimatePresence>
