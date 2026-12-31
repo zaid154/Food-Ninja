@@ -15,7 +15,7 @@ const QUICK_PAUSE_NOTICES = [
   "Special Event / Private Catering",
 ];
 
-// Sample two-item order shown inside the invoice/KOT live preview modal.
+// Sample order shown inside the invoice/KOT preview modal.
 const PREVIEW_ITEMS = [
   { name: "Butter Chicken", portionSize: "Full Plate", quantity: 1, price: 850 },
   { name: "Paneer Tikka Masala", portionSize: "Half Plate", quantity: 2, price: 320 },
@@ -54,7 +54,7 @@ const toMinutes = (time) => {
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 };
 
-// Mirrors the backend daytime/overnight schedule check for live preview.
+// Check whether current IST time falls inside kitchen hours.
 const isWithinSchedule = (openStr, closeStr) => {
   const open = toMinutes(openStr);
   const close = toMinutes(closeStr);

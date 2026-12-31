@@ -13,12 +13,60 @@ import DishHero from "./dish/Hero";
 import DishTabs from "./dish/Tabs";
 import DishReviewsSection from "./dish/ReviewsSection";
 
-const DEFAULT_ELIG = { checking: true, eligible: false, reason: "not_logged_in", message: "", orderId: null };
+const DEFAULT_ELIGIBILITY = {
+  checking: true,
+  eligible: false,
+  reason: "not_logged_in",
+  message: "",
+  orderId: null,
+};
 
 const toList = (val, sep = /[,;\n|]+|\s{2,}/) =>
   (Array.isArray(val) ? val : String(val || "").split(sep))
-    .map((s) => String(s || "").trim())
+    .map((item) => String(item || "").trim())
     .filter(Boolean);
+
+const getRatingSummary = (reviews, dish) => {
+  const reviewCount = reviews.length;
+  const baseCount = Number(dish.reviewCount) || 0;
+
+  let avg = null;
+  if (reviewCount > 0) {
+    avg = reviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount;
+  } else if (Number(dish.rating) > 0) {
+    avg = Number(dish.rating);
+  }
+
+  let ratingLabel = "No reviews yet";
+  if (reviewCount > 0) {
+    ratingLabel = `${reviewCount} verified ${reviewCount === 1 ? "review" : "reviews"}`;
+  } else if (baseCount > 0) {
+    ratingLabel = `${baseCount} ratings`;
+  }
+
+  return {
+    reviewCount,
+    baseCount,
+    hasRating: avg !== null,
+    displayRating: avg !== null ? avg.toFixed(1) : "New",
+    ratingLabel,
+  };
+};
+
+const buildFallbackHighlights = (dish, isVeg, prepTime, portions) => {
+  const cuisinePart = dish.cuisine ? `${dish.cuisine} ` : "";
+  const categoryPart = dish.category ? `${dish.category} ` : "";
+  const portionLine = portions.length
+    ? `Available in ${portions.map((option) => option.label).join(", ")}`
+    : "Packed in sealed food-grade containers";
+
+  return [
+    `Freshly cooked ${cuisinePart}${categoryPart}dish`,
+    `Prepared in the ${isVeg ? "Vegetarian" : "Non-Vegetarian"} section of our kitchen`,
+    `Estimated prep & delivery time: ${prepTime}`,
+    dish.servingInfo || portionLine,
+  ];
+};
 
 const DishSkeleton = () => (
   <div aria-busy="true" aria-label="Loading dish" className="min-h-[75vh] bg-white px-4 py-8 sm:px-6">
@@ -42,17 +90,17 @@ const DishPage = () => {
   const { user } = useContext(UserContext);
   const { showToast } = useToast();
 
-  const [tab, setTab] = useState("description");
+  const [activeTab, setActiveTab] = useState("description");
   const [portion, setPortion] = useState("Full");
   const [reviews, setReviews] = useState([]);
   const [formOpen, setFormOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
-  const [okMsg, setOkMsg] = useState("");
-  const [err, setErr] = useState("");
+  const [reviewSuccess, setReviewSuccess] = useState("");
+  const [reviewError, setReviewError] = useState("");
   const [dishState, setDishState] = useState({ id: null, dish: null, loading: true });
-  const [elig, setElig] = useState(DEFAULT_ELIG);
+  const [reviewEligibility, setReviewEligibility] = useState(DEFAULT_ELIGIBILITY);
 
   const savedUser = getStoredUser() || {};
   const rawName = user?.name || savedUser.name || "Customer";
@@ -68,12 +116,12 @@ const DishPage = () => {
     const ctrl = new AbortController();
 
     setPortion("Full");
-    setTab("description");
+    setActiveTab("description");
     setFormOpen(false);
     setReviews([]);
-    setErr("");
-    setOkMsg("");
-    setElig(DEFAULT_ELIG);
+    setReviewError("");
+    setReviewSuccess("");
+    setReviewEligibility(DEFAULT_ELIGIBILITY);
     setDishState({ id: reqId, dish: null, loading: true });
 
     if (!id) {
@@ -112,31 +160,57 @@ const DishPage = () => {
 
   useEffect(() => {
     if (!dish?.id) return undefined;
-    let dead = false;
-    const stop = () => dead;
-    loadReviews(stop);
+    let isCancelled = false;
+    const isStopped = () => isCancelled;
+    loadReviews(isStopped);
 
-    const checkElig = async () => {
+    const checkEligibility = async () => {
       if (!email && !getAuthToken()) {
-        if (!dead) setElig({ ...DEFAULT_ELIG, checking: false, message: "Log in with your registered email to check review eligibility." });
+        if (!isCancelled) {
+          setReviewEligibility({
+            ...DEFAULT_ELIGIBILITY,
+            checking: false,
+            message: "Log in with your registered email to check review eligibility.",
+          });
+        }
         return;
       }
       try {
         const res = await authFetch(`${API_BASE_URL}/recipes/${dish.id}/review-eligibility`);
         const data = res.ok ? await res.json() : null;
-        if (dead) return;
+        if (isCancelled) return;
         if (data?.success) {
-          setElig({ checking: false, eligible: data.eligible, reason: data.reason || (data.eligible ? "" : "not_ordered"), message: data.message, orderId: data.orderId || null });
+          setReviewEligibility({
+            checking: false,
+            eligible: data.eligible,
+            reason: data.reason || (data.eligible ? "" : "not_ordered"),
+            message: data.message,
+            orderId: data.orderId || null,
+          });
         } else {
-          setElig({ checking: false, eligible: false, reason: "not_ordered", message: "Only verified customers who have ordered and received this dish can write a review.", orderId: null });
+          setReviewEligibility({
+            checking: false,
+            eligible: false,
+            reason: "not_ordered",
+            message: "Only verified customers who have ordered and received this dish can write a review.",
+            orderId: null,
+          });
         }
       } catch {
-        if (!dead) setElig({ checking: false, eligible: false, reason: "error", message: "Only verified buyers with a delivered order can write a review.", orderId: null });
+        if (!isCancelled) {
+          setReviewEligibility({
+            checking: false,
+            eligible: false,
+            reason: "error",
+            message: "Only verified buyers with a delivered order can write a review.",
+            orderId: null,
+          });
+        }
       }
     };
 
-    checkElig();
-    return () => { dead = true; };
+    checkEligibility();
+    return () => { isCancelled = true; };
   }, [dish?.id, email]);
 
   if (!dish) {
@@ -162,21 +236,13 @@ const DishPage = () => {
   const isVeg = dish.dietary !== "Non-Veg" && dish.isVeg !== false;
   const prepTime = dish.deliveryTime || "25–35 mins";
 
-  const reviewCount = reviews.length;
-  const baseCount = Number(dish.reviewCount) || 0;
-  const avg = reviewCount > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviewCount : Number(dish.rating) > 0 ? Number(dish.rating) : null;
-  const hasRating = avg !== null;
-  const displayRating = hasRating ? avg.toFixed(1) : "New";
-  const ratingLabel = reviewCount > 0 ? `${reviewCount} verified ${reviewCount === 1 ? "review" : "reviews"}` : baseCount > 0 ? `${baseCount} ratings` : "No reviews yet";
+  const { reviewCount, baseCount, hasRating, displayRating, ratingLabel } = getRatingSummary(reviews, dish);
 
-  const ingredients = dish.ingredients ? toList(dish.ingredients) : ["Fresh vegetables and herbs", "House spice blend", "Cooking oil"];
+  const ingredients = dish.ingredients
+    ? toList(dish.ingredients)
+    : ["Fresh vegetables and herbs", "House spice blend", "Cooking oil"];
   const features = toList(dish.keyFeatures, /[\n,]+/);
-  const highlights = features.length ? features : [
-    `Freshly cooked ${dish.cuisine ? `${dish.cuisine} ` : ""}${dish.category ? `${dish.category} ` : ""}dish`,
-    `Prepared in the ${isVeg ? "Vegetarian" : "Non-Vegetarian"} section of our kitchen`,
-    `Estimated prep & delivery time: ${prepTime}`,
-    dish.servingInfo || (portions.length ? `Available in ${portions.map((o) => o.label).join(", ")}` : "Packed in sealed food-grade containers"),
-  ];
+  const highlights = features.length ? features : buildFallbackHighlights(dish, isVeg, prepTime, portions);
   const nutritionScale = getNutritionMultiplier(dish, portionKey);
   const nutrition = [
     { label: "Energy", value: dish.caloriesPerServing, unit: "kcal" },
@@ -216,9 +282,9 @@ const DishPage = () => {
 
   const postReview = async (e) => {
     e.preventDefault();
-    setErr("");
-    setOkMsg("");
-    if (!comment.trim()) return setErr("Please enter your review comment.");
+    setReviewError("");
+    setReviewSuccess("");
+    if (!comment.trim()) return setReviewError("Please enter your review comment.");
     try {
       setSaving(true);
       const res = await authFetch(`${API_BASE_URL}/recipes/${dish.id}/reviews`, {
@@ -227,14 +293,14 @@ const DishPage = () => {
         body: JSON.stringify({ rating, comment: comment.trim() }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) return setErr(data.message || "Failed to submit review.");
-      setOkMsg("Thank you! Your verified review has been submitted.");
+      if (!res.ok || !data.success) return setReviewError(data.message || "Failed to submit review.");
+      setReviewSuccess("Thank you! Your verified review has been submitted.");
       setComment("");
       if (data.review) setReviews((prev) => [data.review, ...prev]);
       else loadReviews();
-      setTimeout(() => { setFormOpen(false); setOkMsg(""); }, 2000);
+      setTimeout(() => { setFormOpen(false); setReviewSuccess(""); }, 2000);
     } catch {
-      setErr("Failed to submit review. Please try again.");
+      setReviewError("Failed to submit review. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -261,27 +327,65 @@ const DishPage = () => {
         </nav>
 
         <DishHero
-          product={dish} mainDishImg={img} isVegDish={isVeg} isLiked={isLiked} onLike={toggleLike}
-          displayRating={displayRating} hasNumericRating={hasRating} ratingCountLabel={ratingLabel} prepTimeText={prepTime}
-          portionOptions={portions} portionKey={portionKey} selectedPortionOption={activePortion} onSelectPortion={setPortion}
-          price={price} cartQty={cartQty} onAddToCart={addItem} onRemoveFromCart={removeItem}
+          product={dish}
+          mainDishImg={img}
+          isVegDish={isVeg}
+          isLiked={isLiked}
+          onLike={toggleLike}
+          displayRating={displayRating}
+          hasNumericRating={hasRating}
+          ratingCountLabel={ratingLabel}
+          prepTimeText={prepTime}
+          portionOptions={portions}
+          portionKey={portionKey}
+          selectedPortionOption={activePortion}
+          onSelectPortion={setPortion}
+          price={price}
+          cartQty={cartQty}
+          onAddToCart={addItem}
+          onRemoveFromCart={removeItem}
         />
 
         <DishTabs
-          activeTab={tab} onTabChange={setTab} writtenReviewCount={reviewCount} highlightItems={highlights}
-          nutritionRows={nutrition} nutritionScope={nutritionScope} dishSpecsRows={specs} ingredientsList={ingredients} displayRating={displayRating}
-          ratingCountLabel={ratingLabel} eligibilityEligible={elig.eligible}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          writtenReviewCount={reviewCount}
+          highlightItems={highlights}
+          nutritionRows={nutrition}
+          nutritionScope={nutritionScope}
+          dishSpecsRows={specs}
+          ingredientsList={ingredients}
+          displayRating={displayRating}
+          ratingCountLabel={ratingLabel}
+          eligibilityEligible={reviewEligibility.eligible}
           onScrollToReviews={() => document.getElementById("customer-reviews")?.scrollIntoView?.({ behavior: "smooth" })}
         />
 
         <DishReviewsSection
-          product={dish} mainDishImg={img} displayRating={displayRating} hasNumericRating={hasRating}
-          ratingCountLabel={ratingLabel} writtenReviewCount={reviewCount} historicalRatingCount={baseCount}
-          eligibility={elig} displayName={displayName} price={price} reviews={reviews}
-          showReviewForm={formOpen} setShowReviewForm={setFormOpen} reviewRating={rating} setReviewRating={setRating}
-          reviewComment={comment} setReviewComment={setComment} submittingReview={saving}
-          reviewSuccess={okMsg} setReviewSuccess={setOkMsg} reviewError={err} setReviewError={setErr}
-          onSubmitReview={postReview} onAddToCart={addItem}
+          product={dish}
+          mainDishImg={img}
+          displayRating={displayRating}
+          hasNumericRating={hasRating}
+          ratingCountLabel={ratingLabel}
+          writtenReviewCount={reviewCount}
+          historicalRatingCount={baseCount}
+          eligibility={reviewEligibility}
+          displayName={displayName}
+          price={price}
+          reviews={reviews}
+          showReviewForm={formOpen}
+          setShowReviewForm={setFormOpen}
+          reviewRating={rating}
+          setReviewRating={setRating}
+          reviewComment={comment}
+          setReviewComment={setComment}
+          submittingReview={saving}
+          reviewSuccess={reviewSuccess}
+          setReviewSuccess={setReviewSuccess}
+          reviewError={reviewError}
+          setReviewError={setReviewError}
+          onSubmitReview={postReview}
+          onAddToCart={addItem}
         />
 
         <RevealSection y={16} duration={0.45} className="rounded-2xl bg-[#ebf7eb] border border-emerald-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

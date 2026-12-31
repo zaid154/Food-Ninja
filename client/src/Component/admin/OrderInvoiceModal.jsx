@@ -64,6 +64,22 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
   const isDemoPayment = String(order.paymentMethod || "").toLowerCase().includes("demo")
     || String(order.razorpayPaymentId || "").startsWith("pay_demo_");
 
+  const getPaymentBadgeText = () => {
+    if (isCod) return `COD: COLLECT ₹${grandTotal}`;
+    if (isDemoPayment) return "DEMO / TEST PAYMENT";
+    return "PAID ONLINE (₹0 DUE)";
+  };
+
+  const getCollectionBanner = () => {
+    if (isCod) return `★ CASH TO COLLECT: ₹${grandTotal} ★`;
+    if (isDemoPayment) return `✓ DEMO / TEST PAYMENT — ₹${grandTotal}`;
+    return "✓ PAID ONLINE — ₹0 TO COLLECT";
+  };
+
+  const paymentBadgeText = getPaymentBadgeText();
+  const collectionBannerText = getCollectionBanner();
+  const modeBadgeText = printMode === "kot" ? "KITCHEN COPY" : paymentBadgeText;
+
   const handlePrint = () => {
     const resName = escapeHtml((settings.restaurantName || "FOOD NINJA").toUpperCase());
     const safeOrderId = escapeHtml(order.id);
@@ -85,8 +101,8 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
       const kotItems = items.map((item) => {
         const qty = Number(item.quantity || 1);
         const safeItemName = escapeHtml(item.name || item.title);
-        const safePortion = item.portionSize ? escapeHtml(item.portionSize) : "";
-        return `<tr><td>${safeItemName}${safePortion ? `<br><small>${safePortion} Plate</small>` : ""}</td><td class="qty">${qty}</td></tr>`;
+        const safePortion = item.portionSize ? escapeHtml(formatPortionLabel(item.portionSize, item)) : "";
+        return `<tr><td>${safeItemName}${safePortion ? `<br><small>${safePortion}</small>` : ""}</td><td class="qty">${qty}</td></tr>`;
       }).join("");
 
       return printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>KOT_${safeOrderId}</title><style>
@@ -131,7 +147,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
         <div class="row"><span class="font-bold">ORDER ID: #${safeOrderId}</span><span>${billDate}</span></div>
         <div class="row" style="margin-top:3px;align-items:center;">
           <span>TYPE: HOME DELIVERY</span>
-          <span style="border:1.5px solid #000;padding:1px 6px;font-weight:bold;font-size:10px;">${isCod ? `COD: COLLECT ₹${grandTotal}` : (isDemoPayment ? "DEMO / TEST PAYMENT" : "PAID ONLINE (₹0 DUE)")}</span>
+          <span style="border:1.5px solid #000;padding:1px 6px;font-weight:bold;font-size:10px;">${paymentBadgeText}</span>
         </div>
         <div class="divider"></div>
         <div><span class="font-bold">CUSTOMER:</span> ${safeCustomer}</div>
@@ -158,7 +174,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
         <div class="double-divider"></div>
       </div>
       <div style="border:1.5px solid #000;padding:5px 6px;margin:6px 0;text-align:center;">
-        <div style="font-size:12px;font-weight:900;">${isCod ? `★ CASH TO COLLECT: ₹${grandTotal} ★` : (isDemoPayment ? `✓ DEMO / TEST PAYMENT — ₹${grandTotal}` : "✓ PAID ONLINE — ₹0 TO COLLECT")}</div>
+        <div style="font-size:12px;font-weight:900;">${collectionBannerText}</div>
         <div style="font-size:8.5px;font-weight:bold;margin-top:2px;">${isCod ? "RIDER: Collect exact cash from customer before food handover" : "RIDER: Order prepaid online. Do NOT collect cash from customer"}</div>
       </div>
       <div class="row" style="font-size:9px;margin-top:6px;padding-top:4px;border-top:1px dashed #000;"><span>Rider: ___________</span><span>Customer: ___________</span></div>
@@ -209,7 +225,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
             <div className="flex justify-between items-center text-[10px]">
               <span className="text-slate-500 font-bold">TYPE: HOME DELIVERY</span>
               <span className="rounded-sm bg-white text-black font-black px-2 py-0.5 border border-slate-500 text-[10px] tracking-wide">
-                {printMode === "kot" ? "KITCHEN COPY" : isCod ? `COD: COLLECT ₹${grandTotal}` : (isDemoPayment ? "DEMO / TEST PAYMENT" : "PAID ONLINE (₹0 DUE)")}
+                {modeBadgeText}
               </span>
             </div>
             <div className="pt-1.5 border-t border-slate-100 text-[10.5px] leading-snug">
@@ -281,7 +297,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
             <>
               <div className="mt-2.5 p-2 rounded-lg border-2 text-center border-slate-800 bg-white text-black">
                 <p className="text-xs font-black tracking-wide">
-                  {isCod ? `★ CASH TO COLLECT: ₹${grandTotal} ★` : (isDemoPayment ? `✓ DEMO / TEST PAYMENT — ₹${grandTotal}` : "✓ PAID ONLINE — ₹0 TO COLLECT")}
+                  {collectionBannerText}
                 </p>
                 <p className="text-[9.5px] font-semibold mt-0.5 text-slate-700">
                   {isCod ? "Rider Note: Collect exact cash from customer upon food handover" : "Rider Note: Order is prepaid online. Do NOT collect any cash"}

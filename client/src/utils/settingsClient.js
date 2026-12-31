@@ -15,7 +15,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("store_settings_updated", reset);
 }
 
-// Coalesces simultaneous mount/poll calls to /api/settings across Header, Footer, and pages
+// Share one in-flight request across components.
 export const fetchStoreSettings = async ({ force = false } = {}) => {
   if (typeof fetch === "undefined") return null;
   if (!force && cache && Date.now() < exp) return cache;

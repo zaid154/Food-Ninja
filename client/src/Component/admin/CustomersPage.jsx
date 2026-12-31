@@ -210,7 +210,7 @@ const AdminCustomersPage = (props) => {
                           disabled={updatingUserId === u._id}
                           className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition disabled:cursor-wait disabled:opacity-60 ${u.isBlocked ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"}`}
                         >
-                          {updatingUserId === u._id ? "Saving..." : u.isBlocked ? "Unblock" : "Block"}
+                          {updatingUserId === u._id ? "Saving..." : (u.isBlocked ? "Unblock" : "Block")}
                         </button>
                       )}
                       </div>
