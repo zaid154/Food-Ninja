@@ -28,7 +28,8 @@ const OrdersPage = () => {
                 setOrders([]);
                 return;
             }
-            const res = await authFetch(`${API_BASE_URL}/orders`);
+            const query = user.email ? `?email=${encodeURIComponent(user.email)}` : "";
+            const res = await authFetch(`${API_BASE_URL}/orders${query}`);
             const data = await res.json().catch(() => ({}));
             if (res.ok && Array.isArray(data.orders)) {
                 setOrders(data.orders);
