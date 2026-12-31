@@ -16,11 +16,12 @@ export const calculateOrderPricing = ({ items = [], subtotal: givenSub, settings
   const deliveryFee = hasItems ? (isFreeDelivery ? 0 : toNum(settings.deliveryFee, 30)) : 0;
   const packagingFee = hasItems ? toNum(settings.packagingFee, 15) : 0;
   const taxRate = toNum(settings.taxRate, 5);
-  const taxes = hasItems ? Number(((subtotal * taxRate) / 100).toFixed(2)) : 0;
-  const discountAmount = hasItems ? Math.max(0, Math.min(toNum(discount), subtotal + deliveryFee + packagingFee + taxes)) : 0;
-  const grandTotal = Number(Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount).toFixed(2));
+  const taxableAmount = hasItems ? subtotal + packagingFee : 0;
+  const taxes = hasItems ? Number(((taxableAmount * taxRate) / 100).toFixed(2)) : 0;
+  const discountAmount = hasItems ? Math.max(0, Math.min(toNum(discount), taxableAmount + deliveryFee + taxes)) : 0;
+  const grandTotal = Number(Math.max(0, taxableAmount + taxes + deliveryFee - discountAmount).toFixed(2));
 
-  return { itemCount, subtotal, deliveryFee, packagingFee, taxRate, taxes, discountAmount, grandTotal, isFreeDelivery };
+  return { itemCount, subtotal, taxableAmount, deliveryFee, packagingFee, taxRate, taxes, discountAmount, grandTotal, isFreeDelivery };
 };
 
 export const getSavedOrderPricing = (order = {}) => {
@@ -28,7 +29,7 @@ export const getSavedOrderPricing = (order = {}) => {
   const deliveryFee = toNum(order.deliveryFee, 30);
   const hasCompleteBreakdown = [order.packagingFee, order.taxes, order.discount].every((v) => v !== undefined && v !== null);
   const packagingFee = toNum(order.packagingFee);
-  const taxes = order.taxes == null ? Number((subtotal * 0.05).toFixed(2)) : toNum(order.taxes);
+  const taxes = order.taxes == null ? Number((((subtotal + packagingFee) * 0.05)).toFixed(2)) : toNum(order.taxes);
   const discountAmount = toNum(order.discount);
   const calcTotal = Number(Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount).toFixed(2));
   const grandTotal = order.total == null ? calcTotal : toNum(order.total, calcTotal);

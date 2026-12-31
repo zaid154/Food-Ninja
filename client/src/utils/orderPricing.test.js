@@ -10,11 +10,12 @@ describe("calculateOrderPricing", () => {
     expect(result).toMatchObject({
       itemCount: 3,
       subtotal: 1000,
+      taxableAmount: 1015,
       deliveryFee: 0,
       packagingFee: 15,
-      taxes: 50,
+      taxes: 50.75,
       discountAmount: 0,
-      grandTotal: 1065,
+      grandTotal: 1065.75,
       isFreeDelivery: true,
     });
   });
@@ -27,27 +28,29 @@ describe("calculateOrderPricing", () => {
 
     expect(result).toMatchObject({
       subtotal: 200,
+      taxableAmount: 215,
       deliveryFee: 60,
       packagingFee: 15,
-      taxes: 10,
+      taxes: 10.75,
       discountAmount: 0,
-      grandTotal: 285,
+      grandTotal: 285.75,
       isFreeDelivery: false,
     });
   });
 
-  test("returns exact paise for fractional GST without rounding up", () => {
+  test("calculates 5% GST on items total plus packaging fee with exact paise", () => {
     const result = calculateOrderPricing({
-      items: [{ price: 1710, quantity: 1 }],
+      items: [{ price: 2960, quantity: 1 }],
       settings: { freeDeliveryThreshold: 499, deliveryFee: 30, packagingFee: 15, taxRate: 5 },
     });
 
     expect(result).toMatchObject({
-      subtotal: 1710,
+      subtotal: 2960,
+      taxableAmount: 2975,
       deliveryFee: 0,
       packagingFee: 15,
-      taxes: 85.5,
-      grandTotal: 1810.5,
+      taxes: 148.75,
+      grandTotal: 3123.75,
     });
   });
 

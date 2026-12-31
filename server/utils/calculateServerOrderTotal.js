@@ -123,9 +123,10 @@ const computeOrderFees = (subtotal, settings) => {
   const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : toFiniteNonNegative(settings.deliveryFee, 30);
   const packagingFee = toFiniteNonNegative(settings.packagingFee, 15);
   const taxRate = Math.min(30, toFiniteNonNegative(settings.taxRate, 5));
-  const taxes = Number(((subtotal * taxRate) / 100).toFixed(2));
+  const taxableAmount = subtotal + packagingFee;
+  const taxes = Number(((taxableAmount * taxRate) / 100).toFixed(2));
   const discount = 0; // Server-enforced; no client discounts accepted
-  const total = Number(Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discount).toFixed(2));
+  const total = Number(Math.max(0, taxableAmount + taxes + deliveryFee - discount).toFixed(2));
 
   return { deliveryFee, packagingFee, taxRate, taxes, discount, total };
 };
