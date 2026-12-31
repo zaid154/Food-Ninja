@@ -57,3 +57,19 @@ export const formatPortionLabel = (portionSize, item = {}) => {
   if (item?.portionLabels?.[key]) return item.portionLabels[key];
   return ["Full", "Half", "Quarter"].includes(portionSize) ? `${portionSize} Plate` : portionSize;
 };
+
+export const getNutritionMultiplier = (dish = {}, portionKey = "") => {
+  if (!dish?.hasPortions || !portionKey) return 1;
+  const halfLabel = dish.portionLabels?.half || "";
+  if (halfLabel === "1 Roll (Single)") {
+    return portionKey === "Full" ? 2 : 1;
+  }
+  if (halfLabel === 'Medium (10")') {
+    if (portionKey === "Full") return 1.35;
+    if (portionKey === "Quarter") return 0.72;
+    return 1;
+  }
+  if (portionKey === "Half") return 0.65;
+  if (portionKey === "Quarter") return 0.4;
+  return 1;
+};

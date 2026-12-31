@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
 import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
-import { getPortionOptions } from "../utils/orderPricing";
+import { getPortionOptions, getNutritionMultiplier } from "../utils/orderPricing";
 import { authFetch, getAuthToken, getStoredUser } from "../utils/authClient";
 import UserContext from "./Usercontext";
 import { RevealSection } from "./MotionPrimitives";
@@ -177,12 +177,16 @@ const DishPage = () => {
     `Estimated prep & delivery time: ${prepTime}`,
     dish.servingInfo || (portions.length ? `Available in ${portions.map((o) => o.label).join(", ")}` : "Packed in sealed food-grade containers"),
   ];
+  const nutritionScale = getNutritionMultiplier(dish, portionKey);
   const nutrition = [
     { label: "Energy", value: dish.caloriesPerServing, unit: "kcal" },
     { label: "Protein", value: dish.proteinGrams, unit: "g" },
     { label: "Carbs", value: dish.carbsGrams, unit: "g" },
     { label: "Fat", value: dish.fatGrams, unit: "g" },
-  ].filter((n) => n.value !== null && n.value !== undefined && n.value !== "" && Number.isFinite(Number(n.value)));
+  ]
+    .filter((n) => n.value !== null && n.value !== undefined && n.value !== "" && Number.isFinite(Number(n.value)))
+    .map((n) => ({ ...n, value: Math.max(1, Math.round(Number(n.value) * nutritionScale)) }));
+  const nutritionScope = dish.hasPortions ? activePortion?.label || "Full Plate" : "Per Serving";
   const specs = [
     ...(dish.servingInfo ? [{ label: "Serving Size", val: dish.servingInfo }] : []),
     ...(dish.cuisine ? [{ label: "Cuisine", val: dish.cuisine }] : []),
@@ -265,7 +269,7 @@ const DishPage = () => {
 
         <DishTabs
           activeTab={tab} onTabChange={setTab} writtenReviewCount={reviewCount} highlightItems={highlights}
-          nutritionRows={nutrition} dishSpecsRows={specs} ingredientsList={ingredients} displayRating={displayRating}
+          nutritionRows={nutrition} nutritionScope={nutritionScope} dishSpecsRows={specs} ingredientsList={ingredients} displayRating={displayRating}
           ratingCountLabel={ratingLabel} eligibilityEligible={elig.eligible}
           onScrollToReviews={() => document.getElementById("customer-reviews")?.scrollIntoView?.({ behavior: "smooth" })}
         />

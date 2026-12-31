@@ -6,6 +6,7 @@ const DishTabs = ({
   writtenReviewCount,
   highlightItems,
   nutritionRows,
+  nutritionScope,
   dishSpecsRows,
   ingredientsList,
   displayRating,
@@ -68,9 +69,16 @@ const DishTabs = ({
             </div>
 
             <div className="h-full rounded-xl border border-slate-200 bg-[#fbfcfc] p-4">
-              <h3 className="text-sm font-black text-slate-900 mb-2">
-                {nutritionRows.length > 0 ? "Nutrition & Kitchen Details" : "Kitchen Details"}
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-sm font-black text-slate-900">
+                  {nutritionRows.length > 0 ? "Nutrition & Kitchen Details" : "Kitchen Details"}
+                </h3>
+                {nutritionRows.length > 0 && nutritionScope && (
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    {nutritionScope}
+                  </span>
+                )}
+              </div>
               <div className="text-xs divide-y divide-slate-100">
                 {[
                   ...nutritionRows.map(({ label, value, unit }) => ({ label, val: `${value} ${unit}`, tabular: true })),
