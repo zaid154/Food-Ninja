@@ -5,10 +5,11 @@ import { getClosedStoreNotice } from "../utils/storeNotices";
 import { calculateOrderPricing, formatPortionLabel } from "../utils/orderPricing";
 import { DEFAULT_DISH_IMAGE, LOGO } from "../utils/Constants";
 import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
-import { VegBadge, useStoreSettings } from "./SharedUI";
+import { VegBadge, InlineSpinner, useStoreSettings } from "./SharedUI";
 
 const CartPage = () => {
   const cartItems = useSelector((store) => store.cart.item);
+  const cartLoading = useSelector((store) => store.cart.loading);
   const dispatch = useDispatch();
 
   const [settings] = useStoreSettings(
@@ -40,6 +41,18 @@ const CartPage = () => {
   const isStoreClosed = settings.isEffectiveOpen === false || settings.restaurantOpen === false;
   const belowMin = totalAmount < (settings.minOrderValue || 0);
   const canCheckout = !isStoreClosed && !belowMin;
+
+  if (cartLoading && totalItems === 0) {
+    return (
+      <section className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <InlineSpinner className="mx-auto h-7 w-7 border-2 border-emerald-200 border-t-emerald-600" />
+          <p className="mt-3 text-sm font-bold text-slate-800">Loading your cart...</p>
+          <p className="mt-1 text-xs text-slate-500">Syncing your saved dishes.</p>
+        </div>
+      </section>
+    );
+  }
 
   if (totalItems === 0) {
     return (

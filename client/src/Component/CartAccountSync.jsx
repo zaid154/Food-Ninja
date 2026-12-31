@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { API_BASE_URL } from "../utils/Constants";
 import { authFetch, getAuthToken } from "../utils/authClient";
-import { replaceCart } from "../utils/cartSlice";
+import { replaceCart, setCartLoading } from "../utils/cartSlice";
 import { readArrayStorage, removeStorage } from "../utils/storage";
 
 const mergeCartItems = (serverItems, guestItems) => {
@@ -39,15 +39,20 @@ const CartAccountSync = ({ user }) => {
   useEffect(() => {
     if (!userId || !getAuthToken()) {
       syncedUserIdRef.current = null;
+      dispatch(setCartLoading(false));
       return;
     }
 
     let isCancelled = false;
+    dispatch(setCartLoading(true));
     const loadAccountCart = async () => {
       try {
         const res = await authFetch(`${API_BASE_URL}/users/cart`);
         const data = res.ok ? await res.json() : null;
-        if (isCancelled || !data?.success) return;
+        if (isCancelled || !data?.success) {
+          if (!isCancelled) dispatch(setCartLoading(false));
+          return;
+        }
 
         const serverItems = Array.isArray(data.items) ? data.items : [];
         const guestItems = readArrayStorage("cart");
@@ -67,6 +72,7 @@ const CartAccountSync = ({ user }) => {
         dispatch(replaceCart(finalItems));
       } catch {
         syncedUserIdRef.current = userId;
+        if (!isCancelled) dispatch(setCartLoading(false));
       }
     };
 

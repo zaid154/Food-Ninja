@@ -8,6 +8,7 @@ const cartSlice = createSlice({
   name: "cart",
   initialState: {
     item: readStorage("loggedUser", null) ? [] : readArrayStorage("cart"),
+    loading: Boolean(readStorage("loggedUser", null)),
   },
   reducers: {
     addCart: (state, action) => {
@@ -35,9 +36,13 @@ const cartSlice = createSlice({
     },
     replaceCart: (state, action) => {
       state.item = Array.isArray(action.payload) ? action.payload : [];
+      state.loading = false;
+    },
+    setCartLoading: (state, action) => {
+      state.loading = Boolean(action.payload);
     },
   },
 });
 
-export const { addCart, removeCart, clearCart, replaceCart } = cartSlice.actions;
+export const { addCart, removeCart, clearCart, replaceCart, setCartLoading } = cartSlice.actions;
 export default cartSlice.reducer;
