@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { DEFAULT_DISH_IMAGE } from "../../utils/Constants";
+import { formatPortionLabel } from "../../utils/orderPricing";
 import { VegBadge } from "../SharedUI";
 import OrderInvoiceModal from "./OrderInvoiceModal";
 
@@ -283,7 +284,7 @@ const AdminOrdersPage = (props) => {
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                                 {it.portionSize && (
                                   <span className="inline-flex items-center rounded border border-amber-200 bg-amber-50 px-1.5 py-0.2 text-[9px] font-bold text-amber-800">
-                                    {it.portionSize.includes("Plate") ? it.portionSize : `${it.portionSize} Plate`}
+                                    {formatPortionLabel(it.portionSize, it)}
                                   </span>
                                 )}
                                 <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 rounded">

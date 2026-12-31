@@ -22,6 +22,11 @@ const recipeSchema = new mongoose.Schema(
     hasPortions: { type: Boolean, default: false },
     halfPrice: { type: Number, default: 0 },
     quarterPrice: { type: Number, default: 0 },
+    portionLabels: {
+      full: { type: String, default: "Full Plate" },
+      half: { type: String, default: "Half Plate" },
+      quarter: { type: String, default: "Quarter Plate" },
+    },
     originalPrice: { type: Number, default: 0 },
     description: { type: String, default: "Delicious and freshly prepared restaurant dish." },
     ingredients: { type: [String], default: [] },
@@ -39,4 +44,4 @@ recipeSchema.index({ price: 1 });
 recipeSchema.index({ rating: -1 });
 recipeSchema.index({ name: "text", category: "text", cuisine: "text", description: "text" });
 
-module.exports = mongoose.model("Recipe", recipeSchema);
+module.exports = mongoose.model("Recipe", recipeSchema, "dishes");

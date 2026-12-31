@@ -97,67 +97,131 @@ const buildSeedUsers = async () => {
 
 const ourSignatureDishes = [
   {
-    name: "Hyderabadi Dum Biryani", category: "Biryani", price: 260, caloriesPerServing: 260,
+    name: "Hyderabadi Dum Biryani", category: "Biryani", price: 260, caloriesPerServing: 680,
+    proteinGrams: 32, carbsGrams: 74, fatGrams: 26,
+    servingInfo: "Full: 750g (Serves 2–3) · Half: 450g (Serves 1–2) · Quarter: 250g (Serves 1)",
     image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80",
     isVeg: false, dietary: "Non-Veg", rating: 4.8, reviewCount: 320, deliveryTime: "30-35 mins", cuisine: "Hyderabadi",
-    description: "Aromatic basmati rice layered with marinated tender chicken and authentic royal spices, served with raita.",
+    description: "Slow-dum cooked long-grain basmati rice layered with marinated tender chicken, saffron & caramelized onions; served with chilled burani raita and mirchi ka salan.",
     ingredients: ["Basmati Rice", "Tender Chicken", "Saffron", "Caramelized Onions", "Ghee", "Royal Spices"],
+    keyFeatures: [
+      "Authentic Hyderabadi kacchi-style dum cooking in sealed handi",
+      "Crafted with aged basmati rice, pure ghee & Kashmiri saffron",
+      "Served with chilled burani raita & tangy mirchi ka salan",
+      "Packed in tamper-proof thermal container to retain aroma"
+    ],
     instructions: ["Marinate chicken with spices and yogurt", "Parboil basmati rice with whole spices", "Layer rice and chicken in handi and dum cook on low flame for 30 minutes"]
   },
   {
-    name: "Paneer Butter Masala", category: "North Indian", price: 220, caloriesPerServing: 220,
+    name: "Paneer Butter Masala", category: "North Indian", price: 220, caloriesPerServing: 460,
+    proteinGrams: 18, carbsGrams: 26, fatGrams: 32,
+    servingInfo: "Full: 600g (Serves 2–3) · Half: 380g (Serves 1–2) · Quarter: 220g (Serves 1)",
     image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&auto=format&fit=crop&q=80",
     isVeg: true, dietary: "Veg", rating: 4.7, reviewCount: 240, deliveryTime: "25-30 mins", cuisine: "North Indian",
-    description: "Soft paneer cubes cooked in a rich, buttery and creamy tomato-cashew gravy with a hint of kasuri methi.",
+    description: "Soft malai paneer cubes simmered in a rich, velvety tomato-cashew butter gravy finished with fresh cream and roasted kasuri methi.",
     ingredients: ["Fresh Paneer", "Butter", "Cashew Paste", "Tomato Puree", "Cream", "Kasuri Methi"],
+    keyFeatures: [
+      "100% fresh malai cottage cheese cubes in silky makhani gravy",
+      "Slow-simmered with cashew paste, white butter & fresh cream",
+      "Finished with aromatic roasted kasuri methi (fenugreek)",
+      "Pairs best with butter naan, tandoori roti, or jeera rice"
+    ],
     instructions: ["Saute tomatoes, cashew nuts and spices into smooth gravy", "Simmer with generous butter and fresh cream", "Add soft cottage cheese cubes and sprinkle crushed fenugreek"]
   },
   {
-    name: "Farmhouse Cheese Burst Pizza", category: "Pizza", price: 320, caloriesPerServing: 320,
+    name: "Farmhouse Cheese Burst Pizza", category: "Pizza", price: 320, caloriesPerServing: 780,
+    proteinGrams: 28, carbsGrams: 84, fatGrams: 34,
+    servingInfo: 'Regular (8", 4 slices) · Medium (10", 6 slices) · Large (12", 8 slices)',
     image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80",
     isVeg: true, dietary: "Veg", rating: 4.6, reviewCount: 190, deliveryTime: "20-25 mins", cuisine: "Italian",
-    description: "Loaded with capsicum, crisp onions, juicy tomatoes, mushrooms and liquid cheese oozing from crust.",
+    description: "Hand-stretched crust with molten liquid cheese-filled rim, herb tomato sauce, mozzarella, crisp capsicum, onions, tomatoes & mushrooms; includes oregano and chili flakes.",
     ingredients: ["Crisp Crust", "Mozzarella Cheese", "Capsicum", "Onion", "Mushroom", "Herb Sauce"],
+    keyFeatures: [
+      "Molten liquid cheese-burst crust rim baked golden crisp",
+      "Loaded with fresh capsicum, mushrooms, onions & sweet tomatoes",
+      "Topped with 100% real mozzarella & house Italian herb sauce",
+      "Includes oregano seasoning & red chili flakes sachets"
+    ],
     instructions: ["Roll out fresh dough base and inject liquid cheese filling", "Spread herb tomato sauce and mozzarella", "Top with capsicum, mushrooms and bake until cheese bubbles"]
   },
   {
-    name: "Crispy Chicken Zinger Burger", category: "Burgers", price: 180, caloriesPerServing: 180,
+    name: "Crispy Chicken Zinger Burger", category: "Burgers", price: 180, caloriesPerServing: 540,
+    proteinGrams: 26, carbsGrams: 48, fatGrams: 27,
+    servingInfo: "1 Whole Burger (approx. 270g) + Tomato Ketchup",
     image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop&q=80",
     isVeg: false, dietary: "Non-Veg", rating: 4.5, reviewCount: 150, deliveryTime: "20-25 mins", cuisine: "American",
-    description: "Extra crispy batter-fried chicken fillet topped with fresh lettuce and signature mayo inside soft toasted sesame buns.",
+    description: "Extra-crispy buttermilk-marinated fried chicken fillet topped with crisp iceberg lettuce and creamy signature mayo inside a toasted sesame brioche bun.",
     ingredients: ["Chicken Patty", "Sesame Bun", "Iceberg Lettuce", "Creamy Mayo", "Secret Spice Mix"],
+    keyFeatures: [
+      "Whole-muscle chicken fillet marinated in spiced buttermilk",
+      "Double-dredged crunchy coating with juicy tender interior",
+      "Served in a butter-toasted sesame bun with iceberg lettuce",
+      "Packed in ventilated burger box to keep the crunch intact"
+    ],
     instructions: ["Marinate chicken fillet in spiced buttermilk", "Double dread in seasoned flour and deep fry until ultra crunchy", "Assemble on toasted sesame buns with iceberg lettuce and mayonnaise"]
   },
   {
-    name: "Veg Hakka Noodles & Manchurian", category: "Chinese", price: 210, caloriesPerServing: 210,
+    name: "Veg Hakka Noodles & Manchurian", category: "Chinese", price: 210, caloriesPerServing: 520,
+    proteinGrams: 14, carbsGrams: 72, fatGrams: 19,
+    servingInfo: "Full: 600g (Noodles + 6 Balls) · Half: 380g · Quarter: 220g",
     image: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=800&auto=format&fit=crop&q=80",
     isVeg: true, dietary: "Veg", rating: 4.6, reviewCount: 175, deliveryTime: "25-30 mins", cuisine: "Indo-Chinese",
-    description: "Wok-tossed noodles with shredded vegetables served alongside savory vegetable Manchurian balls in rich garlic soya gravy.",
+    description: "Smoky wok-tossed vegetable Hakka noodles served alongside crispy veg Manchurian balls simmered in tangy garlic-soya gravy.",
     ingredients: ["Noodles", "Cabbage", "Capsicum", "Manchurian Balls", "Soya Sauce", "Spring Onions"],
+    keyFeatures: [
+      "High-flame wok-tossed Hakka noodles with julienned veggies",
+      "Served with savory vegetable Manchurian balls in garlic-soya gravy",
+      "Garnished with fresh spring onion greens & toasted garlic",
+      "Includes chili vinegar & schezwan dip sachets on the side"
+    ],
     instructions: ["Boil noodles al dente and toss in fiery wok with garlic and julienned veggies", "Shape vegetable balls and deep fry until crispy", "Simmer balls in spicy soya-garlic sauce and serve alongside noodles"]
   },
   {
-    name: "Double Egg Chicken Roll", category: "Rolls", price: 150, caloriesPerServing: 150,
+    name: "Double Egg Chicken Roll", category: "Rolls", price: 150, caloriesPerServing: 460,
+    proteinGrams: 27, carbsGrams: 42, fatGrams: 20,
+    servingInfo: "1 Roll (approx. 250g) · Double: 2 Rolls + Mint Chutney",
     image: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=800&auto=format&fit=crop&q=80",
     isVeg: false, dietary: "Non-Veg", rating: 4.7, reviewCount: 210, deliveryTime: "15-20 mins", cuisine: "Kolkata Street Food",
-    description: "Flaky paratha layered with double egg and packed with spiced grilled chicken chunks, sliced onions and tangy chutney.",
+    description: "Flaky tawa lachha paratha layered with double beaten eggs and packed with char-grilled chicken tikka, crisp onions, chaat masala & tangy green chutney.",
     ingredients: ["Lachha Paratha", "2 Eggs", "Spiced Chicken", "Sliced Onion", "Green Chutney", "Chaat Masala"],
+    keyFeatures: [
+      "Crisp flaky lachha paratha coated with 2 farm-fresh eggs",
+      "Stuffed with smoky tawa-seared chicken chunks & crunchy onions",
+      "Finished with fresh lemon juice & Kolkata-style chaat masala",
+      "Wrapped in heat-retaining foil with mint chutney on the side"
+    ],
     instructions: ["Pan fry paratha on flat tawa with two beaten eggs", "Place grilled spiced chicken chunks in center line", "Add sliced onions, green chili chutney, squeeze lemon and roll tightly"]
   },
   {
-    name: "Steamed Chicken Momos (8 Pcs)", category: "Momos", price: 130, caloriesPerServing: 130,
+    name: "Steamed Chicken Momos (8 Pcs)", category: "Momos", price: 130, caloriesPerServing: 310,
+    proteinGrams: 19, carbsGrams: 36, fatGrams: 9,
+    servingInfo: "8 Pieces + Fiery Red Chili Chutney & Mayo Dip",
     image: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=800&auto=format&fit=crop&q=80",
     isVeg: false, dietary: "Non-Veg", rating: 4.8, reviewCount: 290, deliveryTime: "15-20 mins", cuisine: "Tibetan",
-    description: "Juicy minced chicken and herb dumplings steamed to perfection, served with spicy red chili dip and mayonnaise.",
+    description: "8 juicy hand-pleated dumplings filled with minced chicken, ginger, garlic & spring onions, steamed to perfection and served with fiery red chili chutney and creamy mayo.",
     ingredients: ["Chicken Mince", "Spring Onion", "Ginger Garlic", "Red Chili Sauce", "Momo Wrapper"],
+    keyFeatures: [
+      "8 delicate thin-skinned momos hand-pleated fresh to order",
+      "Juicy seasoned chicken mince with scallions & ginger-garlic",
+      "Steamed in traditional tiered steamers (zero oil)",
+      "Includes signature fiery Tibetan red chili dip & creamy mayo"
+    ],
     instructions: ["Season finely minced chicken with scallions, garlic and sesame oil", "Pleat carefully into thin dough wrappers", "Steam in momo steamer for 10 minutes and serve piping hot with red chili dip"]
   },
   {
-    name: "Chocolate Belgian Thick Shake", category: "Beverages", price: 140, caloriesPerServing: 140,
+    name: "Chocolate Belgian Thick Shake", category: "Beverages", price: 140, caloriesPerServing: 390,
+    proteinGrams: 8, carbsGrams: 52, fatGrams: 17,
+    servingInfo: "1 Sealed Bottle (350ml)",
     image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=800&auto=format&fit=crop&q=80",
     isVeg: true, dietary: "Veg", rating: 4.9, reviewCount: 180, deliveryTime: "15-20 mins", cuisine: "Beverages",
-    description: "Rich dark Belgian chocolate blended with creamy ice cream and topped with chocolate fudge and chips.",
+    description: "Rich dark Belgian chocolate blended thick with creamy vanilla ice cream and chilled milk, topped with chocolate fudge drizzle and choco chips in a 350ml sealed bottle.",
     ingredients: ["Belgian Cocoa", "Vanilla Ice Cream", "Fresh Milk", "Chocolate Chips", "Choco Fudge"],
+    keyFeatures: [
+      "Blended with authentic dark Belgian cocoa & creamy ice cream",
+      "Swirled with rich chocolate fudge & crunchy choco chips",
+      "Zero artificial sweeteners — thick, chilled & indulgent",
+      "Delivered in a tamper-evident 350ml glass/PET shake bottle"
+    ],
     instructions: ["Blend dark Belgian cocoa with chilled whole milk and premium ice cream", "Drizzle chocolate fudge sauce along the inside of tall glass", "Pour thick shake and garnish with chocolate chips and fudge drizzle"]
   }
 ];
@@ -176,35 +240,59 @@ const noPortionNames = new Set([
   "Steamed Idli & Medu Vada Combo"
 ]);
 
+const isRollItem = (d) => /\broll\b/i.test(d.name) && !/sushi roll/i.test(d.name);
+const isFixedOrSingleItem = (d) => {
+  if (["Beverages", "Burgers", "Desserts", "Momos", "Italian"].includes(d.category)) return true;
+  if (noPortionNames.has(d.name)) return true;
+  if (/\(\s*\d+\s*(pcs|pieces|cups|slices|rolls)\s*\)/i.test(d.name) || /\(half\)/i.test(d.name)) return true;
+  if (/platter|combo|baati churma|saag & makki|bhature|chole|poori|paratha|litti|soup|bowl|ramen|thukpa|quesadilla|donburi|katsu|dosa|idli|pongal|appam|puttu|pesarattu|parotta|vada|dhokla|khandvi|poha|nachos|fries|kebab|shish/i.test(d.name)) return true;
+  return false;
+};
+
 const addSeedPortionPrices = (dish) => {
-  if (dish.category === "Beverages" || dish.category === "Burgers" || noPortionNames.has(dish.name)) {
+  const roundToTen = (amt) => Math.max(10, Math.round(amt / 10) * 10);
+
+  if (isRollItem(dish)) {
+    const singlePrice = Number(dish.price) || 150;
+    const doublePrice = roundToTen(singlePrice * 1.85);
+    return {
+      ...dish,
+      price: doublePrice,
+      hasPortions: true,
+      halfPrice: singlePrice,
+      quarterPrice: 0,
+      portionLabels: { full: "2 Rolls (Double)", half: "1 Roll (Single)", quarter: "" },
+    };
+  }
+
+  if (dish.category === "Pizza") {
+    const largePrice = roundToTen((Number(dish.price) || 320) * 1.35);
+    const mediumPrice = Number(dish.price) || 320;
+    const regularPrice = roundToTen(mediumPrice * 0.72);
+    return {
+      ...dish,
+      price: largePrice,
+      hasPortions: true,
+      halfPrice: mediumPrice,
+      quarterPrice: regularPrice,
+      portionLabels: { full: 'Large (12")', half: 'Medium (10")', quarter: 'Regular (8")' },
+    };
+  }
+
+  if (isFixedOrSingleItem(dish)) {
     return { ...dish, hasPortions: false };
   }
 
   const fullPrice = Number(dish.price) || 0;
-  const roundToTen = (amt) => Math.max(10, Math.round(amt / 10) * 10);
   const halfPrice = roundToTen(fullPrice * 0.65);
   const quarterPrice = roundToTen(fullPrice * 0.40);
-
-  let servingInfo = "Full Plate: Standard · Half Plate: Regular · Quarter: Small";
-  if (dish.category === "Biryani") {
-    servingInfo = "Full: 750g (Serves 2–3) · Half: 450g (Serves 1–2) · Quarter: 250g (Serves 1)";
-  } else if (dish.category === "North Indian" || dish.category === "Indian") {
-    servingInfo = "Full: 650ml (Serves 2–3) · Half: 400ml (Serves 1–2) · Quarter: 220ml (Serves 1)";
-  } else if (dish.category === "Chinese" || dish.category === "Asian") {
-    servingInfo = "Full: 500g (Serves 2) · Half: 320g (Serves 1) · Quarter: 200g (Quick Bite)";
-  } else if (dish.category === "Rolls") {
-    servingInfo = "Full (Double Roll) · Half (Single Roll) · Quarter (Tasting Wrap)";
-  } else if (dish.category === "Street Food") {
-    servingInfo = "Full Plate (Double) · Half Plate (Single) · Quarter (Quick Taste)";
-  }
 
   return {
     ...dish,
     hasPortions: true,
     halfPrice,
     quarterPrice,
-    servingInfo
+    portionLabels: { full: "Full Plate", half: "Half Plate", quarter: "Quarter Plate" },
   };
 };
 

@@ -35,3 +35,25 @@ export const getSavedOrderPricing = (order = {}) => {
 
   return { subtotal, deliveryFee, packagingFee, taxes, discountAmount, grandTotal, hasCompleteBreakdown };
 };
+
+export const getPortionOptions = (dish = {}, { fullFirst = false } = {}) => {
+  if (!dish?.hasPortions) return [];
+  const labels = dish.portionLabels || {};
+  const list = [];
+  if (Number(dish.quarterPrice) > 0) {
+    list.push({ value: "Quarter", label: labels.quarter || "Quarter Plate", price: Number(dish.quarterPrice) });
+  }
+  if (Number(dish.halfPrice) > 0) {
+    list.push({ value: "Half", label: labels.half || "Half Plate", price: Number(dish.halfPrice) });
+  }
+  list.push({ value: "Full", label: labels.full || "Full Plate", price: Number(dish.price) });
+  return fullFirst ? [...list].reverse() : list;
+};
+
+export const formatPortionLabel = (portionSize, item = {}) => {
+  if (!portionSize) return "";
+  if (item?.portionLabel) return item.portionLabel;
+  const key = String(portionSize).toLowerCase();
+  if (item?.portionLabels?.[key]) return item.portionLabels[key];
+  return ["Full", "Half", "Quarter"].includes(portionSize) ? `${portionSize} Plate` : portionSize;
+};

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
 import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
+import { getPortionOptions } from "../utils/orderPricing";
 import { authFetch, getAuthToken, getStoredUser } from "../utils/authClient";
 import UserContext from "./Usercontext";
 import { RevealSection } from "./MotionPrimitives";
@@ -152,13 +153,7 @@ const DishPage = () => {
   }
 
   const img = dish.image || getDishFallbackImage(800);
-  const portions = dish.hasPortions
-    ? [
-        { value: "Full", label: "Full Plate", price: Number(dish.price) },
-        ...(Number(dish.halfPrice) > 0 ? [{ value: "Half", label: "Half Plate", price: Number(dish.halfPrice) }] : []),
-        ...(Number(dish.quarterPrice) > 0 ? [{ value: "Quarter", label: "Quarter Plate", price: Number(dish.quarterPrice) }] : []),
-      ]
-    : [];
+  const portions = getPortionOptions(dish, { fullFirst: true });
   const activePortion = portions.find((o) => o.value === portion) || portions[0];
   const portionKey = dish.hasPortions ? activePortion?.value || "Full" : "";
   const price = activePortion?.price || dish.price || 150;
@@ -189,6 +184,7 @@ const DishPage = () => {
     { label: "Fat", value: dish.fatGrams, unit: "g" },
   ].filter((n) => n.value !== null && n.value !== undefined && n.value !== "" && Number.isFinite(Number(n.value)));
   const specs = [
+    ...(dish.servingInfo ? [{ label: "Serving Size", val: dish.servingInfo }] : []),
     ...(dish.cuisine ? [{ label: "Cuisine", val: dish.cuisine }] : []),
     ...(dish.category ? [{ label: "Category", val: dish.category }] : []),
     { label: "Dietary Zone", val: isVeg ? "Vegetarian" : "Non-Vegetarian" },
@@ -197,8 +193,9 @@ const DishPage = () => {
 
   const addItem = () => {
     const label = dish.hasPortions ? portionKey : "";
-    dispatch(addCart({ ...dish, price, portionSize: label, caloriesPerServing: dish.caloriesPerServing }));
-    showToast({ variant: "cart", title: "Added to Cart", message: label ? `${dish.name} (${label} Plate)` : dish.name, image: dish.image, actionLabel: "Cart", actionTo: "/cart" });
+    const displayLabel = dish.hasPortions ? activePortion?.label || `${label} Plate` : "";
+    dispatch(addCart({ ...dish, price, portionSize: label, portionLabel: displayLabel, caloriesPerServing: dish.caloriesPerServing }));
+    showToast({ variant: "cart", title: "Added to Cart", message: displayLabel ? `${dish.name} (${displayLabel})` : dish.name, image: dish.image, actionLabel: "Cart", actionTo: "/cart" });
   };
 
   const removeItem = () => dispatch(removeCart({ id: dish.id, portionSize: portionKey, hasPortions: Boolean(dish.hasPortions) }));

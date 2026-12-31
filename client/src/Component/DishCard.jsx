@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
 import { DEFAULT_DISH_IMAGE } from "../utils/Constants";
+import { getPortionOptions } from "../utils/orderPricing";
 import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
 import { VegBadge, useEscapeKey } from "./SharedUI";
 import { useToast } from "./ToastContext";
@@ -21,18 +22,7 @@ const DishCard = ({ data }) => {
   const cardPrice =
     data.hasPortions && portionPrices.length ? Math.min(...portionPrices) : price;
 
-  const portionOptions = useMemo(() => {
-    if (!data.hasPortions) return [];
-    const list = [];
-    if (Number(data.quarterPrice) > 0) {
-      list.push({ value: "Quarter", label: "Quarter Plate", price: Number(data.quarterPrice) });
-    }
-    if (Number(data.halfPrice) > 0) {
-      list.push({ value: "Half", label: "Half Plate", price: Number(data.halfPrice) });
-    }
-    list.push({ value: "Full", label: "Full Plate", price: Number(price) });
-    return list;
-  }, [data, price]);
+  const portionOptions = useMemo(() => getPortionOptions(data), [data]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [heartBurst, setHeartBurst] = useState(false);

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getSavedOrderPricing } from "../../utils/orderPricing";
+import { getSavedOrderPricing, formatPortionLabel } from "../../utils/orderPricing";
 import { DEFAULT_STORE_SETTINGS } from "../../utils/Constants";
 import { fetchStoreSettings } from "../../utils/settingsClient";
 
@@ -245,7 +245,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
                     <tr key={idx} className="py-1">
                       <td className="py-1 text-slate-900 pr-1 font-bold leading-tight">
                         {it.name || it.title}
-                        {it.portionSize && <span className="block text-[9px] font-medium text-slate-500">{it.portionSize} Plate</span>}
+                        {it.portionSize && <span className="block text-[9px] font-medium text-slate-500">{formatPortionLabel(it.portionSize, it)}</span>}
                       </td>
                       <td className="py-1 text-center text-slate-600">{itemQty}</td>
                       {printMode === "bill" && <>
