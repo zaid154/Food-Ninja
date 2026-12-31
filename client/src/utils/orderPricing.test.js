@@ -36,6 +36,21 @@ describe("calculateOrderPricing", () => {
     });
   });
 
+  test("returns exact paise for fractional GST without rounding up", () => {
+    const result = calculateOrderPricing({
+      items: [{ price: 1710, quantity: 1 }],
+      settings: { freeDeliveryThreshold: 499, deliveryFee: 30, packagingFee: 15, taxRate: 5 },
+    });
+
+    expect(result).toMatchObject({
+      subtotal: 1710,
+      deliveryFee: 0,
+      packagingFee: 15,
+      taxes: 85.5,
+      grandTotal: 1810.5,
+    });
+  });
+
   test("returns zero charges for an empty order", () => {
     expect(calculateOrderPricing()).toMatchObject({
       subtotal: 0,

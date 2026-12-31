@@ -16,9 +16,9 @@ export const calculateOrderPricing = ({ items = [], subtotal: givenSub, settings
   const deliveryFee = hasItems ? (isFreeDelivery ? 0 : toNum(settings.deliveryFee, 30)) : 0;
   const packagingFee = hasItems ? toNum(settings.packagingFee, 15) : 0;
   const taxRate = toNum(settings.taxRate, 5);
-  const taxes = hasItems ? Math.round((subtotal * taxRate) / 100) : 0;
+  const taxes = hasItems ? Number(((subtotal * taxRate) / 100).toFixed(2)) : 0;
   const discountAmount = hasItems ? Math.max(0, Math.min(toNum(discount), subtotal + deliveryFee + packagingFee + taxes)) : 0;
-  const grandTotal = Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount);
+  const grandTotal = Number(Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount).toFixed(2));
 
   return { itemCount, subtotal, deliveryFee, packagingFee, taxRate, taxes, discountAmount, grandTotal, isFreeDelivery };
 };
@@ -28,9 +28,9 @@ export const getSavedOrderPricing = (order = {}) => {
   const deliveryFee = toNum(order.deliveryFee, 30);
   const hasCompleteBreakdown = [order.packagingFee, order.taxes, order.discount].every((v) => v !== undefined && v !== null);
   const packagingFee = toNum(order.packagingFee);
-  const taxes = order.taxes == null ? Math.round(subtotal * 0.05) : toNum(order.taxes);
+  const taxes = order.taxes == null ? Number((subtotal * 0.05).toFixed(2)) : toNum(order.taxes);
   const discountAmount = toNum(order.discount);
-  const calcTotal = Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount);
+  const calcTotal = Number(Math.max(0, subtotal + deliveryFee + packagingFee + taxes - discountAmount).toFixed(2));
   const grandTotal = order.total == null ? calcTotal : toNum(order.total, calcTotal);
 
   return { subtotal, deliveryFee, packagingFee, taxes, discountAmount, grandTotal, hasCompleteBreakdown };
