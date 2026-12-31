@@ -300,8 +300,8 @@ const loadAllFoods = () => {
   let idCounter = 1;
   const combined = [];
 
-  ourSignatureDishes.forEach((d) => combined.push({ ...d, id: idCounter++ }));
-  seedDishes.forEach((d) => combined.push({ ...d, id: idCounter++ }));
+  ourSignatureDishes.forEach((d) => combined.push({ ...d, id: idCounter++, rating: 0, reviewCount: 0 }));
+  seedDishes.forEach((d) => combined.push({ ...d, id: idCounter++, rating: 0, reviewCount: 0 }));
 
   return combined.map(addSeedPortionPrices);
 };
