@@ -18,9 +18,9 @@ const DishTabs = ({
     initial={{ opacity: 0, y: 10 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.35, delay: 0.12, ease: FN_EASE }}
-    className="pt-3 pb-6 border-b border-slate-100 mb-7"
+    className="pt-4 pb-8 border-b border-slate-100 mb-8"
   >
-    <div className="flex items-center gap-6 sm:gap-8 border-b border-slate-200 mb-5 overflow-x-auto scrollbar-none">
+    <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 mb-6 overflow-x-auto max-w-full scrollbar-none">
       {[
         { id: "description", label: "Description" },
         { id: "ingredients", label: "Ingredients" },
@@ -30,18 +30,18 @@ const DishTabs = ({
           key={tab.id}
           type="button"
           onClick={() => onTabChange(tab.id)}
-          className={`rounded-t-sm text-sm font-semibold transition-colors pb-3 pt-1 relative cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
- activeTab === tab.id ? "text-emerald-800" : "text-slate-400 hover:text-slate-700"
+          className={`relative rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+ activeTab === tab.id ? "text-slate-900" : "text-slate-500 hover:text-slate-800"
  }`}
         >
-          <span>{tab.label}</span>
           {activeTab === tab.id && (
             <m.span
               layoutId="dish-detail-tab-indicator"
               transition={FN_SPRING}
-              className="absolute bottom-[-1px] left-0 right-0 h-[2.5px] bg-emerald-600 rounded-full"
+              className="absolute inset-0 rounded-lg bg-white shadow-xs"
             />
           )}
+          <span className="relative z-10">{tab.label}</span>
         </button>
       ))}
     </div>
@@ -55,20 +55,20 @@ const DishTabs = ({
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.2, ease: FN_EASE }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            <div className="h-full rounded-xl border border-slate-200 bg-[#fbfcfc] p-4">
-              <h3 className="text-sm font-black text-slate-900 mb-2.5">Dish Highlights</h3>
-              <ul className="space-y-2 text-xs text-slate-600">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+            <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+              <h3 className="text-sm font-black text-slate-900 mb-3">Dish Highlights</h3>
+              <ul className="space-y-2.5 text-xs text-slate-600">
                 {highlightItems.map((f, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="text-emerald-600 font-bold mt-0.5" aria-hidden="true">✓</span>
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-200" aria-hidden="true">✓</span>
                     <span className="leading-relaxed">{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="h-full rounded-xl border border-slate-200 bg-[#fbfcfc] p-4">
+            <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h3 className="text-sm font-black text-slate-900">
                   {nutritionRows.length > 0 ? "Nutrition & Kitchen Details" : "Kitchen Details"}
