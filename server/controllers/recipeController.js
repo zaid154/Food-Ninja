@@ -33,8 +33,18 @@ const buildDishFilter = ({ category, search, dietary, vegOnly }) => {
   }
 
   if (typeof search === "string" && search.trim()) {
-    const searchRegex = new RegExp(escapeRegex(search.trim().slice(0, 100)), "i");
-    conditions.push({ $or: [{ name: searchRegex }, { category: searchRegex }, { cuisine: searchRegex }, { description: searchRegex }] });
+    const trimmed = search.trim().slice(0, 100);
+    const escaped = escapeRegex(trimmed);
+    const nameRegex = new RegExp(escaped, "i");
+    const wordStartRegex = new RegExp(`\\b${escaped}`, "i");
+    conditions.push({
+      $or: [
+        { name: nameRegex },
+        { category: wordStartRegex },
+        { cuisine: wordStartRegex },
+        { description: wordStartRegex },
+      ],
+    });
   }
 
   const normalizedDiet = typeof dietary === "string" ? dietary.trim().toLowerCase() : "";
@@ -97,15 +107,41 @@ const parseDishPayload = (body) => {
   return dishData;
 };
 
+const scoreSearchMatch = (dish, rawTerm) => {
+  const term = String(rawTerm || "").trim().toLowerCase();
+  if (!term) return 0;
+  const escaped = escapeRegex(term);
+  const wordStart = new RegExp(`\\b${escaped}`, "i");
+  const name = String(dish.name || "");
+  const category = String(dish.category || "");
+  const cuisine = String(dish.cuisine || "");
+  const description = String(dish.description || "");
+
+  let score = 0;
+  if (name.toLowerCase().startsWith(term)) score += 120;
+  else if (wordStart.test(name)) score += 90;
+  else if (name.toLowerCase().includes(term)) score += 45;
+
+  if (wordStart.test(category)) score += 30;
+  if (wordStart.test(cuisine)) score += 25;
+  if (wordStart.test(description)) score += 15;
+  return score;
+};
+
 // GET /api/recipes - Lists dishes with search, category, pure-veg filter, sorting, and pagination.
 const getRecipes = async (req, res) => {
   try {
-    const { page: rawPage, limit: rawLimit, sort, all } = req.query;
+    const { page: rawPage, limit: rawLimit, sort, all, search } = req.query;
     const filter = buildDishFilter(req.query);
     const sortOrder = SORT_OPTIONS[sort] || { id: -1 };
+    const hasSearch = typeof search === "string" && search.trim().length > 0;
+    const useRelevanceSort = hasSearch && (!sort || sort === "recommended");
 
     if (all === "true") {
-      const recipes = await Recipe.find(filter).sort(sortOrder).limit(500).lean();
+      let recipes = await Recipe.find(filter).sort(sortOrder).limit(500).lean();
+      if (useRelevanceSort) {
+        recipes.sort((a, b) => scoreSearchMatch(b, search) - scoreSearchMatch(a, search) || (b.id || 0) - (a.id || 0));
+      }
       return res.json({
         success: true,
         recipes,
@@ -117,6 +153,19 @@ const getRecipes = async (req, res) => {
     const page = Math.max(1, parseInt(rawPage, 10) || 1);
     const limit = Math.min(24, Math.max(1, parseInt(rawLimit, 10) || 12));
     const skip = (page - 1) * limit;
+
+    if (useRelevanceSort) {
+      const matched = await Recipe.find(filter).sort(sortOrder).limit(500).lean();
+      matched.sort((a, b) => scoreSearchMatch(b, search) - scoreSearchMatch(a, search) || (b.id || 0) - (a.id || 0));
+      const totalItems = matched.length;
+      const recipes = matched.slice(skip, skip + limit);
+      return res.json({
+        success: true,
+        recipes,
+        foods: recipes,
+        pagination: { currentPage: page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) || 1 },
+      });
+    }
 
     const [totalItems, recipes] = await Promise.all([
       Recipe.countDocuments(filter),

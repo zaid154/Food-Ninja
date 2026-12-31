@@ -90,6 +90,14 @@ const CartPage = () => {
 
   const freeLimit = Number(settings.freeDeliveryThreshold) || 499;
   const freePct = Math.min(100, Math.round((totalAmount / freeLimit) * 100));
+  const catalogSavings = cartItems.reduce((sum, item) => {
+    const unit = Number(item.price ?? item.caloriesPerServing ?? 0);
+    const orig = Number(item.originalPrice || 0);
+    if (orig > unit && !item.portionSize) {
+      return sum + (orig - unit) * (item.quantity || 1);
+    }
+    return sum;
+  }, 0);
 
   return (
     <section className="min-h-screen bg-slate-50 px-4 py-5 sm:py-7 md:px-6">
@@ -297,7 +305,16 @@ const CartPage = () => {
           </div>
 
           <div className="lg:col-span-5 xl:col-span-4 min-w-0 lg:sticky lg:top-20">
-            <aside className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 text-xs space-y-3.5">
+            <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-xs space-y-3.5 shadow-sm">
+              {catalogSavings > 0 && (
+                <div className="flex items-center gap-2 rounded-xl bg-blue-50 border border-blue-200/80 px-3 py-2 text-[11px] font-bold text-blue-800">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white text-[10px]">
+                    %
+                  </span>
+                  <span>You&apos;re saving <strong>₹{catalogSavings}</strong> on this order!</span>
+                </div>
+              )}
+
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Bill Details</h2>
                 <span className="text-[10px] font-bold text-slate-400">{summaryLabel}</span>
