@@ -16,8 +16,9 @@ server/
 ├── utils/
 │   ├── calculateServerOrderTotal.js   # Canonical server-side pricing calculation
 │   └── controllerHelpers.js           # Shared ID, ObjectId, owner-filter & error helpers
-├── data/                              # Initial 120 extended dish, order & review seed datasets
-├── seedData.js                        # Database seeder (128 total dishes + sole admin zaidm1323@gmail.com; npm run seed)
+├── data/                              # 20 category dish modules (300 dishes), categories200, seedUsers, seedOrders, seedReviews
+├── seedData.js                        # Database seeder (300 dishes, 20 categories, 49 users, 153 orders, 360 reviews; npm run seed)
+├── oldSeedData.js                     # Legacy seed backup
 ├── server.js                          # Express app, middleware & route mounts
 └── package.json
 ```

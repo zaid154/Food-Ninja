@@ -1,6 +1,6 @@
 # Food Ninja — Full Stack Food Delivery Web App
 
-Food Ninja is a full-stack food ordering platform built with the MERN stack (MongoDB `foodNinja`, Express 5, React 18, Node.js). It provides a storefront with 128 seeded dishes (8 signature + 120 extended dishes across categories), dietary & portion filtering, debounced instant search, verified buyer reviews, live order tracking, Razorpay checkout with server-side verification, kitchen operating hours scheduling (IST), and an admin dashboard with 80mm thermal receipt / KOT printing.
+Food Ninja is a full-stack food ordering platform built with the MERN stack (MongoDB `foodNinja`, Express 5, React 18, Node.js). It provides a storefront with **300 seeded dishes across 20 categories**, dietary & portion filtering, debounced instant search, **360 verified-delivery buyer reviews** backed by **153 seeded orders** and **49 users** (`1` admin + `48` customers), live order tracking, Razorpay checkout with server-side verification, kitchen operating hours scheduling (IST), and an admin dashboard with 80mm thermal receipt / KOT printing.
 
 ---
 
@@ -15,8 +15,8 @@ Food Ninja is a full-stack food ordering platform built with the MERN stack (Mon
 ## Features
 
 ### Customer Experience
-- **128-Dish Catalog Across Categories:** Browse Biryani, Pizza, Burgers, Chinese, Indian, Rolls, Momos, Desserts, Beverages, Snacks, Healthy dishes, and regional Indian classics with dynamic admin-configured category themes and clean 12-per-page pagination.
-- **Pure Veg / Non-Veg Filtering & Instant Search:** Toggle `Pure Veg` (71 seeded dishes) or `Non-Veg` (57 seeded dishes) with server-side filtering (`?dietary=veg|non-veg` / `vegOnly=true`) and 250ms debounced instant search in both the navbar and `/menu` (synced safely to URL query params).
+- **300-Dish Catalog Across 20 Categories:** Browse Biryani, Pizza, Burgers, Chinese, North Indian, South Indian, Tandoor & Kebabs, Rolls & Wraps, Momos & Dim Sum, Street Food & Chaat, Desserts & Mithai, Beverages & Shakes, Snacks & Fries, Breakfast & Parathas, Healthy & Salads, Pasta & Italian, Mexican & Bowls, Seafood Specials, Asian & Ramen, and Thali & Combos with dynamic admin-configured category themes and clean 12-per-page pagination.
+- **Pure Veg / Non-Veg Filtering & Instant Search:** Toggle `Pure Veg` or `Non-Veg` with server-side filtering (`?dietary=veg|non-veg` / `vegOnly=true`) and 250ms debounced instant search in both the navbar and `/menu` (synced safely to URL query params).
 - **Price & Rating Sorting:** `Price: Low to High`, `Price: High to Low`, and top-rated sorting execute directly in MongoDB via `/api/recipes?sort=...`.
 - **Quick-Customize Portion Modal & Uniform Dish Pages:** Choose Full, Half, or Quarter plates from a modal/drawer on menu cards or on `/restaurant/:id` (with consistent fixed-height photo frames, macros, allergens, and MRP discounts). Unrated dishes show `New` instead of placeholder ratings.
 - **Verified Buyer Reviews:** Review submission is unlocked strictly after order delivery and validated server-side.
@@ -50,7 +50,7 @@ Food Ninja is a full-stack food ordering platform built with the MERN stack (Mon
 - **Frontend:** React 18, React Router v6, Redux Toolkit, Motion (`motion/react`), Tailwind CSS v4, Vite 8
 - **Backend:** Node.js, Express 5, Mongoose 9, Razorpay SDK, bcryptjs, jsonwebtoken
 - **Database:** MongoDB Atlas
-- **Testing:** Jest 30 & React Testing Library (**27 tests across 8 suites**)
+- **Testing:** Jest 30 & React Testing Library (**29 tests across 8 suites**)
 - **Deployment:** Vercel (Frontend), Render (Backend API)
 
 ---
@@ -71,8 +71,15 @@ Food Ninja/
 │   ├── utils/
 │   │   ├── calculateServerOrderTotal.js# Canonical server-side pricing math
 │   │   └── controllerHelpers.js        # Shared ID, ObjectId, owner-filter & error helpers
-│   ├── data/                           # Seed datasets (dishesNorth, dishesSouthEastWest, dishesWorld, seedDishes [120], seedOrdersAndReviews)
-│   ├── seedData.js                     # Database seeder (128 dishes + sole admin zaidm1323@gmail.com; npm run seed)
+│   ├── data/
+│   │   ├── dishes/                     # 20 category modules (300 total dishes: biryani, pizza, burgers, ...)
+│   │   ├── categories200.js            # 20 category definitions & themes
+│   │   ├── seedUsers.js                # 1 admin + 48 customer profiles
+│   │   ├── seedOrders.js               # 153 realistic orders across statuses
+│   │   ├── seedReviews.js              # 360 verified-delivery reviews
+│   │   └── seedOrdersAndReviews.js     # Order-review sync helpers
+│   ├── seedData.js                     # Database seeder (300 dishes, 20 categories, 49 users, 153 orders, 360 reviews; npm run seed)
+│   ├── oldSeedData.js                  # Legacy seed backup
 │   └── server.js                       # Express 5 entry point & route mounts
 ├── client/
 │   ├── src/
@@ -86,7 +93,7 @@ Food Ninja/
 │   │   │   ├── HomePage, MenuPage, DishPage, DishCard, CartPage, CheckoutPage, WishlistPage
 │   │   │   ├── OrdersPage, OrderDetailsPage, OrderConfirmationPage, LoginPage, RegisterPage
 │   │   │   ├── AboutPage, ContactPage, PrivacyPage, TermsPage, LegalDocumentLayout
-│   │   │   ├── Header, Footer, AdminLayout, ProtectedRoute, AppDialog, RouteErrorPage
+│   │   │   ├── Header, Footer, AdminLayout, ProtectedRoute, AuthFormShell, CartAccountSync, AppDialog, RouteErrorPage
 │   │   │   ├── ToastContext.jsx, Usercontext.js, MotionPrimitives.jsx, SharedUI.jsx
 │   │   │   └── __tests__/              # 7 component test suites (+ orderPricing.test.js in utils/)
 │   │   ├── mockData/fileMock.js        # Jest asset mock
