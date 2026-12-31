@@ -10,10 +10,10 @@ const AdminLoginPage = ({ adminEmail, setAdminEmail, adminPassword, setAdminPass
       <div className="w-full max-w-md rounded-xl bg-white p-7 sm:p-8 shadow-sm border border-slate-200">
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex justify-center mb-3">
-            <img src={LOGO} alt="Food Ninja Admin" className="h-14 w-14 rounded-full object-contain bg-white border border-slate-200 ring-4 ring-emerald-500/10" />
+            <img src={LOGO} alt="Food Ninja Admin" className="h-14 w-14 rounded-full object-contain bg-white border border-slate-200 ring-4 ring-red-500/10" />
           </Link>
           <h1 className="text-xl font-bold text-slate-900">
-            Food<span className="text-emerald-600">Ninja</span>
+            Food<span className="text-red-600">Ninja</span>
           </h1>
           <p className="text-xs font-semibold text-slate-500 mt-0.5">
             Admin Dashboard
@@ -32,7 +32,7 @@ const AdminLoginPage = ({ adminEmail, setAdminEmail, adminPassword, setAdminPass
               autoComplete="email"
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 outline-none focus:border-emerald-500 transition"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 outline-none focus:border-red-500 transition"
               placeholder="admin@example.com"
             />
           </div>
@@ -46,7 +46,7 @@ const AdminLoginPage = ({ adminEmail, setAdminEmail, adminPassword, setAdminPass
                 autoComplete="current-password"
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 outline-none focus:border-emerald-500 transition"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 outline-none focus:border-red-500 transition"
                 placeholder="Enter your admin password"
               />
               <button
@@ -74,7 +74,7 @@ const AdminLoginPage = ({ adminEmail, setAdminEmail, adminPassword, setAdminPass
         </form>
 
         <p className="mt-5 text-center text-xs text-slate-500">
-          <Link to="/" className="text-emerald-600 font-semibold hover:underline">
+          <Link to="/" className="text-red-600 font-semibold hover:underline">
             ← Return to Customer Store
           </Link>
         </p>

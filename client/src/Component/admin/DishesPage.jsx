@@ -11,7 +11,7 @@ export const FOOD_CUISINES = [
 ];
 
 const DIETARY_STYLES = {
-  Vegan: { bg: "bg-emerald-50 text-emerald-800 border-emerald-200", dot: "bg-emerald-600", label: "VEGAN" },
+  Vegan: { bg: "bg-red-50 text-red-800 border-red-200", dot: "bg-red-600", label: "VEGAN" },
   Veg: { bg: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-600", label: "VEG" },
   "Non-Veg": { bg: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-600", label: "NON-VEG" },
 };
@@ -102,7 +102,7 @@ const AdminDishesPage = (props) => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search dish, cuisine, ID..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs outline-none focus:border-emerald-500 focus:bg-white transition"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs outline-none focus:border-red-500 focus:bg-white transition"
               />
               <svg className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -112,7 +112,7 @@ const AdminDishesPage = (props) => {
             <Link
               to="/admin/foods/new"
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition shrink-0 ${
- availableCategories.length ? "bg-emerald-700 hover:bg-emerald-800 cursor-pointer" : "bg-slate-400 pointer-events-none"
+ availableCategories.length ? "bg-red-700 hover:bg-red-800 cursor-pointer" : "bg-slate-400 pointer-events-none"
  }`}
               title={availableCategories.length ? "Add a new dish to the live customer menu" : "Create a category before adding dishes"}
             >
@@ -204,7 +204,7 @@ const AdminDishesPage = (props) => {
                           onError={(e) => { e.target.src = DEFAULT_DISH_IMAGE; }}
                         />
                         <div className="min-w-0">
-                          <Link to={`/restaurant/${f.id}`} target="_blank" className="font-bold text-slate-900 hover:text-emerald-600 truncate block text-xs" title="Open preview in new tab">
+                          <Link to={`/restaurant/${f.id}`} target="_blank" className="font-bold text-slate-900 hover:text-red-600 truncate block text-xs" title="Open preview in new tab">
                             {f.name}
                           </Link>
                           <p className="text-[10px] text-slate-400 mt-0.5">
@@ -230,11 +230,11 @@ const AdminDishesPage = (props) => {
                           type="button"
                           onClick={() => toggleStock(f)}
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold transition cursor-pointer border ${
- isAvailable ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100" : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
+ isAvailable ? "bg-red-50 text-red-800 border-red-200 hover:bg-red-100" : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
  }`}
                           title="Click to toggle live kitchen stock"
                         >
-                          <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-emerald-600" : "bg-rose-600"}`} />
+                          <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-red-600" : "bg-rose-600"}`} />
                           <span>{isAvailable ? "In Stock" : "Sold Out"}</span>
                         </button>
                       </td>

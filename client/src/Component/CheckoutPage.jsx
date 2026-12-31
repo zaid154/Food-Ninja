@@ -287,7 +287,7 @@ const CheckoutPage = () => {
                     </p>
                     <Link
                         to="/"
-                        className="mt-4 inline-block rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-700"
+                        className="mt-4 inline-block rounded-xl bg-red-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-700"
                     >
                         Explore Food Menu
                     </Link>

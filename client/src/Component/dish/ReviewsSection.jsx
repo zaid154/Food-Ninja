@@ -46,7 +46,7 @@ const DishReviewsSection = ({
       action: (
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition shrink-0 self-start sm:self-auto active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-red-600 text-white font-bold text-xs transition shrink-0 self-start sm:self-auto active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
         >
           <span>Log In to Review</span>
           <span aria-hidden="true">→</span>
@@ -70,10 +70,10 @@ const DishReviewsSection = ({
       title: "Taste it before reviewing!",
       desc: "Written reviews unlock once your order for this dish is delivered.",
       action: (
-        <button
+          <button
           type="button"
           onClick={onAddToCart}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition shrink-0 self-start sm:self-auto cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-red-600 text-white font-bold text-xs transition shrink-0 self-start sm:self-auto cursor-pointer active:scale-95"
         >
           Order Now (₹{price})
         </button>
@@ -109,7 +109,7 @@ const DishReviewsSection = ({
               setReviewError("");
               setReviewSuccess("");
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer self-start sm:self-auto active:scale-95"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-xs font-bold transition cursor-pointer self-start sm:self-auto active:scale-95"
           >
             <span>{showReviewForm ? "Close Form" : "Rate & Review (Verified Buyer)"}</span>
           </button>
@@ -121,7 +121,7 @@ const DishReviewsSection = ({
       </div>
 
       {!eligibility.eligible && !eligibility.checking && eligibilityCards[eligibility.reason] && (
-        <div className="mb-5 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-emerald-50/30 p-4 sm:p-5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mb-5 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-red-50/30 p-4 sm:p-5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="font-bold text-slate-900">{eligibilityCards[eligibility.reason].title}</p>
             <p className="text-slate-500 text-[11px] mt-0.5">{eligibilityCards[eligibility.reason].desc}</p>
@@ -131,10 +131,10 @@ const DishReviewsSection = ({
       )}
 
       {showReviewForm && eligibility.eligible && (
-        <form onSubmit={onSubmitReview} className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 sm:p-6 space-y-4">
+        <form onSubmit={onSubmitReview} className="mb-6 rounded-2xl border border-red-200 bg-red-50/40 p-5 sm:p-6 space-y-4">
           <h3 className="text-sm font-bold text-slate-900">Write your review for {product.name}</h3>
           {reviewSuccess && (
-            <div className="rounded-xl bg-emerald-100 border border-emerald-300 px-3.5 py-2 text-xs font-semibold text-emerald-800">
+            <div className="rounded-xl bg-red-100 border border-red-300 px-3.5 py-2 text-xs font-semibold text-red-800">
               {reviewSuccess}
             </div>
           )}
@@ -166,14 +166,14 @@ const DishReviewsSection = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">Reviewing as</label>
-            <div className="flex items-center gap-3 rounded-xl border border-emerald-100 bg-white px-3.5 py-2.5">
+            <div className="flex items-center gap-3 rounded-xl border border-red-100 bg-white px-3.5 py-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white uppercase shrink-0">
                 {(displayName || "U").charAt(0)}
               </div>
               <div className="leading-tight">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-900">{displayName}</span>
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-semibold text-emerald-800">
+                  <span className="rounded-full bg-red-50 border border-red-200 px-2 py-0.5 text-[9px] font-semibold text-red-800">
                     Verified Buyer
                   </span>
                 </div>
@@ -189,13 +189,13 @@ const DishReviewsSection = ({
               value={reviewComment}
               onChange={(e) => setReviewComment(e.target.value)}
               placeholder="Share what you liked about the taste, portion size, and packaging..."
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 resize-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 resize-none"
               required
             />
           </div>
 
           <div className="flex items-center gap-2 pt-1">
-            <button type="submit" disabled={submittingReview} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer">
+            <button type="submit" disabled={submittingReview} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-red-700 hover:bg-red-800 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer">
               {submittingReview ? (
                 <>
                   <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
@@ -224,7 +224,7 @@ const DishReviewsSection = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-bold text-slate-900 leading-none">{rev.userName}</h4>
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 border border-emerald-100">
+                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-semibold text-red-700 border border-red-100">
                         Verified Customer
                       </span>
                     </div>
@@ -255,7 +255,7 @@ const DishReviewsSection = ({
             <button
               type="button"
               onClick={() => setShowReviewForm(true)}
-              className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer"
+              className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold transition cursor-pointer"
             >
               Write the First Review
             </button>

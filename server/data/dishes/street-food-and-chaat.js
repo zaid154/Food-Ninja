@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 91,
     "name": "Old Delhi Golgappe / Pani Puri Kit (8 Pcs)",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 125,
     "image": "https://images.pexels.com/photos/13063312/pexels-photo-13063312.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/13063312/pexels-photo-13063312.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/34270741/pexels-photo-34270741/free-photo-of-delicious-indian-street-food-pani-puri.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/13063312/pexels-photo-13063312.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 210,
     "image": "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/17433352/pexels-photo-17433352/free-photo-of-combination-plate-with-maharstrian-food.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 220,
     "image": "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/8996219/pexels-photo-8996219.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 169,
     "image": "https://images.pexels.com/photos/2569760/pexels-photo-2569760.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/2569760/pexels-photo-2569760.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/39025942/pexels-photo-39025942/free-photo-of-chef-preparing-indian-street-food-chaat.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/2569760/pexels-photo-2569760.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 175,
     "image": "https://images.pexels.com/photos/5835026/pexels-photo-5835026.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/5835026/pexels-photo-5835026.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/14477873/pexels-photo-14477873.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/5835026/pexels-photo-5835026.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 165,
     "image": "https://images.pexels.com/photos/14477873/pexels-photo-14477873.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/14477873/pexels-photo-14477873.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/39104670/pexels-photo-39104670/free-photo-of-delicious-indian-samosas-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/14477873/pexels-photo-14477873.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 135,
     "image": "https://images.pexels.com/photos/17433353/pexels-photo-17433353/free-photo-of-a-vada-pav-lunchbox.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/17433353/pexels-photo-17433353/free-photo-of-a-vada-pav-lunchbox.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1769030905851-c0e0a4fe5c51?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/17433353/pexels-photo-17433353/free-photo-of-a-vada-pav-lunchbox.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.pexels.com/photos/39025942/pexels-photo-39025942/free-photo-of-chef-preparing-indian-street-food-chaat.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/39025942/pexels-photo-39025942/free-photo-of-chef-preparing-indian-street-food-chaat.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/13063312/pexels-photo-13063312.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/39025942/pexels-photo-39025942/free-photo-of-chef-preparing-indian-street-food-chaat.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 185,
     "image": "https://images.pexels.com/photos/35213277/pexels-photo-35213277/free-photo-of-delicious-indian-bhel-puri-snack-in-bowl.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35213277/pexels-photo-35213277/free-photo-of-delicious-indian-bhel-puri-snack-in-bowl.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/34270741/pexels-photo-34270741/free-photo-of-delicious-indian-street-food-pani-puri.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/35213277/pexels-photo-35213277/free-photo-of-delicious-indian-bhel-puri-snack-in-bowl.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 189,
     "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/14477873/pexels-photo-14477873.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -538,8 +528,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1732519970445-8f2d6998961f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1732519970445-8f2d6998961f?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/39025942/pexels-photo-39025942/free-photo-of-chef-preparing-indian-street-food-chaat.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1732519970445-8f2d6998961f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 255,
     "image": "https://plus.unsplash.com/premium_photo-1695456063769-e291a14c3ca1?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1695456063769-e291a14c3ca1?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/8996219/pexels-photo-8996219.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://plus.unsplash.com/premium_photo-1695456063769-e291a14c3ca1?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 175,
     "image": "https://images.pexels.com/photos/17433352/pexels-photo-17433352/free-photo-of-combination-plate-with-maharstrian-food.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/17433352/pexels-photo-17433352/free-photo-of-combination-plate-with-maharstrian-food.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/5835026/pexels-photo-5835026.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/17433352/pexels-photo-17433352/free-photo-of-combination-plate-with-maharstrian-food.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 145,
     "image": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Ram_Laddu_serving.jpg",
     "images": [
-      "https://upload.wikimedia.org/wikipedia/commons/2/2c/Ram_Laddu_serving.jpg",
-      "https://images.pexels.com/photos/29547418/pexels-photo-29547418/free-photo-of-crispy-homemade-indian-pakora-on-paper-towel.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://upload.wikimedia.org/wikipedia/commons/2/2c/Ram_Laddu_serving.jpg"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 189,
     "image": "https://images.pexels.com/photos/36619179/pexels-photo-36619179/free-photo-of-delicious-indian-snacks-with-chutney-and-puris.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/36619179/pexels-photo-36619179/free-photo-of-delicious-indian-snacks-with-chutney-and-puris.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/29547418/pexels-photo-29547418/free-photo-of-crispy-homemade-indian-pakora-on-paper-towel.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/36619179/pexels-photo-36619179/free-photo-of-delicious-indian-snacks-with-chutney-and-puris.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

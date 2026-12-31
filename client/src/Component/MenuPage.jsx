@@ -235,7 +235,7 @@ const MenuPage = () => {
             <RevealSection className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-16 text-center my-6">
               <h3 className="text-base font-bold text-slate-800">No Dishes Found</h3>
               <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">We couldn&apos;t find any dishes matching your current selection.</p>
-              <button type="button" onClick={resetAll} className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-800 transition cursor-pointer">
+              <button type="button" onClick={resetAll} className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-red-800 transition cursor-pointer">
                 Reset All Filters
               </button>
             </RevealSection>
@@ -249,7 +249,7 @@ const MenuPage = () => {
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.25, ease: FN_EASE }}
                     style={{ transformOrigin: "left" }}
-                    className="mb-2 h-[2px] w-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-600 to-emerald-400"
+                    className="mb-2 h-[2px] w-full rounded-full bg-gradient-to-r from-red-500 via-red-600 to-red-400"
                     aria-hidden="true"
                   />
                 )}

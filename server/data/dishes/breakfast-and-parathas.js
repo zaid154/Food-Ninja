@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 151,
     "name": "Punjabi Aloo Paratha with White Butter (2 Parathas)",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 189,
     "image": "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 235,
     "image": "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1786622495454-209ab74183c1?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1786622495454-209ab74183c1?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1786622495454-209ab74183c1?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 169,
     "image": "https://images.pexels.com/photos/38860522/pexels-photo-38860522.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/38860522/pexels-photo-38860522.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1789991184412-c29c9dfa2b39?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/38860522/pexels-photo-38860522.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.pexels.com/photos/35071827/pexels-photo-35071827.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35071827/pexels-photo-35071827.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35071827/pexels-photo-35071827.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 210,
     "image": "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/35071827/pexels-photo-35071827.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1563690449029-d6e1b8d6003d?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 185,
     "image": "https://images.pexels.com/photos/31150256/pexels-photo-31150256/free-photo-of-delicious-traditional-indian-poori-with-curry.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/31150256/pexels-photo-31150256/free-photo-of-delicious-traditional-indian-poori-with-curry.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/36619179/pexels-photo-36619179/free-photo-of-delicious-indian-snacks-with-chutney-and-puris.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/31150256/pexels-photo-31150256/free-photo-of-delicious-traditional-indian-poori-with-curry.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 389,
     "image": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 339,
     "image": "https://images.unsplash.com/photo-1783307525039-b92506474dc8?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1783307525039-b92506474dc8?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1783307525039-b92506474dc8?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 279,
     "image": "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -538,8 +528,7 @@ module.exports = [
     "originalPrice": 189,
     "image": "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1786622495454-209ab74183c1?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 305,
     "image": "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1786622495454-209ab74183c1?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/39833402/pexels-photo-39833402.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/35071827/pexels-photo-35071827.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 279,
     "image": "https://images.pexels.com/photos/7144716/pexels-photo-7144716.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/7144716/pexels-photo-7144716.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1506458539166-34079f9e1d2c?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/7144716/pexels-photo-7144716.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 189,
     "image": "https://images.pexels.com/photos/20408455/pexels-photo-20408455.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/20408455/pexels-photo-20408455.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/38860522/pexels-photo-38860522.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/20408455/pexels-photo-20408455.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

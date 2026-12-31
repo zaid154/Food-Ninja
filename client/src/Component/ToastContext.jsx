@@ -11,9 +11,9 @@ const NOOP_TOAST = {
 
 const VARIANT_STYLES = {
   cart: {
-    ring: "border-emerald-200",
-    badge: "bg-emerald-600 text-white",
-    accent: "bg-emerald-500",
+    ring: "border-red-200",
+    badge: "bg-red-600 text-white",
+    accent: "bg-red-500",
     icon: (
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -158,7 +158,7 @@ export const ToastProvider = ({ children }) => {
                     <Link
                       to={toast.actionTo}
                       onClick={() => dismissToast(toast.id)}
-                      className="shrink-0 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 transition"
+                      className="shrink-0 rounded-lg bg-red-50 border border-red-200 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-100 transition"
                     >
                       {toast.actionLabel}
                     </Link>

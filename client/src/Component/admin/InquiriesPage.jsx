@@ -19,7 +19,7 @@ const CustomerInfo = ({ name, email, phone, subject = "Inquiry" }) => {
             href={gmailUrl}
             target="_blank"
             rel="noreferrer"
-            className="truncate max-w-[150px] hover:text-emerald-700 hover:underline select-all"
+            className="truncate max-w-[150px] hover:text-red-700 hover:underline select-all"
             title={`Reply via Gmail (${email})`}
           >
             {email}
@@ -30,7 +30,7 @@ const CustomerInfo = ({ name, email, phone, subject = "Inquiry" }) => {
             {email && <span className="text-slate-300">•</span>}
             <a
               href={`tel:${phone.replace(/\s/g, "")}`}
-              className="text-slate-600 hover:text-emerald-700 select-all whitespace-nowrap"
+              className="text-slate-600 hover:text-red-700 select-all whitespace-nowrap"
               title={`Call ${phone}`}
             >
               {phone}
@@ -64,7 +64,7 @@ const OrderTopicCell = ({ inq, liveOrder }) => {
           <Link
             to={`/orders/${inq.orderId}`}
             target="_blank"
-            className="text-emerald-700 hover:text-emerald-800 font-semibold hover:underline inline-flex items-center gap-0.5"
+            className="text-red-700 hover:text-red-800 font-semibold hover:underline inline-flex items-center gap-0.5"
             title="Open Order in new tab"
           >
             <span>Order #{inq.orderId}</span>
@@ -95,7 +95,7 @@ const ExpandableMessage = ({ text, time, limit = 65 }) => {
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer inline"
+            className="text-[11px] font-bold text-red-700 hover:text-red-800 hover:underline cursor-pointer inline"
           >
             {expanded ? "Show less" : "Read more"}
           </button>
@@ -112,12 +112,12 @@ const ResolutionToggle = ({ isResolved, onClick }) => (
     onClick={onClick}
     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer border ${
  isResolved
- ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+ ? "bg-red-50 text-red-800 border-red-200 hover:bg-red-100"
  : "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
  }`}
     title={`Click to mark as ${isResolved ? "Open" : "Resolved"}`}
   >
-    <span className={`h-1.5 w-1.5 rounded-full ${isResolved ? "bg-emerald-600" : "bg-amber-600"}`} />
+    <span className={`h-1.5 w-1.5 rounded-full ${isResolved ? "bg-red-600" : "bg-amber-600"}`} />
     <span>{isResolved ? "Resolved" : "Open"}</span>
   </button>
 );
@@ -221,8 +221,8 @@ const AdminInquiriesPage = (props) => {
             <span>{openIssues} Urgent Order Issue{openIssues > 1 ? "s" : ""} Pending</span>
           </div>
         ) : (
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-bold text-red-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
             <span>All Order Issues Resolved</span>
           </div>
         )}
@@ -232,7 +232,7 @@ const AdminInquiriesPage = (props) => {
         <div className="flex items-center gap-2">
           {[
             { id: "order_issues", label: "Live Order Issues", openCount: openIssues, totalCount: orderIssues.length, badgeBg: "bg-rose-500" },
-            { id: "general", label: "General Inquiries", openCount: openGeneral, totalCount: generalInquiries.length, badgeBg: "bg-emerald-600" },
+            { id: "general", label: "General Inquiries", openCount: openGeneral, totalCount: generalInquiries.length, badgeBg: "bg-red-600" },
           ].map((tab) => {
             const isActive = activeTab === tab.id;
             return (

@@ -279,7 +279,7 @@ const ContactPage = () => {
               {brandName} Customer Care • Mon–Sun, {storeSettings.operatingHoursText || DEFAULT_STORE_SETTINGS.operatingHoursText}
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 self-start rounded-full border border-emerald-200 bg-[#f4faee] px-3.5 py-1.5 text-xs font-bold text-emerald-800 sm:self-auto">
+          <div className="inline-flex items-center gap-2 self-start rounded-full border border-red-200 bg-[#fff5f6] px-3.5 py-1.5 text-xs font-bold text-red-800 sm:self-auto">
             <span>Avg Response &lt; 2 hrs</span>
           </div>
         </m.div>
@@ -289,10 +289,10 @@ const ContactPage = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.06, ease: FN_EASE }}
-            className="card flex flex-col p-6 transition-colors hover:border-emerald-300 sm:p-7 lg:col-span-7"
+            className="card flex flex-col p-6 transition-colors hover:border-red-300 sm:p-7 lg:col-span-7"
           >
             <div className="mb-1 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-600" />
+              <span className="h-2 w-2 rounded-full bg-red-600" />
               <h2 className="text-xl font-black text-slate-900">Submit a Support Ticket</h2>
             </div>
             <p className="mb-5 text-xs text-slate-500">
@@ -300,9 +300,9 @@ const ContactPage = () => {
             </p>
 
             {orderId && !submitted && (
-              <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs">
+              <div className="mb-5 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-700 font-mono text-[10px] font-bold text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-red-700 font-mono text-[10px] font-bold text-white">
                     #{orderId}
                   </span>
                   <div>
@@ -330,18 +330,18 @@ const ContactPage = () => {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.28, ease: FN_EASE }}
-                  className="my-auto rounded-2xl border border-emerald-200 bg-[#f4faee] p-7 text-center"
+                  className="my-auto rounded-2xl border border-red-200 bg-[#fff5f6] p-7 text-center"
                 >
                   <m.div
                     initial={{ scale: 0.4, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={FN_SPRING_BOUNCY}
-                    className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-700 text-xl font-bold text-white shadow-sm"
+                    className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-700 text-xl font-bold text-white shadow-sm"
                   >
                     ✓
                   </m.div>
-                  <h3 className="text-base font-black text-emerald-950">Support Ticket Logged!</h3>
-                  <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-emerald-800">
+                  <h3 className="text-base font-black text-red-950">Support Ticket Logged!</h3>
+                  <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-red-800">
                     Thank you for contacting {brandName} Support. Your ticket has been registered in our database, and a support specialist will follow up via email shortly.
                   </p>
                   <m.button
@@ -349,7 +349,7 @@ const ContactPage = () => {
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => setSubmitted(false)}
-                    className="mt-5 cursor-pointer rounded-full bg-emerald-700 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                    className="mt-5 cursor-pointer rounded-full bg-red-700 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
                   >
                     Submit Another Inquiry
                   </m.button>
@@ -477,11 +477,11 @@ const ContactPage = () => {
 
                     <p className="text-[11px] text-slate-400">
                       Protected under {brandName}&apos;s{" "}
-                      <SafeLink to="/privacy" className="font-semibold text-emerald-700 hover:underline">
+                      <SafeLink to="/privacy" className="font-semibold text-red-700 hover:underline">
                         Privacy Policy
                       </SafeLink>{" "}
                       and{" "}
-                      <SafeLink to="/terms" className="font-semibold text-emerald-700 hover:underline">
+                      <SafeLink to="/terms" className="font-semibold text-red-700 hover:underline">
                         Terms of Service
                       </SafeLink>
                       .

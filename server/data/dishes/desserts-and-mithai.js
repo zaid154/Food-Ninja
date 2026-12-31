@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 181,
     "name": "Warm Desi Ghee Khoya Gulab Jamun (3 Pcs)",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 155,
     "image": "https://images.pexels.com/photos/30577321/pexels-photo-30577321/free-photo-of-delicious-indian-gulab-jamun-in-clay-pot.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/30577321/pexels-photo-30577321/free-photo-of-delicious-indian-gulab-jamun-in-clay-pot.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/15014918/pexels-photo-15014918/free-photo-of-bowl-with-gulab-jamun-sweet.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/30577321/pexels-photo-30577321/free-photo-of-delicious-indian-gulab-jamun-in-clay-pot.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 179,
     "image": "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 185,
     "image": "https://images.pexels.com/photos/13749347/pexels-photo-13749347.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/13749347/pexels-photo-13749347.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/36460898/pexels-photo-36460898/free-photo-of-assorted-indian-desserts-and-savory-snacks-display.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/13749347/pexels-photo-13749347.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 215,
     "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 305,
     "image": "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 319,
     "image": "https://images.pexels.com/photos/28835210/pexels-photo-28835210/free-photo-of-delicious-cheesecake-with-fruit-jam-and-condensed-milk.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/28835210/pexels-photo-28835210/free-photo-of-delicious-cheesecake-with-fruit-jam-and-condensed-milk.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/28835210/pexels-photo-28835210/free-photo-of-delicious-cheesecake-with-fruit-jam-and-condensed-milk.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 225,
     "image": "https://images.pexels.com/photos/20446403/pexels-photo-20446403/free-photo-of-top-view-of-gajorer-halwa-dessert.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/20446403/pexels-photo-20446403/free-photo-of-top-view-of-gajorer-halwa-dessert.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/13749347/pexels-photo-13749347.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/20446403/pexels-photo-20446403/free-photo-of-top-view-of-gajorer-halwa-dessert.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 235,
     "image": "https://images.pexels.com/photos/36460898/pexels-photo-36460898/free-photo-of-assorted-indian-desserts-and-savory-snacks-display.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/36460898/pexels-photo-36460898/free-photo-of-assorted-indian-desserts-and-savory-snacks-display.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/15014918/pexels-photo-15014918/free-photo-of-bowl-with-gulab-jamun-sweet.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/36460898/pexels-photo-36460898/free-photo-of-assorted-indian-desserts-and-savory-snacks-display.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 210,
     "image": "https://images.pexels.com/photos/39852584/pexels-photo-39852584/free-photo-of-delicious-indian-jalebi-on-black-plate.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/39852584/pexels-photo-39852584/free-photo-of-delicious-indian-jalebi-on-black-plate.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/36460898/pexels-photo-36460898/free-photo-of-assorted-indian-desserts-and-savory-snacks-display.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/39852584/pexels-photo-39852584/free-photo-of-delicious-indian-jalebi-on-black-plate.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 295,
     "image": "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -536,10 +526,9 @@ module.exports = [
     "cuisine": "Rajasthani",
     "price": 205,
     "originalPrice": 245,
-    "image": "https://images.pexels.com/photos/15014918/pexels-photo-15014918/free-photo-of-bowl-with-gulab-jamun-sweet.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Moong_dal_ka_halwa....punjabi_dish.jpg",
     "images": [
-      "https://images.pexels.com/photos/15014918/pexels-photo-15014918/free-photo-of-bowl-with-gulab-jamun-sweet.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/20446403/pexels-photo-20446403/free-photo-of-top-view-of-gajorer-halwa-dessert.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://upload.wikimedia.org/wikipedia/commons/f/f3/Moong_dal_ka_halwa....punjabi_dish.jpg"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 215,
     "image": "https://images.pexels.com/photos/29699512/pexels-photo-29699512/free-photo-of-traditional-indian-kulfi-in-earthen-pot.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/29699512/pexels-photo-29699512/free-photo-of-traditional-indian-kulfi-in-earthen-pot.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/32676071/pexels-photo-32676071/free-photo-of-delicious-mango-kulfi-popsicles-with-pistachio.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/29699512/pexels-photo-29699512/free-photo-of-traditional-indian-kulfi-in-earthen-pot.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 305,
     "image": "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 269,
     "image": "https://images.pexels.com/photos/38774006/pexels-photo-38774006/free-photo-of-heart-shaped-red-velvet-cakes-with-berries.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/38774006/pexels-photo-38774006/free-photo-of-heart-shaped-red-velvet-cakes-with-berries.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/28122543/pexels-photo-28122543/free-photo-of-red-velvet-cupcake.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/38774006/pexels-photo-38774006/free-photo-of-heart-shaped-red-velvet-cakes-with-berries.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 255,
     "image": "https://images.pexels.com/photos/36361401/pexels-photo-36361401/free-photo-of-delicious-churros-with-chocolate-dip-on-plate.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/36361401/pexels-photo-36361401/free-photo-of-delicious-churros-with-chocolate-dip-on-plate.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/37924356/pexels-photo-37924356/free-photo-of-close-up-of-chocolate-dipped-churros-in-paper-cone.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/36361401/pexels-photo-36361401/free-photo-of-delicious-churros-with-chocolate-dip-on-plate.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

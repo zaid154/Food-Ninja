@@ -53,7 +53,7 @@ const MenuPagination = ({ currentPage, pagination, startItem, endItem, onPageCha
  }`}
               >
                 {item === currentPage && (
-                  <m.span layoutId="menu-active-page" transition={FN_SPRING} className="absolute inset-0 rounded-lg bg-emerald-600" />
+                  <m.span layoutId="menu-active-page" transition={FN_SPRING} className="absolute inset-0 rounded-lg bg-red-600" />
                 )}
                 <span className="relative z-10">{item}</span>
               </m.button>

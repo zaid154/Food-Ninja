@@ -50,9 +50,9 @@ const DIETARY_OPTIONS = [
     id: "Vegan",
     label: "Vegan",
     isVeg: true,
-    border: "border-emerald-600",
+    border: "border-red-600",
     dot: "bg-green-600",
-    active: "bg-emerald-50 text-emerald-800 border-emerald-600 ring-2 ring-emerald-600/20",
+    active: "bg-red-50 text-red-800 border-red-600 ring-2 ring-red-600/20",
   },
 ];
 
@@ -68,7 +68,7 @@ const NUM_KEYS = [
 ];
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500";
+  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-red-500";
 
 const toOptionalNum = (val) => (val === "" || val == null ? null : Number(val));
 
@@ -250,7 +250,7 @@ const AdminDishFormPage = () => {
     return (
       <div className="flex min-h-[400px] items-center justify-center rounded-2xl border border-slate-200 bg-white p-8">
         <div className="space-y-2 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
           <p className="text-xs font-bold text-slate-600">Loading dish details...</p>
         </div>
       </div>
@@ -290,7 +290,7 @@ const AdminDishFormPage = () => {
                 className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
                   isDirty
                     ? "border-amber-200 bg-amber-50 text-amber-700"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-red-200 bg-red-50 text-red-700"
                 }`}
               >
                 {isDirty ? "Unsaved changes" : isEditing ? "All changes saved" : "New entry"}
@@ -317,7 +317,7 @@ const AdminDishFormPage = () => {
             type="button"
             onClick={handleSave}
             disabled={saving || (!isDirty && isEditing)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-red-700 px-5 py-2 text-xs font-bold text-white transition hover:bg-red-800 disabled:opacity-50"
           >
             {saving ? "Saving..." : isEditing ? "Save Changes" : "Publish Dish"}
           </button>
@@ -559,7 +559,7 @@ const AdminDishFormPage = () => {
                         type="button"
                         onClick={() => setField("imageFit", mode)}
                         className={`cursor-pointer rounded-md px-2 py-0.5 capitalize transition ${
-                          fit === mode ? "bg-emerald-700 text-white" : "text-slate-500 hover:text-slate-800"
+                          fit === mode ? "bg-red-700 text-white" : "text-slate-500 hover:text-slate-800"
                         }`}
                       >
                         {mode}
@@ -614,7 +614,7 @@ const AdminDishFormPage = () => {
                     type="checkbox"
                     checked={Boolean(form.hasPortions)}
                     onChange={(e) => setField("hasPortions", e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    className="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
                   />
                   <span className="text-[11px] font-bold text-slate-800">Set Full, Half & Quarter Plate Prices</span>
                 </label>

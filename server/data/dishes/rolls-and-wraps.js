@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 71,
     "name": "Kolkata Double Egg Chicken Kathi Roll",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 320,
     "image": "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 295,
     "image": "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 345,
     "image": "https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 390,
     "image": "https://images.pexels.com/photos/5779364/pexels-photo-5779364.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/5779364/pexels-photo-5779364.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/5779364/pexels-photo-5779364.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 300,
     "image": "https://images.pexels.com/photos/6631954/pexels-photo-6631954.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/6631954/pexels-photo-6631954.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/6631954/pexels-photo-6631954.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 315,
     "image": "https://images.pexels.com/photos/29306505/pexels-photo-29306505/free-photo-of-close-up-of-delicious-chicken-shawarma-wrap.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/29306505/pexels-photo-29306505/free-photo-of-close-up-of-delicious-chicken-shawarma-wrap.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/32845317/pexels-photo-32845317/free-photo-of-delicious-chicken-shawarma-platter-with-sauces.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/29306505/pexels-photo-29306505/free-photo-of-close-up-of-delicious-chicken-shawarma-wrap.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 289,
     "image": "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/29173104/pexels-photo-29173104/free-photo-of-delicious-indian-kathi-rolls-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 279,
     "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 330,
     "image": "https://images.pexels.com/photos/5848057/pexels-photo-5848057.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/5848057/pexels-photo-5848057.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/5848057/pexels-photo-5848057.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 245,
     "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -538,8 +528,7 @@ module.exports = [
     "originalPrice": 255,
     "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 349,
     "image": "https://images.pexels.com/photos/32845317/pexels-photo-32845317/free-photo-of-delicious-chicken-shawarma-platter-with-sauces.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/32845317/pexels-photo-32845317/free-photo-of-delicious-chicken-shawarma-platter-with-sauces.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/32845317/pexels-photo-32845317/free-photo-of-delicious-chicken-shawarma-platter-with-sauces.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 295,
     "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 325,
     "image": "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/29306505/pexels-photo-29306505/free-photo-of-close-up-of-delicious-chicken-shawarma-wrap.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/10027451/pexels-photo-10027451.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 275,
     "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

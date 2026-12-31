@@ -20,7 +20,7 @@ const CATEGORY_THEMES = {
   Desserts: "bg-[#faf5ff]",
   Beverages: "bg-[#eff6ff]",
   Snacks: "#fef3c7",
-  Healthy: "bg-emerald-50",
+  Healthy: "bg-red-50",
 };
 
 const ALL_11_CATEGORIES = Object.entries(CATEGORY_THEMES).map(([name, bg]) => ({
@@ -95,7 +95,7 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     expect(await screen.findByRole("button", { name: "Biryani" })).toBeInTheDocument();
     const allBtn = screen.getByRole("button", { name: "All" });
     expect(allBtn).toHaveAttribute("aria-pressed", "true");
-    expect(allBtn).toHaveClass("bg-emerald-50");
+    expect(allBtn).toHaveClass("bg-red-50");
     ALL_11_CATEGORIES.forEach((cat) => {
       const catBtn = screen.getByRole("button", { name: cat.name });
       expect(catBtn).toBeInTheDocument();
@@ -118,7 +118,7 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     expect(screen.getByText("2 Dishes")).toBeInTheDocument();
     const activeBiryani = screen.getByRole("button", { name: "Biryani" });
     expect(activeBiryani).toHaveAttribute("aria-pressed", "true");
-    expect(activeBiryani).toHaveClass("border-emerald-600", "ring-2", "ring-emerald-500/35", "bg-[#f4faee]");
+    expect(activeBiryani).toHaveClass("border-red-600", "ring-2", "ring-red-500/35", "bg-[#f4faee]");
     expect(activeBiryani).toHaveStyle({ backgroundColor: "#f4faee" });
 
     fireEvent.click(screen.getByRole("button", { name: "All" }));

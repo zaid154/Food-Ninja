@@ -38,8 +38,8 @@ const SearchForm = ({ value, onChange, onSubmit, onClear, inputRef, compact = fa
         onChange={(e) => onChange(e.target.value)}
         className={
           compact
-            ? "w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
-            : "w-full rounded-full border border-emerald-500 bg-white py-1.5 pl-3.5 pr-8 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            ? "w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-800 focus:border-red-500 focus:outline-none"
+            : "w-full rounded-full border border-red-500 bg-white py-1.5 pl-3.5 pr-8 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/20"
         }
       />
       {!compact && value && (
@@ -57,8 +57,8 @@ const SearchForm = ({ value, onChange, onSubmit, onClear, inputRef, compact = fa
       type="submit"
       className={
         compact
-          ? "rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition active:scale-95"
-          : "cursor-pointer rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+          ? "rounded-lg bg-red-600 px-3.5 py-2 text-xs font-bold text-white transition active:scale-95"
+          : "cursor-pointer rounded-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-red-700"
       }
     >
       Search
@@ -225,7 +225,7 @@ const Header = () => {
             </div>
           </CollapseSection>
         ) : storeSettings?.announcement ? (
-          <CollapseSection key="announce" duration={0.25} className="bg-emerald-700 text-[11px] font-semibold text-white">
+          <CollapseSection key="announce" duration={0.25} className="bg-red-700 text-[11px] font-semibold text-white">
             <div className="px-4 py-1 text-center tracking-wide">
               <span>{storeSettings.announcement}</span>
             </div>
@@ -238,12 +238,12 @@ const Header = () => {
           <img
             src={LOGO}
             alt={normalizeBrandName(storeSettings?.restaurantName)}
-            className="h-8 w-8 rounded-full border border-slate-200 bg-white object-contain ring-2 ring-emerald-500/15 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-105 sm:h-9 sm:w-9"
+            className="h-8 w-8 rounded-full border border-slate-200 bg-white object-contain ring-2 ring-red-500/15 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-105 sm:h-9 sm:w-9"
           />
           <span className={`whitespace-nowrap text-lg font-black sm:text-xl ${isHomeOverlay ? "text-white" : "text-slate-900"}`}>
             <BrandWordmark
               name={storeSettings?.restaurantName}
-              accentClass={isHomeOverlay ? "text-emerald-400" : "text-emerald-600"}
+              accentClass={isHomeOverlay ? "text-red-400" : "text-red-600"}
             />
           </span>
         </Link>
@@ -255,7 +255,7 @@ const Header = () => {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `relative whitespace-nowrap rounded-md py-1 text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 ${
+                `relative whitespace-nowrap py-1 text-[15px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:underline focus-visible:decoration-red-500/70 focus-visible:underline-offset-4 ${
                   isHomeOverlay
                     ? isActive
                       ? "text-white"
@@ -274,7 +274,7 @@ const Header = () => {
                       layoutId="header-nav-indicator"
                       transition={FN_SPRING}
                       className={`absolute bottom-[-20px] left-0 right-0 h-[2.5px] rounded-full ${
-                        isHomeOverlay ? "bg-emerald-400" : "bg-emerald-600"
+                        isHomeOverlay ? "bg-red-400" : "bg-red-600"
                       }`}
                     />
                   )}
@@ -305,7 +305,7 @@ const Header = () => {
                         placeholder="Search dishes..."
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        className="w-40 rounded-full border border-emerald-500 bg-slate-50 py-1.5 pl-3.5 pr-8 text-xs text-slate-900 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 xl:w-56"
+                        className="w-40 rounded-full border border-red-500 bg-slate-50 py-1.5 pl-3.5 pr-8 text-xs text-slate-900 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/20 xl:w-56"
                       />
                       {query && (
                         <button
@@ -323,7 +323,7 @@ const Header = () => {
                       whileHover={{ scale: 1.06 }}
                       whileTap={{ scale: 0.92 }}
                       title="Search"
-                      className="ml-1.5 cursor-pointer rounded-full bg-emerald-600 p-1.5 text-white transition hover:bg-emerald-700"
+                      className="ml-1.5 cursor-pointer rounded-full bg-red-600 p-1.5 text-white transition hover:bg-red-700"
                     >
                       <SearchIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
                     </m.button>
@@ -366,8 +366,8 @@ const Header = () => {
               className={`cursor-pointer p-1 transition lg:hidden ${
                 searchOpen
                   ? isHomeOverlay
-                    ? "text-emerald-300"
-                    : "text-emerald-700"
+                    ? "text-red-300"
+                    : "text-red-700"
                   : isHomeOverlay
                     ? "text-white/90 hover:text-white"
                     : "text-slate-700 hover:text-slate-950"
@@ -410,7 +410,7 @@ const Header = () => {
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.5, opacity: 0 }}
                   transition={FN_SPRING_BOUNCY}
-                  className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white"
+                  className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
                 >
                   {cartCount}
                 </m.span>
@@ -428,8 +428,8 @@ const Header = () => {
               >
                 <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white ring-2 transition ${
                   isHomeOverlay
-                    ? "bg-emerald-600 ring-white/30 group-hover:ring-emerald-300"
-                    : "bg-slate-900 ring-emerald-500/20 group-hover:ring-emerald-500/40"
+                    ? "bg-red-600 ring-white/30 group-hover:ring-red-300"
+                    : "bg-slate-900 ring-red-500/20 group-hover:ring-red-500/40"
                 }`}>
                   {userInitial}
                 </div>
@@ -479,7 +479,7 @@ const Header = () => {
                       <Link
                         to="/admin"
                         onClick={() => setDropdownOpen(false)}
-                        className="block px-4 py-2 text-xs font-bold text-emerald-600 transition-colors hover:bg-emerald-50"
+                        className="block px-4 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-50"
                       >
                         Admin Dashboard
                       </Link>
@@ -498,7 +498,7 @@ const Header = () => {
           ) : (
             <Link
               to="/login"
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:shadow-md active:scale-95 sm:px-3.5 ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-red-600 hover:shadow-md active:scale-95 sm:px-3.5 ${
                 isHomeOverlay ? "border border-white/25 bg-white/15 backdrop-blur-sm" : "bg-slate-900"
               }`}
             >
@@ -557,15 +557,15 @@ const Header = () => {
                   className={({ isActive }) =>
                     `flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
                       isActive
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "text-slate-800 hover:bg-slate-50 hover:text-emerald-700"
+                        ? "bg-red-50 text-red-700"
+                        : "text-slate-800 hover:bg-slate-50 hover:text-red-700"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <span>{item.label}</span>
-                      {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
+                      {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-600" />}
                     </>
                   )}
                 </NavLink>
@@ -574,7 +574,7 @@ const Header = () => {
               <Link
                 to="/orders"
                 onClick={() => setMobileOpen(false)}
-                className="block text-sm font-semibold text-slate-800 transition-colors hover:text-emerald-700"
+                className="block text-sm font-semibold text-slate-800 transition-colors hover:text-red-700"
               >
                 My Orders
               </Link>
@@ -582,7 +582,7 @@ const Header = () => {
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="block text-sm font-bold text-emerald-700"
+                  className="block text-sm font-bold text-red-700"
                 >
                   Sign In
                 </Link>

@@ -16,7 +16,7 @@ export const PasswordField = ({ label = "Password", value, onChange, placeholder
           required={required}
           value={value}
           onChange={onChange}
-          className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-xs outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+          className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-xs outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
           placeholder={placeholder}
         />
         <button
@@ -57,11 +57,11 @@ const AuthFormShell = ({
             <img
               src={LOGO}
               alt="Food Ninja"
-              className="h-14 w-14 rounded-full object-contain bg-white border border-slate-200 ring-4 ring-emerald-500/10 group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500"
+              className="h-14 w-14 rounded-full object-contain bg-white border border-slate-200 ring-4 ring-red-500/10 group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500"
             />
           </Link>
           <h1 className="text-2xl font-black text-slate-900">
-            {titlePrefix} Food<span className="text-emerald-600">Ninja</span>
+            {titlePrefix} Food<span className="text-red-600">Ninja</span>
           </h1>
           <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
         </div>
@@ -101,7 +101,7 @@ const AuthFormShell = ({
             disabled={submitting}
             whileHover={!submitting ? { scale: 1.01 } : undefined}
             whileTap={!submitting ? { scale: 0.98 } : undefined}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-red-700 disabled:opacity-60 cursor-pointer"
           >
             {submitting && <InlineSpinner />}
             <span>{submitting ? submittingLabel : submitLabel}</span>

@@ -7,12 +7,12 @@ const DIALOG_STYLES = {
   info: {
     icon: "i",
     iconStyle: "bg-sky-50 text-sky-700",
-    actionStyle: "bg-emerald-700 hover:bg-emerald-800",
+    actionStyle: "bg-red-700 hover:bg-red-800",
   },
   success: {
     icon: "✓",
-    iconStyle: "bg-emerald-50 text-emerald-700",
-    actionStyle: "bg-emerald-700 hover:bg-emerald-800",
+    iconStyle: "bg-red-50 text-red-700",
+    actionStyle: "bg-red-700 hover:bg-red-800",
   },
   warning: {
     icon: "!",

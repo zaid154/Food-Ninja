@@ -3,7 +3,7 @@ export const normalizeBrandName = (raw) => {
   return !val || /^food\s*ninja$/i.test(val) ? "FoodNinja" : val;
 };
 
-export const BrandWordmark = ({ name, accentClass = "text-emerald-600" }) => {
+export const BrandWordmark = ({ name, accentClass = "text-red-600" }) => {
   const brand = normalizeBrandName(name);
   if (brand === "FoodNinja") {
     return <>Food<span className={accentClass}>Ninja</span></>;

@@ -4,7 +4,7 @@ import { SafeLink } from "../SharedUI";
 
 const ContactInfoRow = ({ icon, title, action, children }) => (
   <div className="flex items-start gap-3">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-50 border border-red-100 text-red-700">
       {icon}
     </span>
     <div className="min-w-0 flex-1">
@@ -28,8 +28,8 @@ const CopyButton = ({ copied, label, onClick }) => (
     aria-label={`Copy ${label}`}
     className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer shrink-0 ${
  copied
- ? "border-emerald-300 bg-emerald-50 text-emerald-800"
- : "border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700"
+ ? "border-red-300 bg-red-50 text-red-800"
+ : "border-slate-200 bg-white text-slate-500 hover:border-red-300 hover:text-red-700"
  }`}
   >
     <span>{copied ? "Copied" : "Copy"}</span>
@@ -45,7 +45,7 @@ const ContactInfoCards = ({ brandName, storeSettings, supportPhone, supportEmail
       className="flex-1 rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 shadow-sm shadow-slate-900/[0.02]"
     >
       <div className="flex items-center gap-2.5 mb-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-700 text-white text-xs font-black">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-700 text-white text-xs font-black">
           FN
         </span>
         <div>
@@ -78,7 +78,7 @@ const ContactInfoCards = ({ brandName, storeSettings, supportPhone, supportEmail
           }
           action={<CopyButton copied={copiedField === "phone"} label="phone number" onClick={() => onCopy("phone", supportPhone, "Helpline Number")} />}
         >
-          <a href={`tel:${supportPhone.replace(/\s/g, "")}`} className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5">
+          <a href={`tel:${supportPhone.replace(/\s/g, "")}`} className="text-red-700 font-semibold hover:underline inline-block mt-0.5">
             {supportPhone}
           </a>
           <span className="text-[10px] text-slate-400 block mt-0.5">
@@ -96,7 +96,7 @@ const ContactInfoCards = ({ brandName, storeSettings, supportPhone, supportEmail
           }
           action={<CopyButton copied={copiedField === "email"} label="support email" onClick={() => onCopy("email", supportEmail, "Support Email")} />}
         >
-          <a href={`mailto:${supportEmail}`} className="text-emerald-700 font-semibold hover:underline inline-block mt-0.5 break-all">
+          <a href={`mailto:${supportEmail}`} className="text-red-700 font-semibold hover:underline inline-block mt-0.5 break-all">
             {supportEmail}
           </a>
         </ContactInfoRow>
@@ -118,10 +118,10 @@ const ContactInfoCards = ({ brandName, storeSettings, supportPhone, supportEmail
 
       {profile && (
         <div className="mt-5 pt-4 border-t border-slate-200 flex items-center gap-3">
-          <img src={profile.avatar_url} alt={profile.name || "Mohd Zaid"} className="h-10 w-10 rounded-full object-cover border-2 border-emerald-500" />
+          <img src={profile.avatar_url} alt={profile.name || "Mohd Zaid"} className="h-10 w-10 rounded-full object-cover border-2 border-red-500" />
           <div className="text-xs min-w-0">
             <p className="font-bold text-slate-900 truncate">{profile.name || "Mohd Zaid"}</p>
-            <a href={profile.html_url || "https://github.com/zaid154"} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1">
+            <a href={profile.html_url || "https://github.com/zaid154"} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-red-700 hover:underline inline-flex items-center gap-1">
               <span>Engineering Lead • github.com/zaid154</span>
             </a>
           </div>
@@ -143,18 +143,18 @@ const ContactInfoCards = ({ brandName, storeSettings, supportPhone, supportEmail
         <SafeLink
           key={doc.to}
           to={doc.to}
-          className="group flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/35 transition-all duration-200 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          className="group flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 hover:border-red-400 hover:bg-red-50/35 transition-all duration-200 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
         >
           <span className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 transition-colors duration-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-red-50 text-red-700 border border-red-100 transition-colors duration-200 group-hover:bg-red-600 group-hover:text-white group-hover:border-red-600">
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <polyline points="14 2 14 8 20 8" />
               </svg>
             </span>
-            <span className="group-hover:text-emerald-950 transition-colors duration-200">{doc.label}</span>
+            <span className="group-hover:text-red-950 transition-colors duration-200">{doc.label}</span>
           </span>
-          <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-700 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 text-red-700 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
           </svg>
         </SafeLink>

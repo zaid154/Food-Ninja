@@ -3,7 +3,7 @@ import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { DEFAULT_DISH_IMAGE } from "../../utils/Constants";
 
 const STATUS_BADGES = {
-  Delivered: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  Delivered: "bg-red-50 text-red-800 border-red-200",
   "Out for Delivery": "bg-sky-50 text-sky-800 border-sky-200",
   Preparing: "bg-amber-50 text-amber-800 border-amber-200",
   Cancelled: "bg-rose-50 text-rose-800 border-rose-200",
@@ -87,7 +87,7 @@ const AdminOverviewPage = (props) => {
   }, [orders, filter, search]);
 
   const cards = [
-    { label: "Total Revenue", val: `₹${totalRevenue.toLocaleString("en-IN")}`, sub: `${deliveredCount} delivered orders`, to: "/admin/orders", icon: <RupeeIcon />, color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+    { label: "Total Revenue", val: `₹${totalRevenue.toLocaleString("en-IN")}`, sub: `${deliveredCount} delivered orders`, to: "/admin/orders", icon: <RupeeIcon />, color: "text-red-700 bg-red-50 border-red-200" },
     { label: "Orders", val: orders.length, sub: `${pendingCount} in progress`, to: "/admin/orders", icon: <OrdersIcon />, color: "text-sky-700 bg-sky-50 border-sky-200" },
     { label: "Dishes", val: foods.length, sub: "In catalog", to: "/admin/foods", icon: <DishesIcon />, color: "text-amber-700 bg-amber-50 border-amber-200" },
     { label: "Categories", val: categories.length, sub: "Menu groups", to: "/admin/categories", icon: <CategoriesIcon />, color: "text-slate-700 bg-slate-100 border-slate-200" },
@@ -99,14 +99,14 @@ const AdminOverviewPage = (props) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900">
-            Store <span className="text-emerald-600">Overview</span>
+            Store <span className="text-red-600">Overview</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">Summary of orders, menu catalog, and open inquiries.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/admin/foods/new"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3.5 py-2 transition"
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -138,7 +138,7 @@ const AdminOverviewPage = (props) => {
           <div
             key={c.label}
             onClick={() => navigate(c.to)}
-            className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 hover:border-emerald-300 hover:shadow-sm transition group"
+            className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 hover:border-red-300 hover:shadow-sm transition group"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{c.label}</span>
@@ -149,7 +149,7 @@ const AdminOverviewPage = (props) => {
             <p className="text-2xl font-black text-slate-900 mt-2">{c.val}</p>
             <p className="text-xs text-slate-400 mt-1 flex items-center justify-between">
               <span>{c.sub}</span>
-              <span className="text-emerald-600 font-semibold opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">
+              <span className="text-red-600 font-semibold opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">
                 <span>Manage</span>
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -179,7 +179,7 @@ const AdminOverviewPage = (props) => {
                 </button>
               ))}
             </div>
-            <Link to="/admin/orders" className="text-xs font-bold text-emerald-600 hover:underline ml-1 inline-flex items-center gap-0.5">
+            <Link to="/admin/orders" className="text-xs font-bold text-red-600 hover:underline ml-1 inline-flex items-center gap-0.5">
               <span>View all</span>
               <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -194,7 +194,7 @@ const AdminOverviewPage = (props) => {
             placeholder="Search by customer name or order ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full sm:w-72 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+            className="w-full sm:w-72 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-red-500 focus:outline-none transition"
           />
         </div>
 
@@ -252,7 +252,7 @@ const AdminOverviewPage = (props) => {
                       <button
                         type="button"
                         onClick={() => navigate(`/orders/${o.id}`)}
-                        className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-xs font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer"
                       >
                         <span>Details</span>
                         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">

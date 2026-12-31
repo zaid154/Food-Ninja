@@ -17,7 +17,7 @@ const WishlistPage = () => {
                     transition={{ duration: 0.35, ease: FN_EASE }}
                     className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm"
                 >
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-4 fn-float-gentle">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-600 mb-4 fn-float-gentle">
                         <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />
                         </svg>
@@ -31,7 +31,7 @@ const WishlistPage = () => {
                     <div className="mt-6 flex justify-center">
                         <Link
                             to="/"
-                            className="rounded-lg bg-emerald-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+                            className="rounded-lg bg-red-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-red-700 active:scale-95"
                         >
                             Explore Food Menu
                         </Link>

@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 191,
     "name": "Thick Belgian Dark Chocolate Milkshake (350ml)",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 259,
     "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1577805947697-89e18249d767?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -60,8 +59,7 @@ module.exports = [
     "originalPrice": 215,
     "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/35229818/pexels-photo-35229818/free-photo-of-chilled-ice-coffee-on-sunny-day-outdoors.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -112,8 +110,7 @@ module.exports = [
     "originalPrice": 249,
     "image": "https://images.unsplash.com/photo-1577805947697-89e18249d767?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1577805947697-89e18249d767?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1653085315536-1379bc836161?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1577805947697-89e18249d767?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -164,8 +161,7 @@ module.exports = [
     "originalPrice": 155,
     "image": "https://images.pexels.com/photos/18142603/pexels-photo-18142603/free-photo-of-cold-drink-in-a-glass.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/18142603/pexels-photo-18142603/free-photo-of-cold-drink-in-a-glass.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/14509267/pexels-photo-14509267.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/18142603/pexels-photo-18142603/free-photo-of-cold-drink-in-a-glass.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -217,8 +213,7 @@ module.exports = [
     "originalPrice": 269,
     "image": "https://images.pexels.com/photos/14509267/pexels-photo-14509267.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/14509267/pexels-photo-14509267.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/14509267/pexels-photo-14509267.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -270,8 +265,7 @@ module.exports = [
     "originalPrice": 169,
     "image": "https://plus.unsplash.com/premium_photo-1687354232206-778ddd5d929f?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1687354232206-778ddd5d929f?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=800&auto=format&fit=crop&q=80"
+      "https://plus.unsplash.com/premium_photo-1687354232206-778ddd5d929f?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -323,8 +317,7 @@ module.exports = [
     "originalPrice": 145,
     "image": "https://images.pexels.com/photos/10377676/pexels-photo-10377676.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/10377676/pexels-photo-10377676.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://plus.unsplash.com/premium_photo-1674406481284-43eba097a291?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/10377676/pexels-photo-10377676.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -376,8 +369,7 @@ module.exports = [
     "originalPrice": 155,
     "image": "https://plus.unsplash.com/premium_photo-1670469009826-db07ab733925?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1670469009826-db07ab733925?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&auto=format&fit=crop&q=80"
+      "https://plus.unsplash.com/premium_photo-1670469009826-db07ab733925?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -428,8 +420,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -480,8 +471,7 @@ module.exports = [
     "originalPrice": 239,
     "image": "https://images.pexels.com/photos/35229818/pexels-photo-35229818/free-photo-of-chilled-ice-coffee-on-sunny-day-outdoors.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35229818/pexels-photo-35229818/free-photo-of-chilled-ice-coffee-on-sunny-day-outdoors.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35229818/pexels-photo-35229818/free-photo-of-chilled-ice-coffee-on-sunny-day-outdoors.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -532,8 +522,7 @@ module.exports = [
     "originalPrice": 295,
     "image": "https://images.unsplash.com/photo-1653085315536-1379bc836161?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1653085315536-1379bc836161?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1693857226065-3b3f482ecad0?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1653085315536-1379bc836161?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -584,8 +573,7 @@ module.exports = [
     "originalPrice": 169,
     "image": "https://plus.unsplash.com/premium_photo-1674406481284-43eba097a291?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1674406481284-43eba097a291?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=800&auto=format&fit=crop&q=80"
+      "https://plus.unsplash.com/premium_photo-1674406481284-43eba097a291?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -636,8 +624,7 @@ module.exports = [
     "originalPrice": 269,
     "image": "https://plus.unsplash.com/premium_photo-1695927470038-35a215e794f0?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1695927470038-35a215e794f0?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=800&auto=format&fit=crop&q=80"
+      "https://plus.unsplash.com/premium_photo-1695927470038-35a215e794f0?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -688,8 +675,7 @@ module.exports = [
     "originalPrice": 139,
     "image": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=800&auto=format&fit=crop&q=80",
-      "https://plus.unsplash.com/premium_photo-1687354232206-778ddd5d929f?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -741,8 +727,7 @@ module.exports = [
     "originalPrice": 215,
     "image": "https://plus.unsplash.com/premium_photo-1700084621249-b22c621ac4e9?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1700084621249-b22c621ac4e9?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800&auto=format&fit=crop&q=80"
+      "https://plus.unsplash.com/premium_photo-1700084621249-b22c621ac4e9?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -786,3 +771,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

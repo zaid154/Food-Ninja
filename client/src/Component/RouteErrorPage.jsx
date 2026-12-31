@@ -13,7 +13,7 @@ const RouteErrorPage = () => {
             <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
           </svg>
         </div>
-        <p className="text-5xl font-black text-emerald-600">{status}</p>
+        <p className="text-5xl font-black text-red-600">{status}</p>
         <h1 className="mt-2 text-xl font-bold text-slate-900">{statusText}</h1>
         <p className="mt-2 text-xs text-slate-500 leading-relaxed">
           The page or dish you're looking for doesn't exist or is currently unavailable.
@@ -21,7 +21,7 @@ const RouteErrorPage = () => {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
-            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+            className="rounded-lg bg-red-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-red-700 active:scale-95"
           >
             Back to Food Menu
           </Link>

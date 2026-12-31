@@ -3,7 +3,7 @@ import { AnimatePresence, CollapseSection, RevealSection } from "../MotionPrimit
 const ContactFaqSection = ({ faqs, openFaq, onToggleFaq }) => (
   <RevealSection y={22} duration={0.5} className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm shadow-slate-900/[0.02]">
     <div className="mb-6">
-      <span className="text-xs font-black uppercase tracking-widest text-emerald-700">Frequently Asked Questions</span>
+      <span className="text-xs font-black uppercase tracking-widest text-red-700">Frequently Asked Questions</span>
       <h2 className="mt-1 text-xl sm:text-2xl font-black text-slate-900">Customer Support Knowledge Base</h2>
       <p className="text-xs text-slate-500 mt-0.5">Quick answers to common order, cancellation, and refund questions.</p>
     </div>
@@ -15,20 +15,20 @@ const ContactFaqSection = ({ faqs, openFaq, onToggleFaq }) => (
           <div
             key={faq.q}
             className={`rounded-xl border overflow-hidden transition-all duration-250 ${
- isOpen ? "border-emerald-400 bg-emerald-50/20 shadow-emerald-950/5" : "border-slate-200 bg-white hover:border-slate-300"
+ isOpen ? "border-red-400 bg-red-50/20 shadow-red-950/5" : "border-slate-200 bg-white hover:border-slate-300"
  }`}
           >
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => onToggleFaq(isOpen ? null : index)}
-              className="flex w-full items-center justify-between p-4 text-left text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600"
+              className="flex w-full items-center justify-between p-4 text-left text-xs sm:text-sm font-bold text-slate-900 hover:text-red-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-600"
             >
-              <span className={isOpen ? "text-emerald-950" : ""}>{faq.q}</span>
+              <span className={isOpen ? "text-red-950" : ""}>{faq.q}</span>
               <span
                 aria-hidden="true"
                 className={`ml-3 relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
- isOpen ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"
+ isOpen ? "bg-red-600 text-white" : "bg-slate-100 text-slate-600"
  }`}
               >
                 <span className="h-[1.8px] w-2.5 rounded-full bg-current" />
@@ -41,7 +41,7 @@ const ContactFaqSection = ({ faqs, openFaq, onToggleFaq }) => (
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
-                <CollapseSection duration={0.24} className="border-t border-emerald-100 bg-slate-50/50">
+                <CollapseSection duration={0.24} className="border-t border-red-100 bg-slate-50/50">
                   <div className="px-4 pb-4 pt-3 text-xs text-slate-600 leading-relaxed">{faq.a}</div>
                 </CollapseSection>
               )}

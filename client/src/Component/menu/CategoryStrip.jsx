@@ -8,7 +8,7 @@ const themeProps = (active, rawBg) => {
 
   const dynamicClass = !trimmed
     ? active
-      ? "bg-emerald-50"
+      ? "bg-red-50"
       : "bg-gray-50/80 hover:bg-white"
     : isRawCssColor
     ? ""
@@ -21,11 +21,11 @@ const themeProps = (active, rawBg) => {
     : undefined;
 
   const stateClass = active
-    ? "border-emerald-600 text-emerald-900 font-semibold shadow-sm shadow-emerald-950/10 ring-2 ring-emerald-500/35"
-    : "border-slate-200/80 text-slate-800 hover:border-emerald-400/80 hover:shadow-md";
+    ? "border-red-600 text-red-900 font-semibold shadow-sm shadow-red-950/10 ring-2 ring-red-500/35"
+    : "border-slate-200/80 text-slate-800 hover:border-red-400/80 hover:shadow-md";
 
   return {
-    className: `group relative flex w-[88px] sm:w-[104px] shrink-0 snap-start flex-col items-center justify-start rounded-2xl border px-2 py-2.5 sm:py-3 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${dynamicClass} ${stateClass}`,
+    className: `group relative flex w-[88px] sm:w-[104px] shrink-0 snap-start flex-col items-center justify-start rounded-2xl border px-2 py-2.5 sm:py-3 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${dynamicClass} ${stateClass}`,
     style,
   };
 };
@@ -72,7 +72,7 @@ const MenuCategoryStrip = ({
             type="button"
             onClick={() => scrollBy(-360)}
             aria-label="Scroll categories left"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs hover:border-emerald-400 hover:text-emerald-700 transition cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs hover:border-red-400 hover:text-red-700 transition cursor-pointer"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -82,7 +82,7 @@ const MenuCategoryStrip = ({
             type="button"
             onClick={() => scrollBy(360)}
             aria-label="Scroll categories right"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs hover:border-emerald-400 hover:text-emerald-700 transition cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs hover:border-red-400 hover:text-red-700 transition cursor-pointer"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -107,7 +107,7 @@ const MenuCategoryStrip = ({
           <div
             className={`mb-2 flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-105 ${
  selectedCategories.length === 0
- ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25"
+ ? "bg-[#E23744] text-white shadow-md shadow-[#E23744]/25"
  : "bg-white text-slate-600 border border-slate-200"
  }`}
           >
@@ -120,7 +120,7 @@ const MenuCategoryStrip = ({
           </div>
           <span
             className={`text-[11px] sm:text-xs leading-tight ${
- selectedCategories.length === 0 ? "font-bold text-emerald-900" : "font-semibold text-slate-700 group-hover:text-slate-900"
+ selectedCategories.length === 0 ? "font-bold text-red-900" : "font-semibold text-slate-700 group-hover:text-slate-900"
  }`}
           >
             All
@@ -144,7 +144,7 @@ const MenuCategoryStrip = ({
             >
               <div
                 className={`mb-2 h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-full bg-white p-0.5 shadow-xs transition-all duration-300 ${
- isActive ? "ring-2 ring-emerald-500" : "ring-1 ring-slate-200/80 group-hover:ring-emerald-300"
+ isActive ? "ring-2 ring-red-500" : "ring-1 ring-slate-200/80 group-hover:ring-red-300"
  }`}
               >
                 {cat.img ? (
@@ -158,14 +158,14 @@ const MenuCategoryStrip = ({
                     }}
                   />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center rounded-full bg-emerald-50 text-xs font-bold text-emerald-700">
+                  <span className="flex h-full w-full items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-700">
                     {cat.name?.charAt(0)}
                   </span>
                 )}
               </div>
               <span
                 className={`w-full line-clamp-2 px-0.5 text-[11px] sm:text-xs leading-tight ${
- isActive ? "font-bold text-emerald-900" : "font-semibold text-slate-800 group-hover:text-slate-950"
+ isActive ? "font-bold text-red-900" : "font-semibold text-slate-800 group-hover:text-slate-950"
  }`}
               >
                 {cat.name}
@@ -178,7 +178,7 @@ const MenuCategoryStrip = ({
                     animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
                     transition={FN_SPRING_BOUNCY}
-                    className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px] font-bold ring-2 ring-white shadow-xs"
+                    className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-bold ring-2 ring-white shadow-xs"
                   >
                     ✓
                   </m.span>

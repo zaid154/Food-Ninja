@@ -191,7 +191,7 @@ const AdminLayout = () => {
   if (checkingAuth) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
       </div>
     );
   }
@@ -305,8 +305,8 @@ const AdminLayout = () => {
         className={({ isActive }) =>
           `flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl transition whitespace-nowrap shrink-0 ${
             isActive
-              ? "bg-emerald-600 text-white font-bold"
-              : "text-slate-600 hover:text-emerald-700 hover:bg-emerald-50"
+              ? "bg-red-600 text-white font-bold"
+              : "text-slate-600 hover:text-red-700 hover:bg-red-50"
           }`
         }
       >
@@ -316,8 +316,8 @@ const AdminLayout = () => {
           <span
             className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold transition ${
  location.pathname === link.to || (link.to !== "/admin" && location.pathname.startsWith(link.to))
- ? "bg-white text-emerald-800"
- : "bg-emerald-100 text-emerald-800"
+ ? "bg-white text-red-800"
+ : "bg-red-100 text-red-800"
  }`}
           >
             {link.badge}
@@ -332,9 +332,9 @@ const AdminLayout = () => {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-3">
           <div className="shrink-0">
             <Link to="/admin" className="flex items-center gap-2">
-              <img src={LOGO} alt="Food Ninja Admin" className="h-8 w-8 rounded-full object-contain bg-white border border-slate-200 ring-2 ring-emerald-500/15" />
-              <span className="font-black text-lg text-slate-900">Food<span className="text-emerald-600">Ninja</span></span>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-full">Admin</span>
+              <img src={LOGO} alt="Food Ninja Admin" className="h-8 w-8 rounded-full object-contain bg-white border border-slate-200 ring-2 ring-red-500/15" />
+              <span className="font-black text-lg text-slate-900">Food<span className="text-red-600">Ninja</span></span>
+              <span className="text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2 py-0.5 rounded-full">Admin</span>
             </Link>
           </div>
 
@@ -349,7 +349,7 @@ const AdminLayout = () => {
               className="flex items-center gap-1.5 focus:outline-none cursor-pointer"
               aria-label="Admin profile menu"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white ring-2 ring-emerald-500/20">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white ring-2 ring-red-500/20">
                 A
               </div>
               <svg viewBox="0 0 20 20" className="h-4 w-4 text-slate-500" fill="currentColor">
@@ -362,7 +362,7 @@ const AdminLayout = () => {
                 <div className="px-4 py-2.5 border-b border-slate-100">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-slate-900 truncate">{adminUser?.name || "Store Administrator"}</p>
-                    <span className="rounded bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                    <span className="rounded bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 text-[9px] font-bold uppercase">
                       Admin
                     </span>
                   </div>
@@ -420,14 +420,14 @@ const AdminLayout = () => {
 
       <main className="mx-auto max-w-7xl w-full flex-1 px-4 sm:px-6 lg:px-8 py-6 min-w-0">
         {msg && (
-          <div role="status" aria-live="polite" className="fixed left-4 right-4 top-24 z-[100] mx-auto flex max-w-lg items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-xs text-slate-700 shadow-xl">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <div role="status" aria-live="polite" className="fixed left-4 right-4 top-24 z-[100] mx-auto flex max-w-lg items-center gap-3 rounded-xl border border-red-200 bg-white px-4 py-3 text-xs text-slate-700 shadow-xl">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <path d="m4 10 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-emerald-800">Success</p>
+              <p className="font-bold text-red-800">Success</p>
               <p className="mt-0.5 break-words text-slate-600">{msg}</p>
             </div>
             <button type="button" onClick={() => { clearTimeout(toastTimeoutRef.current); setMsg(""); }} className="shrink-0 rounded-md px-1.5 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Dismiss notification">✕</button>

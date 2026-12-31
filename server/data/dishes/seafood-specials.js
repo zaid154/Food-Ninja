@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 141,
     "name": "Goan Coastal Coconut Fish Curry",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 465,
     "image": "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 539,
     "image": "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 435,
     "image": "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 520,
     "image": "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 455,
     "image": "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 645,
     "image": "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 445,
     "image": "https://images.unsplash.com/photo-1579208030886-b937da0925dc?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1579208030886-b937da0925dc?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1579208030886-b937da0925dc?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 449,
     "image": "https://images.pexels.com/photos/8250284/pexels-photo-8250284.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/8250284/pexels-photo-8250284.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1579208030886-b937da0925dc?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/8250284/pexels-photo-8250284.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 545,
     "image": "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 749,
     "image": "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -538,8 +528,7 @@ module.exports = [
     "originalPrice": 515,
     "image": "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/17198860/pexels-photo-17198860.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 469,
     "image": "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 609,
     "image": "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/8352777/pexels-photo-8352777.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 449,
     "image": "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35532828/pexels-photo-35532828.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 499,
     "image": "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/8250284/pexels-photo-8250284.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

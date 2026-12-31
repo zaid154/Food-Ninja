@@ -24,6 +24,8 @@ const DishHero = ({
 }) => {
   const [heartBurst, setHeartBurst] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const [isPortraitImg, setIsPortraitImg] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const burstTimerRef = useRef(null);
 
   const galleryImages = Array.isArray(product?.images) && product.images.length > 0
@@ -33,7 +35,21 @@ const DishHero = ({
 
   useEffect(() => {
     setSelectedImageIdx(0);
+    setIsPortraitImg(false);
   }, [product?.id]);
+
+  useEffect(() => {
+    setIsPortraitImg(false);
+  }, [activeDishImg]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen]);
 
   useEffect(() => () => clearTimeout(burstTimerRef.current), []);
 
@@ -54,12 +70,27 @@ const DishHero = ({
       transition={{ duration: 0.42, ease: FN_EASE }}
       className="lg:col-span-6 w-full lg:sticky lg:top-24 space-y-3"
     >
-      <div className="relative w-full h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-md group hover:shadow-xl hover:border-emerald-300/80 transition-all duration-300">
+      <div className="relative w-full h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-md group hover:shadow-xl hover:border-slate-300 transition-all duration-300">
+        {(product.imageFit === "contain" || isPortraitImg) && (
+          <img
+            src={activeDishImg}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-65 saturate-125"
+          />
+        )}
         <img
           src={activeDishImg}
           alt={product.name}
-          className={`h-full w-full ${
- product.imageFit === "contain" ? "object-contain p-4 bg-slate-50" : "object-cover object-center"
+          onClick={() => setLightboxOpen(true)}
+          onLoad={(e) => {
+            const { naturalWidth, naturalHeight } = e.currentTarget;
+            setIsPortraitImg(naturalHeight > naturalWidth);
+          }}
+          className={`relative z-0 h-full w-full cursor-zoom-in ${
+ product.imageFit === "contain" || isPortraitImg
+ ? "object-contain p-2.5 drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)]"
+ : "object-cover object-center"
  } transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100`}
         />
         <div
@@ -67,12 +98,12 @@ const DishHero = ({
           aria-hidden="true"
         />
         {Number(product.originalPrice) > price && (!product.hasPortions || portionKey === "Full") && (
-          <span className="absolute left-3.5 bottom-3.5 rounded-lg bg-slate-900/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-amber-300 shadow-sm">
+          <span className="absolute left-3.5 bottom-3.5 rounded-lg bg-red-600/95 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-sm">
             {Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF
           </span>
         )}
         <span className="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-lg bg-white/95 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-sm">
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-red-600" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" strokeLinecap="round" />
           </svg>
@@ -119,7 +150,7 @@ const DishHero = ({
               aria-label={`View photo ${idx + 1}`}
               className={`h-14 w-18 shrink-0 overflow-hidden rounded-xl border-2 transition cursor-pointer ${
  idx === selectedImageIdx
- ? "border-emerald-600 ring-2 ring-emerald-500/25 shadow-xs"
+ ? "border-slate-900 ring-2 ring-slate-900/15 shadow-xs"
  : "border-slate-200 opacity-75 hover:opacity-100"
  }`}
             >
@@ -200,8 +231,8 @@ const DishHero = ({
                   whileTap={{ scale: 0.97 }}
                   onClick={() => onSelectPortion(opt.value)}
                   aria-pressed={active}
-                  className={`relative rounded-lg border px-2 py-2 text-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
- active ? "border-transparent text-emerald-950" : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/30"
+                  className={`relative rounded-lg border px-2 py-2 text-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+ active ? "border-transparent text-slate-950" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
  }`}
                 >
                   {active && (
@@ -209,7 +240,7 @@ const DishHero = ({
                       layoutId="dish-portion-indicator"
                       transition={FN_SPRING}
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-lg border-2 border-emerald-600 bg-emerald-50"
+                      className="pointer-events-none absolute inset-0 rounded-lg border-2 border-slate-900 bg-red-50/70"
                     />
                   )}
                   <span className="relative z-10 block text-[11px] font-bold whitespace-nowrap">{opt.label}</span>
@@ -234,14 +265,14 @@ const DishHero = ({
               ₹{price}
             </m.span>
             {product.hasPortions && selectedPortionOption && (
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 whitespace-nowrap shrink-0">
+              <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 whitespace-nowrap shrink-0">
                 {selectedPortionOption.label}
               </span>
             )}
             {(!product.hasPortions || portionKey === "Full") && Number(product.originalPrice) > price && (
               <>
                 <span className="text-sm font-semibold text-slate-400 line-through">₹{product.originalPrice}</span>
-                <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200/70 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                <span className="text-xs font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-0.5 rounded-full whitespace-nowrap">
                   Save ₹{product.originalPrice - price} ({Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF)
                 </span>
               </>
@@ -275,7 +306,7 @@ const DishHero = ({
                   : "in cart"}
               </span>
             </div>
-            <Link to="/cart" className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline whitespace-nowrap">
+            <Link to="/cart" className="text-xs font-bold text-red-600 hover:text-red-700 hover:underline whitespace-nowrap">
               View Cart →
             </Link>
           </div>
@@ -285,7 +316,7 @@ const DishHero = ({
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             onClick={onAddToCart}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 motion-reduce:transform-none"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-red-600 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 motion-reduce:transform-none"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
               <circle cx="9" cy="21" r="1" />
@@ -317,6 +348,39 @@ const DishHero = ({
         ))}
       </div>
     </m.div>
+
+    <AnimatePresence>
+      {lightboxOpen && (
+        <m.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={product.name}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Close photo preview"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <img
+            src={activeDishImg}
+            alt={product.name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl"
+          />
+        </m.div>
+      )}
+    </AnimatePresence>
   </div>
   );
 };

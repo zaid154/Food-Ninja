@@ -121,7 +121,7 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedDate}
               onChange={(e) => { setSelectedDate(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 cursor-pointer"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
             >
               {dateOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -136,7 +136,7 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedStatus}
               onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 cursor-pointer"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
             >
               {statusOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -153,7 +153,7 @@ const AdminOrdersPage = (props) => {
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="ID, customer, phone..."
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
             />
           </label>
         </div>
@@ -170,7 +170,7 @@ const AdminOrdersPage = (props) => {
             <button
               type="button"
               onClick={() => { setSelectedDate("All Dates"); setPage(1); }}
-              className="mt-2 text-xs font-bold text-emerald-700 hover:underline"
+              className="mt-2 text-xs font-bold text-red-700 hover:underline"
             >
               Show all dates
             </button>
@@ -203,7 +203,7 @@ const AdminOrdersPage = (props) => {
                           href={`/orders/${o.id}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 font-mono text-[10px] font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1 font-mono text-[10px] font-bold text-red-800 transition hover:border-red-300 hover:bg-red-100"
                           title="View live order details"
                         >
                           <span>#{o.id}</span>
@@ -213,13 +213,13 @@ const AdminOrdersPage = (props) => {
                         </a>
                         <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
  dateBucket === "Today"
- ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+ ? "border-red-200 bg-red-50 text-red-800"
  : dateBucket === "Yesterday"
  ? "border-amber-200 bg-amber-50 text-amber-800"
  : "border-slate-200 bg-slate-100 text-slate-600"
  }`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${
- dateBucket === "Today" ? "bg-emerald-600" : dateBucket === "Yesterday" ? "bg-amber-600" : "bg-slate-500"
+ dateBucket === "Today" ? "bg-red-600" : dateBucket === "Yesterday" ? "bg-amber-600" : "bg-slate-500"
  }`} />
                           {dateBucket === "Older" && getOrderDate(o)
                             ? getOrderDate(o).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
@@ -308,7 +308,7 @@ const AdminOrdersPage = (props) => {
                       onChange={(e) => onUpdateStatus(o.id, e.target.value)}
                       className={`ml-auto block w-full max-w-[140px] rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none transition cursor-pointer ${
  o.status === "Delivered"
- ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+ ? "border-red-300 bg-red-50 text-red-800"
  : o.status === "Cancelled"
  ? "border-red-300 bg-red-50 text-red-800"
  : o.status === "Out for Delivery"
@@ -329,11 +329,11 @@ const AdminOrdersPage = (props) => {
                       <button
                         type="button"
                         onClick={() => { setActiveInvoiceMode("bill"); setActiveInvoiceOrder(o); }}
-                        className="w-full max-w-[140px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:text-emerald-800 transition cursor-pointer group"
+                        className="w-full max-w-[140px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:border-red-400 hover:bg-red-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:text-red-800 transition cursor-pointer group"
                         title="View and print customer bill or kitchen order ticket (KOT)"
                       >
                         <svg
-                          className="h-3.5 w-3.5 text-slate-400 group-hover:text-emerald-600 transition"
+                          className="h-3.5 w-3.5 text-slate-400 group-hover:text-red-600 transition"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"

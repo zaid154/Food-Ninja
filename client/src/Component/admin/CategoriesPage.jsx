@@ -121,7 +121,7 @@ const AdminCategoriesPage = (props) => {
           <p className="text-xs text-slate-400 mt-0.5">Manage categories shown in the menu and homepage.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-bold">
+          <span className="rounded-full bg-red-50 text-red-800 border border-red-200 px-3 py-1 text-xs font-bold">
             {categories.filter((c) => c.isActive !== false).length} Active on Menu
           </span>
           <span className="rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 text-xs font-bold">
@@ -140,15 +140,15 @@ const AdminCategoriesPage = (props) => {
           <form onSubmit={handleSave} className="space-y-3.5 text-xs">
             <div>
               <label className="block font-bold text-slate-700 mb-1">Category Name *</label>
-              <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Desserts & Sweets" className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500" />
+              <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Desserts & Sweets" className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-red-500" />
             </div>
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">Image URL (Square photo recommended) *</label>
-              <input type="url" required value={form.img} onChange={(e) => setForm({ ...form, img: e.target.value })} placeholder="Enter category image URL" className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500" />
+              <input type="url" required value={form.img} onChange={(e) => setForm({ ...form, img: e.target.value })} placeholder="Enter category image URL" className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-red-500" />
               {form.img && (
                 <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2">
-                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-xs font-bold text-emerald-700">
+                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-xs font-bold text-red-700">
                     <span>{form.name.trim().charAt(0) || "?"}</span>
                     <img src={form.img} alt="Preview" className="absolute inset-0 h-full w-full rounded-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                   </div>
@@ -166,8 +166,8 @@ const AdminCategoriesPage = (props) => {
                 {COLOR_PRESETS.map((p) => {
                   const isSelected = form.bg === p.bg;
                   return (
-                    <button key={p.bg} type="button" onClick={() => setForm({ ...form, bg: p.bg })} className={`h-8 rounded-lg border transition flex items-center justify-center cursor-pointer ${p.bg} ${isSelected ? "border-emerald-600 ring-2 ring-emerald-500/30 scale-105" : "border-slate-200 hover:border-slate-300"}`} title={p.label}>
-                      {isSelected && <span className="text-emerald-700 font-bold text-xs">✓</span>}
+                    <button key={p.bg} type="button" onClick={() => setForm({ ...form, bg: p.bg })} className={`h-8 rounded-lg border transition flex items-center justify-center cursor-pointer ${p.bg} ${isSelected ? "border-red-600 ring-2 ring-red-500/30 scale-105" : "border-slate-200 hover:border-slate-300"}`} title={p.label}>
+                      {isSelected && <span className="text-red-700 font-bold text-xs">✓</span>}
                     </button>
                   );
                 })}
@@ -176,13 +176,13 @@ const AdminCategoriesPage = (props) => {
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">Description / Tagline</label>
-              <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Freshly prepared specialty delicacies..." className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500 resize-none" />
+              <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Freshly prepared specialty delicacies..." className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-red-500 resize-none" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Display Order</label>
-                <input type="number" min="1" value={form.displayOrder} onChange={(e) => setForm({ ...form, displayOrder: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500" />
+                <input type="number" min="1" value={form.displayOrder} onChange={(e) => setForm({ ...form, displayOrder: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-red-500" />
                 <span className="text-[10px] text-slate-400">Order on menu</span>
               </div>
 
@@ -197,7 +197,7 @@ const AdminCategoriesPage = (props) => {
             </div>
 
             <div className="flex gap-2 pt-2">
-              <button type="submit" disabled={saving} className="flex-1 rounded-lg bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer">
+              <button type="submit" disabled={saving} className="flex-1 rounded-lg bg-red-600 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50 cursor-pointer">
                 {saving ? "Saving..." : editingId ? "Update Category" : "Add Category to Menu"}
               </button>
               {editingId && (
@@ -219,7 +219,7 @@ const AdminCategoriesPage = (props) => {
             </div>
 
             <div className="relative w-full sm:w-56">
-              <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search categories..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-emerald-500 focus:bg-white transition" />
+              <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search categories..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-red-500 focus:bg-white transition" />
               <svg className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -258,21 +258,21 @@ const AdminCategoriesPage = (props) => {
                         <span className={cat.isFeatured ? "text-amber-600" : "text-slate-400"}>★</span>
                         <span>{cat.isFeatured ? "Home" : "+ Home"}</span>
                       </button>
-                      <button type="button" onClick={() => handleToggle(cat, "isActive", "Active", "Hidden")} className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${cat.isActive !== false ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-slate-200 text-slate-700 hover:bg-slate-300"}`} title="Toggle active status">
+                      <button type="button" onClick={() => handleToggle(cat, "isActive", "Active", "Hidden")} className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${cat.isActive !== false ? "bg-red-100 text-red-800 hover:bg-red-200" : "bg-slate-200 text-slate-700 hover:bg-slate-300"}`} title="Toggle active status">
                         {cat.isActive !== false ? "Active" : "Hidden"}
                       </button>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 text-sm font-bold text-emerald-700">
+                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 text-sm font-bold text-red-700">
                       <span>{cat.name?.charAt(0)}</span>
                       {cat.img && <img src={cat.img} alt={cat.name} className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] rounded-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
                     </div>
                     <div className="min-w-0">
                       <h4 className="font-extrabold text-slate-900 text-sm truncate">{cat.name}</h4>
                       <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{cat.description}</p>
-                      <p className="text-[10px] font-semibold text-emerald-700 mt-1">{cat.dishCount !== undefined ? `${cat.dishCount} Dishes` : "Catalog active"}</p>
+                      <p className="text-[10px] font-semibold text-red-700 mt-1">{cat.dishCount !== undefined ? `${cat.dishCount} Dishes` : "Catalog active"}</p>
                     </div>
                   </div>
 

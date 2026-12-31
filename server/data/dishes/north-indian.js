@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 41,
     "name": "Old Delhi Butter Chicken",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 395,
     "image": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1742599361498-79824d24e355?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 330,
     "image": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/10345736/pexels-photo-10345736.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 299,
     "image": "https://images.pexels.com/photos/37182513/pexels-photo-37182513/free-photo-of-dal-makhani-with-butter-on-yellow-tablecloth.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/37182513/pexels-photo-37182513/free-photo-of-dal-makhani-with-butter-on-yellow-tablecloth.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1789983665266-f1a6ea13b311?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/37182513/pexels-photo-37182513/free-photo-of-dal-makhani-with-butter-on-yellow-tablecloth.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 325,
     "image": "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800&auto=format&fit=crop&q=80",
-      "https://images.pexels.com/photos/11115801/pexels-photo-11115801.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 490,
     "image": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 305,
     "image": "https://images.pexels.com/photos/31249589/pexels-photo-31249589/free-photo-of-delicious-indian-palak-paneer-dish-top-view.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/31249589/pexels-photo-31249589/free-photo-of-delicious-indian-palak-paneer-dish-top-view.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://plus.unsplash.com/premium_photo-1695229821005-3e08f9f5f83b?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/31249589/pexels-photo-31249589/free-photo-of-delicious-indian-palak-paneer-dish-top-view.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 385,
     "image": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 260,
     "image": "https://images.pexels.com/photos/8996219/pexels-photo-8996219.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/8996219/pexels-photo-8996219.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://plus.unsplash.com/premium_photo-1695456063769-e291a14c3ca1?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/8996219/pexels-photo-8996219.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 335,
     "image": "https://images.pexels.com/photos/10345736/pexels-photo-10345736.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/10345736/pexels-photo-10345736.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://plus.unsplash.com/premium_photo-1700162640179-cd0c0005320c?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/10345736/pexels-photo-10345736.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 245,
     "image": "https://images.pexels.com/photos/33379362/pexels-photo-33379362/free-photo-of-delicious-indian-tadka-dal-with-fresh-ingredients.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/33379362/pexels-photo-33379362/free-photo-of-delicious-indian-tadka-dal-with-fresh-ingredients.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1756821753226-c0fc88056cf7?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/33379362/pexels-photo-33379362/free-photo-of-delicious-indian-tadka-dal-with-fresh-ingredients.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -538,8 +528,7 @@ module.exports = [
     "originalPrice": 349,
     "image": "https://images.pexels.com/photos/36651769/pexels-photo-36651769/free-photo-of-traditional-indian-potato-and-kofta-curry.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/36651769/pexels-photo-36651769/free-photo-of-traditional-indian-potato-and-kofta-curry.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/36651769/pexels-photo-36651769/free-photo-of-traditional-indian-potato-and-kofta-curry.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 395,
     "image": "https://images.unsplash.com/photo-1742599361498-79824d24e355?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1742599361498-79824d24e355?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1742599361498-79824d24e355?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 485,
     "image": "https://images.unsplash.com/photo-1623690856012-85292929be28?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1623690856012-85292929be28?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1623690856012-85292929be28?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 275,
     "image": "https://plus.unsplash.com/premium_photo-1674025748666-9ac6c8a7ab3d?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://plus.unsplash.com/premium_photo-1674025748666-9ac6c8a7ab3d?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&auto=format&fit=crop&q=80"
+      "https://plus.unsplash.com/premium_photo-1674025748666-9ac6c8a7ab3d?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 340,
     "image": "https://images.pexels.com/photos/11115801/pexels-photo-11115801.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/11115801/pexels-photo-11115801.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/11115801/pexels-photo-11115801.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

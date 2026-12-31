@@ -113,7 +113,7 @@ const PrivacyPage = () => (
         {sec.contactTail && (
           <p>
             {sec.contactTail}
-            <a href={`mailto:${email}`} className="text-emerald-700 font-bold hover:underline">{email}</a>.
+            <a href={`mailto:${email}`} className="text-red-700 font-bold hover:underline">{email}</a>.
           </p>
         )}
       </>

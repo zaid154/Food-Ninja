@@ -4,6 +4,7 @@ import DishCard from "./DishCard";
 import { API_BASE_URL, getDishFallbackImage } from "../utils/Constants";
 import { DishCardSkeletonGrid } from "./SharedUI";
 import {
+  AnimatePresence,
   CAN_USE_IN_VIEW,
   FN_EASE,
   FN_SPRING,
@@ -17,10 +18,31 @@ import {
   useTransform,
 } from "./MotionPrimitives";
 
-const HERO_BG_IMAGE =
-  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&auto=format&fit=crop&q=80";
+const HERO_SLIDES = [
+  { src: "/hero/slide-01.webp", alt: "FoodNinja Gourmet Spread" },
+  { src: "/hero/slide-02.webp", alt: "Hyderabadi Chicken Dum Biryani" },
+  { src: "/hero/slide-03.webp", alt: "Stone-Baked Artisanal Pizza" },
+  { src: "/hero/slide-04.webp", alt: "Charcoal Tandoori Platters" },
+  { src: "/hero/slide-05.webp", alt: "Old Delhi Butter Chicken" },
+  { src: "/hero/slide-06.webp", alt: "Gourmet Smash Burger" },
+  { src: "/hero/slide-07.webp", alt: "Crispy Ghee Masala Dosa" },
+  { src: "/hero/slide-08.webp", alt: "Himalayan Steamed Momos" },
+  { src: "/hero/slide-09.webp", alt: "Wok-Tossed Hakka Noodles" },
+  { src: "/hero/slide-10.webp", alt: "Maharaja Royal Veg Thali" },
+  { src: "/hero/slide-11.webp", alt: "Artisanal Italian Pasta" },
+  { src: "/hero/slide-12.webp", alt: "Signature Desserts & Mithai" },
+];
 
-const CITIES = ["Delhi NCR", "Mumbai", "Bengaluru", "Hyderabad", "Pune"];
+const CITIES = [
+  { name: "Delhi NCR", area: "All Delhi, Gurgaon & Noida" },
+  { name: "Connaught Place, New Delhi", area: "Central Delhi" },
+  { name: "South Delhi", area: "Hauz Khas, Saket & GK" },
+  { name: "Old Delhi (Chandni Chowk)", area: "Jama Masjid & Chawri Bazar" },
+  { name: "Gurgaon (Cyber Hub)", area: "DLF Phase 1–5 & Golf Course Rd" },
+  { name: "Noida (Sector 18)", area: "Sector 18, 62 & Expressway" },
+  { name: "Dwarka, New Delhi", area: "West & South West Delhi" },
+  { name: "Rohini, Delhi", area: "North West Delhi" },
+];
 
 const TRENDING_SEARCHES = ["Biryani", "Pizza", "Momos", "Tandoori", "Pav Bhaji"];
 
@@ -28,19 +50,19 @@ const QUICK_EXPERIENCES = [
   {
     title: "Order Online",
     subtitle: "Freshly cooked dishes delivered hot in 30 mins",
-    image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=700&auto=format&fit=crop&q=80",
+    image: "/home/exp-order.webp",
     to: "/menu",
   },
   {
     title: "Pure Veg Kitchen",
     subtitle: "100% vegetarian & vegan curated comfort classics",
-    image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700&auto=format&fit=crop&q=80",
+    image: "/home/exp-veg.webp",
     to: "/menu?diet=veg",
   },
   {
     title: "Tandoor & Kebabs",
     subtitle: "Charcoal-grilled smoky tikkas and clay-oven platters",
-    image: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=700&auto=format&fit=crop&q=80",
+    image: "/home/exp-tandoor.webp",
     to: "/menu?category=Tandoor%20%26%20Kebabs",
   },
 ];
@@ -49,39 +71,39 @@ const CURATED_COLLECTIONS = [
   {
     title: "Royal Dum Biryanis",
     places: "Hyderabadi, Awadhi & Kolkata",
-    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=700&auto=format&fit=crop&q=80",
+    image: "/home/col-biryani.webp",
     to: "/menu?category=Biryani",
   },
   {
     title: "Stone-Baked Pizzas",
     places: "24-hr Sourdough & Real Mozzarella",
-    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700&auto=format&fit=crop&q=80",
+    image: "/home/col-pizza.webp",
     to: "/menu?category=Pizza",
   },
   {
     title: "Himalayan Momos",
     places: "Steamed, Tandoori & Jhol Bowls",
-    image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=700&auto=format&fit=crop&q=80",
+    image: "/home/col-momos.webp",
     to: "/menu?category=Momos%20%26%20Dim%20Sum",
   },
   {
     title: "Street Food & Chaat",
     places: "Pav Bhaji, Golgappe & Chole Bhature",
-    image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700&auto=format&fit=crop&q=80",
+    image: "/home/col-chaat.webp",
     to: "/menu?category=Street%20Food%20%26%20Chaat",
   },
 ];
 
 const CATEGORY_GLOWS = {
-  biryani: "from-amber-200/75 via-emerald-100/60 to-transparent",
-  pizza: "from-orange-200/75 via-rose-100/50 to-transparent",
+  biryani: "from-amber-200/75 via-red-100/60 to-transparent",
+  pizza: "from-red-200/75 via-rose-100/50 to-transparent",
   burgers: "from-amber-200/80 via-yellow-100/60 to-transparent",
-  chinese: "from-rose-200/70 via-orange-100/55 to-transparent",
-  "north indian": "from-emerald-200/75 via-amber-100/60 to-transparent",
-  "south indian": "from-emerald-200/80 via-teal-100/55 to-transparent",
+  chinese: "from-rose-200/70 via-red-100/55 to-transparent",
+  "north indian": "from-red-200/75 via-amber-100/60 to-transparent",
+  "south indian": "from-red-200/80 via-teal-100/55 to-transparent",
 };
 
-const DEFAULT_GLOW = "from-emerald-200/70 via-teal-100/50 to-transparent";
+const DEFAULT_GLOW = "from-red-200/70 via-teal-100/50 to-transparent";
 
 const hiResImg = (url) =>
   typeof url === "string" && url.includes("images.unsplash.com")
@@ -94,8 +116,44 @@ const HomePage = () => {
   const prefersReduced = useSafeReducedMotion();
   const heroReady = !introVisible;
 
-  const [city, setCity] = useState(CITIES[0]);
+  const [city, setCity] = useState(CITIES[0].name);
+  const [cityMenuOpen, setCityMenuOpen] = useState(false);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [query, setQuery] = useState("");
+  const cityDropdownRef = useRef(null);
+
+  useEffect(() => {
+    if (prefersReduced) return undefined;
+    const timer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [prefersReduced]);
+
+  useEffect(() => {
+    const nextSlide = HERO_SLIDES[(heroSlideIdx + 1) % HERO_SLIDES.length];
+    if (nextSlide?.src && typeof Image !== "undefined") {
+      const preload = new Image();
+      preload.src = nextSlide.src;
+    }
+  }, [heroSlideIdx]);
+
+  useEffect(() => {
+    const onOutsideClick = (e) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
+        setCityMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setCityMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onOutsideClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onOutsideClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
   const [dishes, setDishes] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -143,36 +201,36 @@ const HomePage = () => {
 
   return (
     <div className="bg-white">
-      {/* Zomato-Style Full-Bleed Atmospheric Hero */}
-      <section className="relative flex min-h-[500px] items-center justify-center overflow-hidden bg-slate-950 pb-14 pt-24 sm:min-h-[560px] sm:pb-20 sm:pt-28">
-        <img
-          src={HERO_BG_IMAGE}
-          alt="FoodNinja Gourmet Spread"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-60"
-        />
+      {/* Full-Bleed Dynamic Viewport Hero (fills 100dvh on laptop, tablet & mobile with zero bottom white strip) */}
+      <section className="relative flex min-h-screen min-h-[100dvh] items-center justify-center overflow-x-clip overflow-y-hidden bg-slate-950 pb-24 pt-20 sm:pb-28 sm:pt-24">
+        <AnimatePresence mode="sync" initial={false}>
+          <m.img
+            key={HERO_SLIDES[heroSlideIdx].src}
+            src={HERO_SLIDES[heroSlideIdx].src}
+            alt={HERO_SLIDES[heroSlideIdx].alt}
+            initial={{ opacity: 0, scale: prefersReduced ? 1 : 1.02 }}
+            animate={{ opacity: 0.88, scale: prefersReduced ? 1 : 1.08 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: { duration: 1.15, ease: FN_EASE },
+              scale: { duration: 5.5, ease: "linear" },
+            }}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </AnimatePresence>
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/55 to-slate-950/85"
+          className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/25 to-slate-950/60"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
-          <m.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.45, ease: FN_EASE }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>Express 30-Min Delivery · Freshly Cooked to Order</span>
-          </m.div>
-
           <m.h1
             initial={{ opacity: 0, y: 16 }}
             animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: FN_EASE }}
+            transition={{ duration: 0.5, delay: 0.05, ease: FN_EASE }}
             className="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
-            Good Food Brings People <span className="text-emerald-400">Together</span>
+            Good Food Brings People <span className="text-red-400">Together</span>
           </m.h1>
 
           <m.p
@@ -190,24 +248,90 @@ const HomePage = () => {
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={heroReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.48, delay: 0.24, ease: FN_EASE }}
-            className="mx-auto mt-7 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row sm:items-center sm:gap-0"
+            className="relative z-30 mx-auto mt-7 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row sm:items-center sm:gap-0"
           >
-            <div className="flex items-center gap-2 px-3 py-1.5 sm:w-48 sm:shrink-0 sm:border-r sm:border-slate-200">
-              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-emerald-600" fill="currentColor">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
-              </svg>
-              <select
-                aria-label="Select delivery city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full cursor-pointer bg-transparent text-sm font-semibold text-slate-800 focus:outline-none"
+            <div ref={cityDropdownRef} className="relative sm:w-56 sm:shrink-0 sm:border-r sm:border-slate-200">
+              <button
+                type="button"
+                onClick={() => setCityMenuOpen((prev) => !prev)}
+                aria-label="Select delivery location"
+                aria-expanded={cityMenuOpen}
+                className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
               >
-                {CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                <span className="flex items-center gap-2 min-w-0">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-red-600" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+                  </svg>
+                  <span className="truncate text-sm font-semibold text-slate-800">{city}</span>
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${cityMenuOpen ? "rotate-180 text-red-600" : ""}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              <AnimatePresence>
+                {cityMenuOpen && (
+                  <m.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: FN_EASE }}
+                    role="listbox"
+                    aria-label="Delhi NCR delivery locations"
+                    className="absolute left-0 top-full z-50 mt-2 w-full sm:w-[440px] rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl text-left"
+                  >
+                    <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Delhi &amp; NCR Locations
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                      {CITIES.map((loc) => {
+                        const active = city === loc.name;
+                        return (
+                          <button
+                            key={loc.name}
+                            type="button"
+                            role="option"
+                            aria-selected={active}
+                            onClick={() => {
+                              setCity(loc.name);
+                              setCityMenuOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left transition cursor-pointer ${
+ active ? "bg-red-50 text-red-950" : "text-slate-700 hover:bg-slate-50"
+ }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <svg
+                                viewBox="0 0 24 24"
+                                className={`h-3.5 w-3.5 shrink-0 ${active ? "text-red-600" : "text-slate-400"}`}
+                                fill="currentColor"
+                                aria-hidden="true"
+                              >
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+                              </svg>
+                              <span className={`text-xs truncate ${active ? "font-bold text-red-900" : "font-medium text-slate-800"}`}>
+                                {loc.name}
+                              </span>
+                            </span>
+                            {active && (
+                              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-600 text-[9px] font-bold text-white">
+                                ✓
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </m.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="flex flex-1 items-center gap-2 px-3 py-1.5">
@@ -229,7 +353,7 @@ const HomePage = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={FN_SPRING}
-              className="shrink-0 cursor-pointer rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+              className="shrink-0 cursor-pointer rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700"
             >
               Search
             </m.button>
@@ -248,7 +372,7 @@ const HomePage = () => {
                 key={term}
                 type="button"
                 onClick={() => navigate(`/menu?search=${encodeURIComponent(term)}`)}
-                className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white backdrop-blur-sm transition hover:border-emerald-400 hover:bg-emerald-600/80"
+                className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white backdrop-blur-sm transition hover:border-red-400 hover:bg-red-600/80"
               >
                 {term}
               </button>
@@ -265,7 +389,7 @@ const HomePage = () => {
               <StaggerItem key={item.title}>
                 <Link
                   to={item.to}
-                  className="group block overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+                  className="group block overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-300 hover:shadow-lg"
                 >
                   <div className="h-44 w-full overflow-hidden bg-slate-100 sm:h-48">
                     <img
@@ -276,7 +400,7 @@ const HomePage = () => {
                     />
                   </div>
                   <div className="px-5 py-4">
-                    <h3 className="text-base font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
+                    <h3 className="text-base font-extrabold text-slate-900 transition-colors group-hover:text-red-700">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">{item.subtitle}</p>
@@ -298,7 +422,7 @@ const HomePage = () => {
                 Explore curated lists of top dishes, moods, and flavors in {city}
               </p>
             </div>
-            <Link to="/menu" className="group inline-flex items-center gap-1 text-xs font-bold text-emerald-700 transition hover:text-emerald-800 sm:text-sm">
+            <Link to="/menu" className="group inline-flex items-center gap-1 text-xs font-bold text-red-700 transition hover:text-red-800 sm:text-sm">
               <span>All dishes in menu</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
@@ -343,7 +467,7 @@ const HomePage = () => {
               <h2 className="text-2xl font-black text-slate-900">Browse by Category</h2>
               <p className="mt-1 text-xs text-slate-400">Find your favorite cuisine</p>
             </div>
-            <Link to="/menu" className="group flex items-center gap-1 text-xs font-bold text-emerald-700 transition hover:text-emerald-800">
+            <Link to="/menu" className="group flex items-center gap-1 text-xs font-bold text-red-700 transition hover:text-red-800">
               <span>View All</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
@@ -377,14 +501,14 @@ const HomePage = () => {
                       whileTap={{ scale: 0.97 }}
                       transition={FN_SPRING}
                       onClick={() => navigate(`/menu?category=${encodeURIComponent(cat.name)}`)}
-                      className="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-4 py-5 text-center shadow-[0_6px_22px_-10px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out hover:border-emerald-500/75 hover:shadow-[0_18px_32px_-12px_rgba(16,185,129,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transform-none"
+                      className="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white px-4 py-5 text-center shadow-[0_6px_22px_-10px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out hover:border-red-500/75 hover:shadow-[0_18px_32px_-12px_rgba(16,185,129,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 motion-reduce:transform-none"
                     >
                       <span
                         aria-hidden="true"
                         className={`pointer-events-none absolute left-1/2 top-4 h-24 w-24 -translate-x-1/2 rounded-full bg-gradient-to-br opacity-75 blur-lg transition-all duration-300 group-hover:scale-125 group-hover:opacity-100 ${glow}`}
                       />
 
-                      <div className="relative z-10 mb-3.5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white p-1.5 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.22)] ring-2 ring-slate-100/90 transition-all duration-300 group-hover:ring-emerald-400/70 group-hover:shadow-[0_14px_26px_-8px_rgba(16,185,129,0.28)]">
+                      <div className="relative z-10 mb-3.5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white p-1.5 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.22)] ring-2 ring-slate-100/90 transition-all duration-300 group-hover:ring-red-400/70 group-hover:shadow-[0_14px_26px_-8px_rgba(16,185,129,0.28)]">
                         {cat.img ? (
                           <img
                             src={hiResImg(cat.img)}
@@ -395,14 +519,14 @@ const HomePage = () => {
                             className="h-full w-full rounded-full object-cover transition-transform duration-500 ease-out group-hover:rotate-2 group-hover:scale-105 motion-reduce:transform-none"
                           />
                         ) : (
-                          <span className="flex h-full w-full items-center justify-center rounded-full bg-emerald-50 text-xl font-black text-emerald-700">
+                          <span className="flex h-full w-full items-center justify-center rounded-full bg-red-50 text-xl font-black text-red-700">
                             {cat.name?.charAt(0)}
                           </span>
                         )}
                       </div>
 
                       <div className="relative z-10">
-                        <span className="block text-sm font-extrabold text-slate-900 transition-colors group-hover:text-emerald-800">
+                        <span className="block text-sm font-extrabold text-slate-900 transition-colors group-hover:text-red-800">
                           {cat.name}
                         </span>
                         <span className="mt-0.5 block text-[11px] font-medium tabular-nums text-slate-500 transition-colors group-hover:text-slate-600">
@@ -410,7 +534,7 @@ const HomePage = () => {
                         </span>
                       </div>
 
-                      <span className="relative z-10 mt-3 inline-flex items-center gap-1 rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600 transition-all duration-300 group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                      <span className="relative z-10 mt-3 inline-flex items-center gap-1 rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600 transition-all duration-300 group-hover:border-red-200 group-hover:bg-red-50 group-hover:text-red-700">
                         <span>Explore</span>
                         <span aria-hidden="true" className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transform-none">
                           →
@@ -435,7 +559,7 @@ const HomePage = () => {
               <h2 className="text-2xl font-black text-slate-900">Popular Dishes</h2>
               <p className="mt-1 text-xs text-slate-400">Our customers&apos; favorites</p>
             </div>
-            <Link to="/menu" className="group flex items-center gap-1 text-xs font-bold text-emerald-700 transition hover:text-emerald-800">
+            <Link to="/menu" className="group flex items-center gap-1 text-xs font-bold text-red-700 transition hover:text-red-800">
               <span>View All</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
@@ -460,7 +584,7 @@ const HomePage = () => {
       {/* Bottom Promotional Banner */}
       <section className="py-8 pb-16" ref={bannerRef}>
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <RevealSection y={26} className="relative overflow-hidden rounded-3xl border border-emerald-100/70 bg-[#eaf6ee] p-8 sm:p-14">
+          <RevealSection y={26} className="relative overflow-hidden rounded-3xl border border-red-100 bg-gradient-to-br from-[#fff5f6] via-white to-red-50/70 p-8 sm:p-14 shadow-sm">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-7">
                 <h3 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
@@ -471,7 +595,7 @@ const HomePage = () => {
                 <div className="pt-2">
                   <Link
                     to="/menu"
-                    className="group inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-xs font-bold text-white transition-all duration-200 hover:bg-emerald-800 hover:shadow-md active:scale-95"
+                    className="group inline-flex items-center gap-2 rounded-xl bg-[#E23744] px-6 py-3 text-xs font-bold text-white transition-all duration-200 hover:bg-red-700 hover:shadow-md active:scale-95"
                   >
                     <span>Explore Menu</span>
                     <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
@@ -488,7 +612,7 @@ const HomePage = () => {
                     className="h-full w-full object-cover"
                   />
                   <div className="fn-float-gentle absolute right-3 top-3 rotate-2 rounded-xl bg-white px-3.5 py-1.5 text-center font-doodle">
-                    <span className="block text-sm font-bold leading-tight text-emerald-800">
+                    <span className="block text-sm font-bold leading-tight text-red-800">
                       Eat Good <br />
                       Feel Good
                     </span>

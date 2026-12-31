@@ -92,15 +92,15 @@ const LoginPage = () => {
       submittingLabel="Logging in..."
       notice={
         showCheckoutNotice ? (
-          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-semibold text-emerald-800 flex items-center justify-between gap-2">
+          <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-800 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="h-2 w-2 rounded-full bg-emerald-600 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-red-600 shrink-0" />
               <span className="whitespace-nowrap">Sign in to checkout</span>
             </div>
             <button
               type="button"
               onClick={() => setShowCheckoutNotice(false)}
-              className="text-emerald-700 hover:text-emerald-900 text-xs font-bold shrink-0 cursor-pointer px-1"
+              className="text-red-700 hover:text-red-900 text-xs font-bold shrink-0 cursor-pointer px-1"
               aria-label="Dismiss notice"
             >
               ✕
@@ -111,7 +111,7 @@ const LoginPage = () => {
       footer={
         <p className="mt-6 text-center text-xs text-slate-600">
           Don't have an account?{" "}
-          <Link to="/register" className="font-bold text-emerald-600 hover:underline">
+          <Link to="/register" className="font-bold text-red-600 hover:underline">
             Create an account
           </Link>
         </p>
@@ -124,7 +124,7 @@ const LoginPage = () => {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+          className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
           placeholder="name@example.com"
         />
       </div>

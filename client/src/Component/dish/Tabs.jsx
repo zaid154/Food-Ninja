@@ -31,14 +31,14 @@ const DishTabs = ({
           type="button"
           onClick={() => onTabChange(tab.id)}
           className={`relative rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
- activeTab === tab.id ? "text-white" : "text-slate-600 hover:text-slate-900"
+ activeTab === tab.id ? "text-slate-900" : "text-slate-500 hover:text-slate-800"
  }`}
         >
           {activeTab === tab.id && (
             <m.span
               layoutId="dish-detail-tab-indicator"
               transition={FN_SPRING}
-              className="absolute inset-0 rounded-lg bg-slate-900 shadow-xs"
+              className="absolute inset-0 rounded-lg bg-white shadow-xs"
             />
           )}
           <span className="relative z-10">{tab.label}</span>
@@ -61,7 +61,7 @@ const DishTabs = ({
               <ul className="space-y-2.5 text-xs text-slate-600">
                 {highlightItems.map((f, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-200" aria-hidden="true">✓</span>
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-50 text-[10px] font-bold text-red-700 border border-red-200" aria-hidden="true">✓</span>
                     <span className="leading-relaxed">{f}</span>
                   </li>
                 ))}
@@ -69,23 +69,30 @@ const DishTabs = ({
             </div>
 
             <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-              <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="text-sm font-black text-slate-900">
                   {nutritionRows.length > 0 ? "Nutrition & Kitchen Details" : "Kitchen Details"}
                 </h3>
                 {nutritionRows.length > 0 && nutritionScope && (
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700">
                     {nutritionScope}
                   </span>
                 )}
               </div>
+              {nutritionRows.length > 0 && (
+                <div className="mb-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {nutritionRows.map(({ label, value, unit }) => (
+                    <div key={label} className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-center">
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</div>
+                      <div className="mt-0.5 text-xs font-black text-slate-900 tabular-nums">{value} {unit}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="text-xs divide-y divide-slate-100">
-                {[
-                  ...nutritionRows.map(({ label, value, unit }) => ({ label, val: `${value} ${unit}`, tabular: true })),
-                  ...dishSpecsRows,
-                ].map(({ label, val, tabular }) => (
+                {dishSpecsRows.map(({ label, val, tabular }) => (
                   <div key={label} className="flex items-center justify-between py-2">
-                    <span className="text-slate-600">{label}</span>
+                    <span className="text-slate-500">{label}</span>
                     <span className={`font-bold text-slate-900${tabular ? " tabular-nums" : ""}`}>{val}</span>
                   </div>
                 ))}
@@ -102,26 +109,28 @@ const DishTabs = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.2, ease: FN_EASE }}
-          className="rounded-xl border border-slate-200/75 bg-slate-50 p-4 text-xs text-slate-600"
+          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs text-xs text-slate-600"
         >
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Fresh Ingredients</h3>
-              <p className="mt-0.5 text-[11px] text-slate-500">Key ingredients used in this dish</p>
+              <h3 className="text-sm font-black text-slate-900">Fresh Ingredients</h3>
+              <p className="mt-0.5 text-[11px] text-slate-500">Hand-picked kitchen ingredients prepared fresh for this dish</p>
             </div>
-            <span className="shrink-0 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-800">
+            <span className="shrink-0 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-[11px] font-bold text-slate-700">
               {ingredientsList.length} items
             </span>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {ingredientsList.map((ing, i) => (
-              <span
+              <div
                 key={i}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 font-medium text-slate-700"
+                className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 transition hover:border-slate-300 hover:bg-white"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                {ing}
-              </span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-red-50 border border-red-200 text-[10px] font-bold text-red-700 tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-semibold text-slate-800">{ing}</span>
+              </div>
             ))}
           </div>
         </m.div>
@@ -134,14 +143,14 @@ const DishTabs = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.2, ease: FN_EASE }}
-          className="rounded-xl border border-slate-200/75 bg-slate-50 p-4 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span className="text-sm font-black text-slate-900">
                 {displayRating === "New" ? "No ratings yet" : `${displayRating} / 5 Rating`}
               </span>
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold text-slate-700">
                 {ratingCountLabel}
               </span>
             </div>
@@ -154,7 +163,7 @@ const DishTabs = ({
           <button
             type="button"
             onClick={onScrollToReviews}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-xs font-bold transition cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-red-600 text-white px-4 py-2.5 text-xs font-bold transition cursor-pointer self-start sm:self-auto"
           >
             <span>{eligibilityEligible ? "Write a Review" : "View Customer Reviews"}</span>
             <span aria-hidden="true">↓</span>

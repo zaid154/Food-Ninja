@@ -92,21 +92,21 @@ const PortionPickerModal = ({
                       key={opt.value}
                       className={`flex items-center justify-between rounded-xl border px-3.5 py-3 transition-all duration-200 ${
  optQty > 0
- ? "border-emerald-500 bg-emerald-50"
- : "border-slate-200 bg-white hover:border-emerald-300"
+ ? "border-red-500 bg-red-50"
+ : "border-slate-200 bg-white hover:border-red-300"
  }`}
                     >
                       <div>
                         <p className="text-xs font-bold text-slate-900">{opt.label}</p>
-                        <p className="text-xs font-black text-emerald-700 mt-0.5 tabular-nums">₹{opt.price}</p>
+                        <p className="text-xs font-black text-red-700 mt-0.5 tabular-nums">₹{opt.price}</p>
                       </div>
 
                       {optQty > 0 ? (
-                        <div className="flex items-center gap-2 rounded-lg border border-emerald-600 bg-white px-2.5 py-1">
+                        <div className="flex items-center gap-2 rounded-lg border border-red-600 bg-white px-2.5 py-1">
                           <button
                             type="button"
                             onClick={() => onRemovePortion(opt)}
-                            className="text-sm font-bold text-emerald-800 hover:text-emerald-950 px-1 cursor-pointer active:scale-90 transition"
+                            className="text-sm font-bold text-red-800 hover:text-red-950 px-1 cursor-pointer active:scale-90 transition"
                             aria-label={`Remove one ${opt.label}`}
                             title="Remove one"
                           >
@@ -117,14 +117,14 @@ const PortionPickerModal = ({
                             initial={{ scale: 0.75 }}
                             animate={{ scale: 1 }}
                             transition={FN_SPRING_BOUNCY}
-                            className="text-xs font-black text-emerald-950 min-w-[16px] text-center tabular-nums"
+                            className="text-xs font-black text-red-950 min-w-[16px] text-center tabular-nums"
                           >
                             {optQty}
                           </m.span>
                           <button
                             type="button"
                             onClick={() => onAddPortion(opt)}
-                            className="text-sm font-bold text-emerald-800 hover:text-emerald-950 px-1 cursor-pointer active:scale-90 transition"
+                            className="text-sm font-bold text-red-800 hover:text-red-950 px-1 cursor-pointer active:scale-90 transition"
                             aria-label={`Add one more ${opt.label}`}
                             title="Add one more"
                           >
@@ -137,7 +137,7 @@ const PortionPickerModal = ({
                           whileHover={{ scale: 1.03 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={() => onAddPortion(opt)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-600 bg-emerald-50 hover:bg-emerald-700 hover:text-white text-emerald-800 px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-600 bg-red-50 hover:bg-red-700 hover:text-white text-red-800 px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
                         >
                           <span>+</span>
                           <span>Add</span>
@@ -154,7 +154,7 @@ const PortionPickerModal = ({
                 {totalDishQty > 0 ? (
                   <p className="text-xs font-extrabold text-slate-900 tabular-nums">
                     {totalDishQty} {totalDishQty === 1 ? "item" : "items"} selected •{" "}
-                    <span className="text-emerald-700">₹{totalDishAmount}</span>
+                    <span className="text-red-700">₹{totalDishAmount}</span>
                   </p>
                 ) : (
                   <p className="text-xs font-medium text-slate-500">
@@ -168,7 +168,7 @@ const PortionPickerModal = ({
                   <SafeLink
                     to="/cart"
                     onClick={onClose}
-                    className="rounded-lg border border-emerald-600/80 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition active:scale-95"
+                    className="rounded-lg border border-red-600/80 bg-white px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-50 transition active:scale-95"
                   >
                     View Cart
                   </SafeLink>
@@ -176,7 +176,7 @@ const PortionPickerModal = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-1.5 text-xs font-bold text-white transition active:scale-95 cursor-pointer"
+                  className="rounded-lg bg-red-700 hover:bg-red-800 px-4 py-1.5 text-xs font-bold text-white transition active:scale-95 cursor-pointer"
                 >
                   Done
                 </button>

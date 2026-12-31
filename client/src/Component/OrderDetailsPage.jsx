@@ -184,7 +184,7 @@ const OrderDetailsPage = () => {
           </p>
           <Link
             to="/orders"
-            className="mt-5 inline-block rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+            className="mt-5 inline-block rounded-xl bg-red-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-red-700"
           >
             ← Back to My Orders
           </Link>
@@ -247,9 +247,9 @@ const OrderDetailsPage = () => {
                 {isLive && (
                   <span
                     title="Automatically refreshes status every 10 seconds"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
                     <span>Live Tracking</span>
                   </span>
                 )}
@@ -281,7 +281,7 @@ const OrderDetailsPage = () => {
               <div className="relative">
                 <div className="absolute left-6 right-6 top-4 z-0 h-1 bg-slate-100" />
                 <div
-                  className="absolute left-6 top-4 z-0 h-1 bg-emerald-600 transition-all duration-500"
+                  className="absolute left-6 top-4 z-0 h-1 bg-red-600 transition-all duration-500"
                   style={{ width: `calc(${((stepNum - 1) / 3) * 100}% - 3rem)` }}
                 />
 
@@ -295,7 +295,7 @@ const OrderDetailsPage = () => {
                         <div
                           className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all ${
                             done
-                              ? "bg-emerald-600 text-white"
+                              ? "bg-red-600 text-white"
                               : "border-2 border-slate-200 bg-white text-slate-400"
                           }`}
                         >
@@ -303,7 +303,7 @@ const OrderDetailsPage = () => {
                         </div>
                         <p
                           className={`mt-2 text-xs font-semibold ${
-                            current ? "font-bold text-emerald-700" : done ? "text-slate-800" : "text-slate-400"
+                            current ? "font-bold text-red-700" : done ? "text-slate-800" : "text-slate-400"
                           }`}
                         >
                           {step.title}
@@ -323,7 +323,7 @@ const OrderDetailsPage = () => {
         <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr]">
           <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-sm font-black text-red-700">
                 FN
               </div>
               <div>
@@ -347,10 +347,10 @@ const OrderDetailsPage = () => {
                         <span
                           title={isVeg ? "Pure Veg" : "Non-Veg"}
                           className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border p-0.5 ${
-                            isVeg ? "border-emerald-600" : "border-rose-600"
+                            isVeg ? "border-red-600" : "border-rose-600"
                           }`}
                         >
-                          <span className={`h-2 w-2 rounded-full ${isVeg ? "bg-emerald-600" : "bg-rose-600"}`} />
+                          <span className={`h-2 w-2 rounded-full ${isVeg ? "bg-red-600" : "bg-rose-600"}`} />
                         </span>
 
                         {item.image && (item.id || item._id ? (
@@ -379,7 +379,7 @@ const OrderDetailsPage = () => {
                           {item.id || item._id ? (
                             <Link
                               to={`/restaurant/${item.id || item._id}`}
-                              className="text-sm font-semibold text-slate-800 hover:text-emerald-700 transition"
+                              className="text-sm font-semibold text-slate-800 hover:text-red-700 transition"
                             >
                               {item.name || item.title}
                             </Link>
@@ -391,12 +391,12 @@ const OrderDetailsPage = () => {
                               {qty} × ₹{price}
                             </p>
                             {item.portionSize && (
-                              <span className="text-xs text-emerald-700">{formatPortionLabel(item.portionSize, item)}</span>
+                              <span className="text-xs text-red-700">{formatPortionLabel(item.portionSize, item)}</span>
                             )}
                             {isDelivered && (
                               <Link
                                 to={`/restaurant/${item.id || item._id}#customer-reviews`}
-                                className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-100"
+                                className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-800 transition hover:bg-red-100"
                               >
                                 Rate & Review
                               </Link>
@@ -427,7 +427,7 @@ const OrderDetailsPage = () => {
                     <InfoRow
                       label="Discount"
                       value={`−₹${pricing.discountAmount}`}
-                      valueClass="font-semibold text-emerald-700"
+                      valueClass="font-semibold text-red-700"
                     />
                   </>
                 ) : (
@@ -546,7 +546,7 @@ const OrderDetailsPage = () => {
               {isDelivered && (
                 <Link
                   to="/"
-                  className="block w-full rounded-xl bg-emerald-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95"
+                  className="block w-full rounded-xl bg-red-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-red-700 active:scale-95"
                 >
                   Reorder Food
                 </Link>

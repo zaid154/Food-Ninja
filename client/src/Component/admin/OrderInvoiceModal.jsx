@@ -191,7 +191,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
       <div className="relative flex w-full max-w-[340px] flex-col overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-2xl duration-200" style={{ maxHeight: "min(72dvh, 620px)" }} onClick={(e) => e.stopPropagation()}>
         <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-2 text-xs">
           <span className="font-bold text-slate-700 flex items-center gap-1.5 text-[11px]">
-            <svg className="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <svg className="h-3.5 w-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             <span>{printMode === "kot" ? "80mm Kitchen Slip" : "80mm Customer Bill"}</span>
@@ -203,7 +203,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
 
         <div className="grid grid-cols-2 gap-1 border-b border-slate-200 bg-slate-50 p-2 text-[10px] font-bold">
           {[["kot", "KOT · Kitchen"], ["bill", "Bill · Customer"]].map(([mode, label]) => (
-            <button key={mode} type="button" onClick={() => setPrintMode(mode)} aria-pressed={printMode === mode} className={`rounded-lg px-2 py-2 transition ${printMode === mode ? "bg-white text-emerald-800 shadow-sm" : "text-slate-500 hover:bg-white"}`}>
+            <button key={mode} type="button" onClick={() => setPrintMode(mode)} aria-pressed={printMode === mode} className={`rounded-lg px-2 py-2 transition ${printMode === mode ? "bg-white text-red-800 shadow-sm" : "text-slate-500 hover:bg-white"}`}>
               {label}
             </button>
           ))}
@@ -283,7 +283,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
                 <>
                   <div className="flex justify-between text-slate-600"><span>Packaging</span><span>₹{packagingFee}</span></div>
                   <div className="flex justify-between text-slate-600"><span>GST</span><span>₹{taxes}</span></div>
-                  <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−₹{discountAmount}</span></div>
+                  <div className="flex justify-between text-red-700"><span>Discount</span><span>−₹{discountAmount}</span></div>
                 </>
               )}
               <div className="flex justify-between pt-1.5 border-t border-slate-200 text-sm font-black text-slate-900">
@@ -321,7 +321,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
           <button type="button" onClick={onClose} className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer text-center">
             Close
           </button>
-          <button type="button" onClick={handlePrint} className="flex-[1.5] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 transition cursor-pointer">
+          <button type="button" onClick={handlePrint} className="flex-[1.5] inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-700 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-red-800 transition cursor-pointer">
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>

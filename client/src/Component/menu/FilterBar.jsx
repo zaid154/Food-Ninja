@@ -10,7 +10,7 @@ const SORT_OPTIONS = [
 ];
 
 const SortIcon = ({ value, isSelected }) => {
-  const cls = `h-3.5 w-3.5 shrink-0 ${isSelected ? "text-emerald-600" : "text-slate-400 group-hover:text-slate-600"}`;
+  const cls = `h-3.5 w-3.5 shrink-0 ${isSelected ? "text-red-600" : "text-slate-400 group-hover:text-slate-600"}`;
   if (value === "recommended") {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -62,11 +62,11 @@ const MenuFilterBar = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-            Explore Food<span className="text-emerald-600">Ninja</span> Menu
+            Explore Food<span className="text-[#E23744]">Ninja</span> Menu
           </h1>
           {loading ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap shrink-0">
-              <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-emerald-200 border-t-emerald-600" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 text-[#be123c] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap shrink-0">
+              <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-rose-200 border-t-[#E23744]" />
               <span>Loading dishes...</span>
             </span>
           ) : (
@@ -75,7 +75,7 @@ const MenuFilterBar = ({
               initial={{ scale: 0.86, opacity: 0.7 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={FN_SPRING_BOUNCY}
-              className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 shadow-xs"
+              className="rounded-full bg-slate-900 text-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 shadow-xs"
             >
               {dishCountLabel} {Number(dishCountLabel) === 1 ? "Dish" : "Dishes"}
             </m.span>
@@ -88,9 +88,9 @@ const MenuFilterBar = ({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -4 }}
                 transition={{ duration: 0.16 }}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white border border-emerald-200 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white border border-red-200 px-2.5 py-0.5 text-[10px] font-semibold text-red-700"
               >
-                <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-emerald-200 border-t-emerald-600" />
+                <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-red-200 border-t-red-600" />
                 <span>Updating menu...</span>
               </m.span>
             )}
@@ -116,7 +116,7 @@ const MenuFilterBar = ({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Instant search dishes..."
               aria-label="Search dishes"
-              className="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-8 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden"
+              className="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-8 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 transition focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden"
             />
             {searchInput && (
               <button
@@ -187,22 +187,22 @@ const MenuFilterBar = ({
               aria-haspopup="listbox"
               className={`group flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition-all duration-200 cursor-pointer ${
  sortOpen
- ? "border-emerald-600 bg-white ring-2 ring-emerald-500/20 text-slate-900"
+ ? "border-red-600 bg-white ring-2 ring-red-500/20 text-slate-900"
  : currentSort !== "recommended"
- ? "border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold"
- : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/25"
+ ? "border-red-600 bg-red-50 text-red-900 font-semibold"
+ : "border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50/25"
  }`}
               title="Sort dishes"
             >
               {currentSort !== "recommended" && (
-                <span className="h-2 w-2 rounded-full bg-emerald-600 shrink-0" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-red-600 shrink-0" aria-hidden="true" />
               )}
               <SortIcon value={currentSort} isSelected={sortOpen || currentSort !== "recommended"} />
               <span className="text-slate-400 font-normal hidden md:inline">Sort:</span>
               <span className="font-semibold text-slate-800 text-[11px] sm:text-xs">
                 {SORT_OPTIONS.find((o) => o.value === currentSort)?.label || "Recommended"}
               </span>
-              <svg className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${sortOpen ? "rotate-180 text-emerald-600" : "group-hover:text-emerald-600"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${sortOpen ? "rotate-180 text-red-600" : "group-hover:text-red-600"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
@@ -229,7 +229,7 @@ const MenuFilterBar = ({
                             setSortOpen(false);
                           }}
                           className={`group flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs transition cursor-pointer text-left ${
- isSelected ? "bg-emerald-50 text-emerald-950 font-semibold" : "text-slate-700 hover:bg-slate-50 font-medium"
+ isSelected ? "bg-red-50 text-red-950 font-semibold" : "text-slate-700 hover:bg-slate-50 font-medium"
  }`}
                         >
                           <div className="flex items-center gap-2.5">
@@ -241,7 +241,7 @@ const MenuFilterBar = ({
                               initial={{ scale: 0.5, opacity: 0 }}
                               animate={{ scale: 1, opacity: 1 }}
                               transition={FN_SPRING_BOUNCY}
-                              className="h-3.5 w-3.5 text-emerald-600 shrink-0"
+                              className="h-3.5 w-3.5 text-red-600 shrink-0"
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"

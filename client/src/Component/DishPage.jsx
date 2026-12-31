@@ -313,13 +313,13 @@ const DishPage = () => {
     <div className="bg-white pt-3 sm:pt-4 pb-2 sm:pb-4 text-slate-800">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-3 sm:mb-4 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
-          <Link to="/" className="hover:text-emerald-700">Home</Link>
+          <Link to="/" className="hover:text-red-700">Home</Link>
           <span aria-hidden="true" className="text-slate-300">/</span>
-          <Link to="/menu" className="hover:text-emerald-700">Menu</Link>
+          <Link to="/menu" className="hover:text-red-700">Menu</Link>
           {dish.category && (
             <>
               <span aria-hidden="true" className="text-slate-300">/</span>
-              <Link to={catLink} className="hover:text-emerald-700">{dish.category}</Link>
+              <Link to={catLink} className="hover:text-red-700">{dish.category}</Link>
             </>
           )}
           <span aria-hidden="true" className="text-slate-300">/</span>
@@ -388,18 +388,18 @@ const DishPage = () => {
           onAddToCart={addItem}
         />
 
-        <RevealSection y={16} duration={0.45} className="rounded-2xl bg-[#ebf7eb] border border-emerald-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <RevealSection y={16} duration={0.45} className="rounded-2xl bg-[#fff5f6] border border-rose-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 className="text-sm font-black text-slate-900">
               {isHealthy ? "Craving more healthy choices?" : dish.category ? `Explore more ${dish.category} & signature dishes` : "Craving more signature flavors?"}
             </h4>
             <p className="text-xs text-slate-600 mt-0.5">
-              {isHealthy ? "Browse balanced bowls and lighter meals cooked fresh in our kitchen." : "Browse 128 freshly prepared dishes across 11 categories."}
+              {isHealthy ? "Browse balanced bowls and lighter meals cooked fresh in our kitchen." : "Browse 300 freshly prepared dishes across 20 categories."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {dish.category && <Link to={catLink} className="btn-secondary rounded-xl border-emerald-600 text-emerald-800 hover:bg-emerald-50">More {dish.category} →</Link>}
-            <Link to="/menu" className="btn-primary rounded-xl px-4 py-2">Browse Full Menu →</Link>
+            {dish.category && <Link to={catLink} className="btn-secondary rounded-xl border-[#E23744] text-[#E23744] hover:bg-rose-50">More {dish.category} →</Link>}
+            <Link to="/menu" className="btn-primary rounded-xl px-4 py-2 bg-[#E23744] hover:bg-[#c81e2b]">Browse Full Menu →</Link>
           </div>
         </RevealSection>
       </div>

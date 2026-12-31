@@ -36,13 +36,13 @@ const OrderConfirmationView = ({ order, supportPhone }) => {
       <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <header className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-slate-100 px-3 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-200">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-500 text-white shadow-sm shadow-red-200">
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
             <div>
-              <span className="inline-flex rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">Order Confirmation</span>
+              <span className="inline-flex rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-800">Order Confirmation</span>
               <h1 className="mt-1 truncate text-lg font-black text-slate-900 sm:text-xl">Order Confirmed</h1>
               <p className="text-[11px] text-slate-500">Thanks, {order.customerName}. Your order has been placed.</p>
             </div>
@@ -66,21 +66,21 @@ const OrderConfirmationView = ({ order, supportPhone }) => {
                   <h2 className="text-sm font-bold text-slate-900">Order Status</h2>
                   <p className="text-[10px] text-slate-400">Current kitchen status</p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-rose-50 text-rose-700" : "bg-red-50 text-red-700"}`}>
                   {status}
                 </span>
               </div>
               <div className="relative flex items-start justify-between px-1">
                 <div className="absolute left-[12%] right-[12%] top-3.5 h-0.5 bg-slate-200" />
-                <div className="absolute left-[12%] top-3.5 h-0.5 bg-emerald-500" style={{ width: `${progressWidth}%` }} />
+                <div className="absolute left-[12%] top-3.5 h-0.5 bg-red-500" style={{ width: `${progressWidth}%` }} />
                 {progressSteps.map((step, index) => {
                   const active = !isCancelled && index <= statusIndex;
                   return (
                   <div key={step.label} className="relative z-10 flex flex-1 flex-col items-center text-center">
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold ${active ? "bg-emerald-500 text-white" : "border border-slate-200 bg-white text-slate-400"}`}>
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold ${active ? "bg-red-500 text-white" : "border border-slate-200 bg-white text-slate-400"}`}>
                       {active ? "✓" : index + 1}
                     </span>
-                    <span className={`mt-1 text-[9px] font-semibold sm:text-[10px] ${active ? "text-emerald-700" : "text-slate-400"}`}>{step.label}</span>
+                    <span className={`mt-1 text-[9px] font-semibold sm:text-[10px] ${active ? "text-red-700" : "text-slate-400"}`}>{step.label}</span>
                     {index === 0 && <span className="text-[9px] text-slate-400">{orderTime}</span>}
                   </div>
                   );
@@ -92,7 +92,7 @@ const OrderConfirmationView = ({ order, supportPhone }) => {
           <div className="grid items-start gap-2 lg:grid-cols-2">
             <section className="rounded-xl border border-slate-200 p-2">
               <div className="mb-1 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-red-50 text-red-600">
                   <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <rect x="2" y="3" width="20" height="18" rx="2" />
                     <path d="M8 7h8M8 11h4M8 15h6" />
@@ -107,7 +107,7 @@ const OrderConfirmationView = ({ order, supportPhone }) => {
                   <>
                     <div className="flex justify-between text-slate-600"><span>Packaging / Handling</span><span className="font-semibold text-slate-800">₹{pricing.packagingFee}</span></div>
                     <div className="flex justify-between text-slate-600"><span>GST</span><span className="font-semibold text-slate-800">₹{pricing.taxes}</span></div>
-                    <div className="flex justify-between text-slate-600"><span>Discount</span><span className="font-semibold text-emerald-700">−₹{pricing.discountAmount}</span></div>
+                    <div className="flex justify-between text-slate-600"><span>Discount</span><span className="font-semibold text-red-700">−₹{pricing.discountAmount}</span></div>
                   </>
                 ) : (
                   <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[10px] leading-relaxed text-amber-800">This older order does not have a complete saved fee breakdown. The recorded total is shown below.</p>
@@ -123,7 +123,7 @@ const OrderConfirmationView = ({ order, supportPhone }) => {
               </div>
               <dl className="space-y-1 text-[11px] leading-4">
                 <div className="flex justify-between gap-3"><dt className="text-slate-500">Mode</dt><dd className="text-right font-semibold text-slate-800">{order.payment || "Cash on Delivery"}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-slate-500">Status</dt><dd className={`text-right font-bold ${String(paymentStatus).toLowerCase() === "paid" ? "text-emerald-700" : "text-amber-700"}`}>{isDemoPayment ? "Paid (Demo/Test)" : paymentStatus}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-slate-500">Status</dt><dd className={`text-right font-bold ${String(paymentStatus).toLowerCase() === "paid" ? "text-red-700" : "text-amber-700"}`}>{isDemoPayment ? "Paid (Demo/Test)" : paymentStatus}</dd></div>
                 {isOnlinePayment ? (
                   <>
                     <div className="flex justify-between gap-3"><dt className="shrink-0 text-slate-500">Method</dt><dd className="break-all text-right font-semibold text-slate-800">{displayMethod}</dd></div>
@@ -222,7 +222,7 @@ const OrderConfirmationPage = () => {
         <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
           <h1 className="text-lg font-bold text-slate-900">Order confirmation not found</h1>
           <p className="mt-2 text-sm text-slate-500">This order may not be available on this device.</p>
-          <Link to="/orders" className="mt-4 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white">
+          <Link to="/orders" className="mt-4 inline-flex rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white">
             View My Orders
           </Link>
         </div>

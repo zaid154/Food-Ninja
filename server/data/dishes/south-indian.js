@@ -1,4 +1,4 @@
-module.exports = [
+const dishes = [
   {
     "id": 51,
     "name": "Crispy Ghee Masala Dosa",
@@ -8,8 +8,7 @@ module.exports = [
     "originalPrice": 195,
     "image": "https://images.pexels.com/photos/35351659/pexels-photo-35351659/free-photo-of-authentic-south-indian-dosa-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35351659/pexels-photo-35351659/free-photo-of-authentic-south-indian-dosa-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35351659/pexels-photo-35351659/free-photo-of-authentic-south-indian-dosa-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -61,8 +60,7 @@ module.exports = [
     "originalPrice": 230,
     "image": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -114,8 +112,7 @@ module.exports = [
     "originalPrice": 165,
     "image": "https://images.pexels.com/photos/35514447/pexels-photo-35514447/free-photo-of-delicious-south-indian-idli-sambar-meal.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35514447/pexels-photo-35514447/free-photo-of-delicious-south-indian-idli-sambar-meal.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80"
+      "https://images.pexels.com/photos/35514447/pexels-photo-35514447/free-photo-of-delicious-south-indian-idli-sambar-meal.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -167,8 +164,7 @@ module.exports = [
     "originalPrice": 175,
     "image": "https://images.pexels.com/photos/38201889/pexels-photo-38201889/free-photo-of-traditional-indian-breakfast-on-banana-leaf.png?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/38201889/pexels-photo-38201889/free-photo-of-traditional-indian-breakfast-on-banana-leaf.png?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/35514447/pexels-photo-35514447/free-photo-of-delicious-south-indian-idli-sambar-meal.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/38201889/pexels-photo-38201889/free-photo-of-traditional-indian-breakfast-on-banana-leaf.png?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -220,8 +216,7 @@ module.exports = [
     "originalPrice": 210,
     "image": "https://images.pexels.com/photos/36854500/pexels-photo-36854500/free-photo-of-authentic-rawa-uttapam-with-chutneys-in-delhi.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/36854500/pexels-photo-36854500/free-photo-of-authentic-rawa-uttapam-with-chutneys-in-delhi.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/35351659/pexels-photo-35351659/free-photo-of-authentic-south-indian-dosa-with-chutney.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/36854500/pexels-photo-36854500/free-photo-of-authentic-rawa-uttapam-with-chutneys-in-delhi.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -273,8 +268,7 @@ module.exports = [
     "originalPrice": 220,
     "image": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -326,8 +320,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -379,8 +372,7 @@ module.exports = [
     "originalPrice": 329,
     "image": "https://images.pexels.com/photos/35071820/pexels-photo-35071820/free-photo-of-delicious-parotta-and-curry-dish-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35071820/pexels-photo-35071820/free-photo-of-delicious-parotta-and-curry-dish-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/35071814/pexels-photo-35071814/free-photo-of-delicious-indian-kothu-parotta-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/35071820/pexels-photo-35071820/free-photo-of-delicious-parotta-and-curry-dish-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -432,8 +424,7 @@ module.exports = [
     "originalPrice": 269,
     "image": "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -485,8 +476,7 @@ module.exports = [
     "originalPrice": 215,
     "image": "https://images.pexels.com/photos/35687391/pexels-photo-35687391/free-photo-of-traditional-harvest-festival-offering-arrangement.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35687391/pexels-photo-35687391/free-photo-of-traditional-harvest-festival-offering-arrangement.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/38201889/pexels-photo-38201889/free-photo-of-traditional-indian-breakfast-on-banana-leaf.png?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/35687391/pexels-photo-35687391/free-photo-of-traditional-harvest-festival-offering-arrangement.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -538,8 +528,7 @@ module.exports = [
     "originalPrice": 245,
     "image": "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -591,8 +580,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -644,8 +632,7 @@ module.exports = [
     "originalPrice": 315,
     "image": "https://images.pexels.com/photos/35071814/pexels-photo-35071814/free-photo-of-delicious-indian-kothu-parotta-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800",
     "images": [
-      "https://images.pexels.com/photos/35071814/pexels-photo-35071814/free-photo-of-delicious-indian-kothu-parotta-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/35071820/pexels-photo-35071820/free-photo-of-delicious-parotta-and-curry-dish-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.pexels.com/photos/35071814/pexels-photo-35071814/free-photo-of-delicious-indian-kothu-parotta-with-sides.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -697,8 +684,7 @@ module.exports = [
     "originalPrice": 199,
     "image": "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -750,8 +736,7 @@ module.exports = [
     "originalPrice": 219,
     "image": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?w=800&auto=format&fit=crop&q=80"
+      "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": true,
@@ -795,3 +780,5 @@ module.exports = [
     "inStock": true
   }
 ];
+
+module.exports = dishes;

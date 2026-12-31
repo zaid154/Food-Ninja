@@ -102,7 +102,7 @@ const OrdersPage = () => {
         return (
             <section className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4">
                 <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-4">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 mb-4">
                         <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
@@ -113,7 +113,7 @@ const OrdersPage = () => {
                     </p>
                     <Link
                         to="/"
-                        className="mt-6 inline-block rounded-xl bg-emerald-600 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95"
+                        className="mt-6 inline-block rounded-xl bg-red-600 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-red-700 active:scale-95"
                     >
                         Browse Food Menu
                     </Link>
@@ -251,7 +251,7 @@ const OrdersPage = () => {
                                                 <Link
                                                     to="/"
                                                     onClick={(e) => e.stopPropagation()}
-                                                    className="text-xs font-semibold text-emerald-700 hover:underline transition"
+                                                    className="text-xs font-semibold text-red-700 hover:underline transition"
                                                 >
                                                     Order Again
                                                 </Link>

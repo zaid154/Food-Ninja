@@ -117,10 +117,10 @@ const Footer = () => {
             <img
               src={LOGO}
               alt={brandName}
-              className="h-9 w-9 rounded-full bg-white object-contain ring-2 ring-emerald-400/30 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-105"
+              className="h-9 w-9 rounded-full bg-white object-contain ring-2 ring-red-400/30 transition-transform duration-500 group-hover:rotate-90 group-hover:scale-105"
             />
             <span className="text-3xl font-black tracking-tight text-white">
-              <BrandWordmark name={settings.restaurantName} accentClass="text-emerald-400" />
+              <BrandWordmark name={settings.restaurantName} accentClass="text-red-400" />
             </span>
           </Link>
 
@@ -151,7 +151,7 @@ const Footer = () => {
                   whileTap={{ scale: 0.94 }}
                   transition={FN_SPRING_BOUNCY}
                   aria-label={social.label}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black transition-colors hover:bg-emerald-400"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black transition-colors hover:bg-red-400"
                 >
                   {social.svg}
                 </m.a>
@@ -163,7 +163,7 @@ const Footer = () => {
                 to="/menu"
                 className="flex items-center gap-2.5 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 transition hover:border-neutral-500"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-400">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-400">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
@@ -178,7 +178,7 @@ const Footer = () => {
                 to="/orders"
                 className="flex items-center gap-2.5 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 transition hover:border-neutral-500"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-400">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-400">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />

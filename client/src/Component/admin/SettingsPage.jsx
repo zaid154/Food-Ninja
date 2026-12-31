@@ -7,7 +7,7 @@ import { calculateOrderPricing } from "../../utils/orderPricing";
 import { useAppDialog } from "../AppDialog";
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500";
+  "w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-red-500";
 
 const QUICK_PAUSE_NOTICES = [
   "Heavy Kitchen Rush — Resuming soon",
@@ -80,7 +80,7 @@ const TimeInput = ({ label, value = "06:00", onChange }) => (
       onChange={(e) => {
         if (e.target.value) onChange(e.target.value);
       }}
-      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-red-500 focus:bg-white"
     />
   </label>
 );
@@ -193,7 +193,7 @@ const AdminSettingsPage = (props) => {
               className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold transition ${
                 isDirty
                   ? "border-amber-200 bg-amber-50 text-amber-700"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-red-200 bg-red-50 text-red-700"
               }`}
             >
               {isDirty ? "Unsaved changes" : "All changes saved"}
@@ -208,11 +208,11 @@ const AdminSettingsPage = (props) => {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
               isPreviewOpen
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "border-red-200 bg-red-50 text-red-800"
                 : "border-rose-200 bg-rose-50 text-rose-800"
             }`}
           >
-            <span className={`h-2 w-2 rounded-full ${isPreviewOpen ? "bg-emerald-600" : "bg-rose-600"}`} />
+            <span className={`h-2 w-2 rounded-full ${isPreviewOpen ? "bg-red-600" : "bg-rose-600"}`} />
             {isPreviewOpen ? "Open for Orders" : "Store Closed"}
           </span>
 
@@ -220,7 +220,7 @@ const AdminSettingsPage = (props) => {
             type="button"
             onClick={handleSave}
             disabled={saving || loading || !isDirty}
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <span>Saving...</span>
@@ -353,11 +353,11 @@ const AdminSettingsPage = (props) => {
                     onClick={() => setField("restaurantOpen", true)}
                     className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 font-bold transition ${
                       settings.restaurantOpen
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20"
+                        ? "border-red-600 bg-red-50 text-red-800 ring-2 ring-red-500/20"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
-                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    <span className="h-2 w-2 rounded-full bg-red-600" />
                     <span>Open for Orders</span>
                   </button>
                   <button
@@ -381,7 +381,7 @@ const AdminSettingsPage = (props) => {
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <span className="font-bold text-slate-700">Kitchen Operating Hours</span>
-                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                  <span className="rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
                     {settings.operatingHoursText || "6:00 AM – 8:00 PM"}
                   </span>
                 </div>
@@ -402,7 +402,7 @@ const AdminSettingsPage = (props) => {
                     type="checkbox"
                     checked={settings.autoScheduleEnabled !== false}
                     onChange={(e) => setField("autoScheduleEnabled", e.target.checked)}
-                    className="h-3.5 w-3.5 cursor-pointer rounded border-slate-300 text-emerald-600 accent-emerald-600"
+                    className="h-3.5 w-3.5 cursor-pointer rounded border-slate-300 text-red-600 accent-red-600"
                   />
                   <span className="text-[11px] font-semibold text-slate-700">
                     Auto-close outside kitchen hours
@@ -479,7 +479,7 @@ const AdminSettingsPage = (props) => {
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      isPreviewOpen ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+                      isPreviewOpen ? "bg-red-100 text-red-800" : "bg-rose-100 text-rose-800"
                     }`}
                   >
                     {isPreviewOpen ? "Active Banner" : "Closed Notice"}
@@ -487,7 +487,7 @@ const AdminSettingsPage = (props) => {
                 </div>
                 <div
                   className={`rounded-lg p-2.5 text-xs font-semibold text-white ${
-                    isPreviewOpen ? "bg-emerald-700" : "bg-rose-600"
+                    isPreviewOpen ? "bg-red-700" : "bg-rose-600"
                   }`}
                 >
                   <p className="line-clamp-2">

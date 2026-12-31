@@ -120,7 +120,7 @@ const DishCard = ({ data }) => {
 
   return (
     <>
-      <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] motion-reduce:transform-none">
+      <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] motion-reduce:transform-none">
         <Link
           to={`/restaurant/${id}`}
           state={{ product: data }}
@@ -186,14 +186,14 @@ const DishCard = ({ data }) => {
           </m.button>
 
           {Number(data.originalPrice) > Number(price) && (
-            <div className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-blue-600/95 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow-xs">
+            <div className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-[#E23744]/95 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow-xs">
               {Math.round(((Number(data.originalPrice) - Number(price)) / Number(data.originalPrice)) * 100)}% OFF
             </div>
           )}
 
           {data.deliveryTime && (
             <div className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 rounded-md bg-white/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-slate-800 shadow-xs">
-              <svg viewBox="0 0 24 24" className="h-3 w-3 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-3 w-3 text-[#E23744]" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" strokeLinecap="round" />
               </svg>
@@ -222,12 +222,12 @@ const DishCard = ({ data }) => {
             )}
             <div className="flex items-start justify-between gap-2">
               <Link to={`/restaurant/${id}`} state={{ product: data }} className="block min-w-0 flex-1">
-                <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-emerald-700 transition-colors">
+                <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-red-700 transition-colors">
                   {name}
                 </h3>
               </Link>
               {Number(rating) > 0 && (
-                <div className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                <div className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md bg-red-700 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                   <span>{Number(rating).toFixed(1)}</span>
                   <svg className="h-2.5 w-2.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -242,7 +242,7 @@ const DishCard = ({ data }) => {
 
           <div className="mt-3.5 flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
             <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="text-base font-extrabold text-slate-900 tabular-nums transition-colors duration-200 group-hover:text-emerald-950">
+              <span className="text-base font-extrabold text-slate-900 tabular-nums transition-colors duration-200 group-hover:text-red-950">
                 {data.hasPortions ? `From ₹${cardPrice}` : `₹${price}`}
               </span>
               {!data.hasPortions && Number(data.originalPrice) > Number(price) && (
@@ -263,8 +263,8 @@ const DishCard = ({ data }) => {
                 onClick={openCustomizeModal}
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap active:scale-95 ${
  totalDishQty > 0
- ? "bg-emerald-800 text-white ring-2 ring-emerald-500/20"
- : "bg-emerald-700 hover:bg-emerald-800 text-white"
+ ? "bg-red-800 text-white ring-2 ring-red-500/20"
+ : "bg-red-700 hover:bg-red-800 text-white"
  }`}
                 aria-expanded={modalOpen}
                 aria-label="Choose portion size"
@@ -276,7 +276,7 @@ const DishCard = ({ data }) => {
                     initial={{ scale: 0.7 }}
                     animate={{ scale: 1 }}
                     transition={FN_SPRING_BOUNCY}
-                    className="rounded-full bg-white text-emerald-800 px-1.5 text-[10px] font-black tabular-nums"
+                    className="rounded-full bg-white text-red-800 px-1.5 text-[10px] font-black tabular-nums"
                   >
                     {totalDishQty}
                   </m.span>
@@ -291,12 +291,12 @@ const DishCard = ({ data }) => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.15, ease: FN_EASE }}
-                    className="flex items-center gap-2 rounded-lg border border-emerald-600 bg-emerald-50 px-2.5 py-1"
+                    className="flex items-center gap-2 rounded-lg border border-red-600 bg-red-50 px-2.5 py-1"
                   >
                     <button
                       type="button"
                       onClick={removeItem}
-                      className="text-sm font-bold text-emerald-800 hover:text-emerald-950 px-1 cursor-pointer active:scale-90"
+                      className="text-sm font-bold text-red-800 hover:text-red-950 px-1 cursor-pointer active:scale-90"
                       aria-label="Decrease quantity"
                     >
                       −
@@ -306,14 +306,14 @@ const DishCard = ({ data }) => {
                       initial={{ scale: 0.75, y: -2 }}
                       animate={{ scale: 1, y: 0 }}
                       transition={FN_SPRING_BOUNCY}
-                      className="text-xs font-bold text-emerald-900 min-w-[14px] text-center tabular-nums"
+                      className="text-xs font-bold text-red-900 min-w-[14px] text-center tabular-nums"
                     >
                       {cartQty}
                     </m.span>
                     <button
                       type="button"
                       onClick={addToCart}
-                      className="text-sm font-bold text-emerald-800 hover:text-emerald-950 px-1 cursor-pointer active:scale-90"
+                      className="text-sm font-bold text-red-800 hover:text-red-950 px-1 cursor-pointer active:scale-90"
                       aria-label="Increase quantity"
                     >
                       +
@@ -331,7 +331,7 @@ const DishCard = ({ data }) => {
                     transition={{ duration: 0.15, ease: FN_EASE }}
                     onClick={addToCart}
                     aria-label="Add to Cart"
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-600/80 bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-emerald-700 shadow-xs hover:bg-emerald-600 hover:text-white active:scale-95 transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#E23744] bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[#E23744] shadow-xs hover:bg-[#E23744] hover:text-white active:scale-95 transition-colors cursor-pointer"
                   >
                     <span>Add</span>
                     <span className="text-sm leading-none">+</span>

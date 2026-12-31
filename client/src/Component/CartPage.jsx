@@ -48,7 +48,7 @@ const CartPage = () => {
     return (
       <section className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 py-10">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <InlineSpinner className="mx-auto h-7 w-7 border-2 border-emerald-200 border-t-emerald-600" />
+          <InlineSpinner className="mx-auto h-7 w-7 border-2 border-red-200 border-t-red-600" />
           <p className="mt-3 text-sm font-bold text-slate-800">Loading your cart...</p>
           <p className="mt-1 text-xs text-slate-500">Syncing your saved dishes.</p>
         </div>
@@ -78,7 +78,7 @@ const CartPage = () => {
           <div className="mt-6 flex justify-center">
             <Link
               to="/menu"
-              className="rounded-lg bg-emerald-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-emerald-700 active:scale-95 shadow-sm"
+              className="rounded-lg bg-red-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-red-700 active:scale-95 shadow-sm"
             >
               Explore Food Menu
             </Link>
@@ -106,7 +106,7 @@ const CartPage = () => {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900">Shopping Cart</h1>
-              <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold border border-emerald-200">
+              <span className="rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-xs font-bold border border-red-200">
                 {dishCount} {dishCount === 1 ? "Dish" : "Dishes"}
               </span>
             </div>
@@ -116,7 +116,7 @@ const CartPage = () => {
           <div className="flex items-center gap-3">
             <Link
               to="/menu"
-              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition"
+              className="text-xs font-bold text-red-700 hover:text-red-800 flex items-center gap-1 transition"
             >
               <span>+ Add More Dishes</span>
             </Link>
@@ -138,11 +138,11 @@ const CartPage = () => {
 
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <div className="lg:col-span-7 xl:col-span-8 min-w-0 space-y-3.5">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 sm:px-4 py-2.5 text-xs space-y-2">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 sm:px-4 py-2.5 text-xs space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {isFreeDelivery ? (
-                  <div className="flex items-center gap-2 text-emerald-800 font-bold">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shrink-0">
+                  <div className="flex items-center gap-2 text-red-800 font-bold">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white shrink-0">
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
@@ -151,7 +151,7 @@ const CartPage = () => {
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 text-slate-700">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 shrink-0">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-red-700 shrink-0">
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                         <rect x="1" y="3" width="15" height="13" />
                         <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
@@ -160,18 +160,18 @@ const CartPage = () => {
                       </svg>
                     </span>
                     <span>
-                      Add <strong className="text-emerald-800">₹{freeLimit - totalAmount}</strong> more for <strong>FREE Delivery</strong>
+                      Add <strong className="text-red-800">₹{freeLimit - totalAmount}</strong> more for <strong>FREE Delivery</strong>
                     </span>
                   </div>
                 )}
-                <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wide">FoodNinja Express</span>
+                <span className="text-[10px] font-bold text-red-800 uppercase tracking-wide">FoodNinja Express</span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-100">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-red-100">
                 <m.div
                   initial={{ width: 0 }}
                   animate={{ width: `${freePct}%` }}
                   transition={{ duration: 0.45, ease: FN_EASE }}
-                  className="h-full rounded-full bg-emerald-600"
+                  className="h-full rounded-full bg-red-600"
                 />
               </div>
             </div>
@@ -221,7 +221,7 @@ const CartPage = () => {
 
                             <Link
                               to={`/restaurant/${item.id}`}
-                              className="font-bold text-slate-900 text-xs sm:text-sm truncate hover:text-emerald-700 transition"
+                              className="font-bold text-slate-900 text-xs sm:text-sm truncate hover:text-red-700 transition"
                             >
                               {item.name}
                             </Link>
@@ -246,11 +246,11 @@ const CartPage = () => {
                       </div>
 
                       <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pl-[76px] sm:pl-0 shrink-0">
-                        <div className="flex items-center justify-between rounded-lg border border-emerald-600 bg-emerald-50 px-2 py-1 w-20 text-xs font-bold text-emerald-900">
+                        <div className="flex items-center justify-between rounded-lg border border-red-600 bg-red-50 px-2 py-1 w-20 text-xs font-bold text-red-900">
                           <button
                             type="button"
                             onClick={() => dispatch(removeCart(cartItemRef))}
-                            className="h-5 w-5 flex items-center justify-center text-emerald-800 hover:text-emerald-950 hover:bg-emerald-100 rounded transition cursor-pointer text-sm"
+                            className="h-5 w-5 flex items-center justify-center text-red-800 hover:text-red-950 hover:bg-red-100 rounded transition cursor-pointer text-sm"
                             title="Decrease"
                           >
                             −
@@ -260,7 +260,7 @@ const CartPage = () => {
                             initial={{ scale: 0.75 }}
                             animate={{ scale: 1 }}
                             transition={FN_SPRING_BOUNCY}
-                            className="select-none font-black text-xs text-emerald-950"
+                            className="select-none font-black text-xs text-red-950"
                           >
                             {item.quantity || 1}
                           </m.span>
@@ -271,7 +271,7 @@ const CartPage = () => {
                             className={`h-5 w-5 flex items-center justify-center rounded transition text-sm cursor-pointer ${
  (item.quantity || 1) >= 10
  ? "text-slate-300 cursor-not-allowed"
- : "text-emerald-800 hover:text-emerald-950 hover:bg-emerald-100"
+ : "text-red-800 hover:text-red-950 hover:bg-red-100"
  }`}
                             title={(item.quantity || 1) >= 10 ? "Maximum 10 per dish" : "Add more"}
                           >
@@ -292,7 +292,7 @@ const CartPage = () => {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs flex items-center gap-2.5 text-slate-600">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-red-600 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <polyline points="14 2 14 8 20 8" />
                 <line x1="16" y1="13" x2="8" y2="13" />
@@ -340,13 +340,13 @@ const CartPage = () => {
                   <span className="flex items-center gap-1">
                     <span>Delivery Fee</span>
                     {isFreeDelivery && (
-                      <span className="rounded bg-emerald-100 px-1 py-0.2 text-[9px] font-bold text-emerald-800">
+                      <span className="rounded bg-red-100 px-1 py-0.2 text-[9px] font-bold text-red-800">
                         FREE
                       </span>
                     )}
                   </span>
                   {isFreeDelivery ? (
-                    <span className="font-bold text-emerald-700">FREE</span>
+                    <span className="font-bold text-red-700">FREE</span>
                   ) : (
                     <span className="font-bold text-slate-900">₹{deliveryFee}</span>
                   )}
@@ -362,7 +362,7 @@ const CartPage = () => {
                   <span className="font-bold text-slate-900">₹{taxes}</span>
                 </div>
 
-                <div className="flex items-center justify-between text-emerald-700">
+                <div className="flex items-center justify-between text-red-700">
                   <span>Discount</span>
                   <span className="font-bold">−₹{discountAmount}</span>
                 </div>
@@ -373,7 +373,7 @@ const CartPage = () => {
                       <span className="text-xs font-bold text-slate-800">Grand Total</span>
                       <span className="block text-[10px] text-slate-400 font-normal">GST and fees shown above</span>
                     </div>
-                    <span className="text-xl font-black text-emerald-700">₹{grandTotal}</span>
+                    <span className="text-xl font-black text-red-700">₹{grandTotal}</span>
                   </div>
                 </div>
               </div>
@@ -400,7 +400,7 @@ const CartPage = () => {
               {canCheckout ? (
                 <Link
                   to="/checkout"
-                  className="w-full flex items-center justify-between rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-white text-xs font-bold transition cursor-pointer"
+                  className="w-full flex items-center justify-between rounded-xl bg-red-600 hover:bg-red-700 px-4 py-3 text-white text-xs font-bold transition cursor-pointer"
                 >
                   <span>PROCEED TO CHECKOUT</span>
                   <span className="flex items-center gap-1 font-black">
@@ -424,7 +424,7 @@ const CartPage = () => {
 
               <div className="pt-1 flex items-center justify-center gap-3 text-[10px] text-slate-400 border-t border-slate-100">
                 <span className="flex items-center gap-1">
-                  <svg viewBox="0 0 24 24" className="h-3 w-3 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <svg viewBox="0 0 24 24" className="h-3 w-3 text-red-600" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                   </svg>
                   <span>100% Safe & Secure</span>
