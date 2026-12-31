@@ -39,6 +39,7 @@ import { AppDialogProvider } from "./Component/AppDialog";
 import { getAuthToken, getStoredUser, fetchCurrentSessionUser, clearAuthSession } from "./utils/authClient";
 import { MotionRoot } from "./Component/MotionPrimitives";
 import { ToastProvider } from "./Component/ToastContext";
+import CartAccountSync from "./Component/CartAccountSync";
 
 const App = () => {
   const [user, setUser] = useState(() => getStoredUser());
@@ -71,6 +72,7 @@ const App = () => {
     <Provider store={appStore}>
       <UseContext.Provider value={{ user, setUser }}>
         <ToastProvider>
+          <CartAccountSync user={user} />
           <div className="flex min-h-screen flex-col bg-white text-slate-900">
             {!isAdminRoute && <Header />}
             <main className="flex-1">

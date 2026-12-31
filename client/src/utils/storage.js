@@ -17,3 +17,9 @@ export const writeStorage = (key, val) => {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {}
 };
+
+export const removeStorage = (key) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+};

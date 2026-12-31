@@ -19,7 +19,7 @@ const formatItems = (items, recipes) => {
     return [{
       id: r.id, _id: r._id, name: r.name, image: r.image, category: r.category,
       isVeg: r.isVeg, dietary: r.dietary, price, hasPortions: Boolean(r.hasPortions),
-      portionSize, caloriesPerServing: r.caloriesPerServing ?? null, inStock: r.inStock, quantity: it.quantity,
+      portionSize, portionLabels: r.portionLabels, caloriesPerServing: r.caloriesPerServing ?? null, inStock: r.inStock, quantity: it.quantity,
     }];
   });
 };
