@@ -67,7 +67,7 @@ const DishHero = ({
           aria-hidden="true"
         />
         {Number(product.originalPrice) > price && (!product.hasPortions || portionKey === "Full") && (
-          <span className="absolute left-3.5 bottom-3.5 rounded-lg bg-blue-600/95 px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white shadow-sm">
+          <span className="absolute left-3.5 bottom-3.5 rounded-lg bg-slate-900/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-amber-300 shadow-sm">
             {Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF
           </span>
         )}
@@ -146,27 +146,39 @@ const DishHero = ({
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-[28px] font-black tracking-tight text-slate-900 leading-tight">{product.name}</h1>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mt-2 text-[11px]">
-          <div className="inline-flex items-center gap-1 font-bold text-white bg-emerald-700 px-2 py-0.5 rounded-md text-[11px]">
-            <span>{displayRating}</span>
-            {hasNumericRating && (
-              <svg className="h-2.5 w-2.5 fill-current text-white" viewBox="0 0 20 20" aria-hidden="true">
+        <h1 className="text-2xl sm:text-[30px] font-black tracking-tight text-slate-900 leading-tight">{product.name}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2.5 text-xs text-slate-600">
+          {hasNumericRating ? (
+            <div className="inline-flex items-center gap-1 font-bold text-slate-900">
+              <svg className="h-3.5 w-3.5 fill-amber-400 text-amber-400" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
-            )}
-          </div>
-          <span className="text-slate-600 font-medium">{ratingCountLabel}</span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-100 px-2 py-0.5 text-emerald-800 font-semibold">
-            {prepTimeText} prep &amp; delivery
+              <span>{displayRating}</span>
+              <span className="font-medium text-slate-500">{ratingCountLabel}</span>
+            </div>
+          ) : (
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+              {displayRating} · {ratingCountLabel}
+            </span>
+          )}
+          <span className="text-slate-300" aria-hidden="true">•</span>
+          <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" strokeLinecap="round" />
+            </svg>
+            <span>{prepTimeText} prep &amp; delivery</span>
           </span>
           {product.caloriesPerServing && (
-            <span className="inline-flex items-center gap-1 text-slate-700 font-semibold bg-slate-100/90 border border-slate-200 px-2 py-0.5 rounded-md">
-              <svg viewBox="0 0 24 24" className="h-3 w-3 text-amber-500" fill="currentColor" aria-hidden="true">
-                <path d="M12 2c.5 2.5 3 4.5 3 8a6 6 0 1 1-12 0c0-3.5 2.5-5.5 3-8a3 3 0 0 0 6 0z" />
-              </svg>
-              <span>{product.caloriesPerServing} kcal</span>
-            </span>
+            <>
+              <span className="text-slate-300" aria-hidden="true">•</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-amber-500" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2c.5 2.5 3 4.5 3 8a6 6 0 1 1-12 0c0-3.5 2.5-5.5 3-8a3 3 0 0 0 6 0z" />
+                </svg>
+                <span>{product.caloriesPerServing} kcal</span>
+              </span>
+            </>
           )}
         </div>
       </div>
@@ -229,8 +241,8 @@ const DishHero = ({
             {(!product.hasPortions || portionKey === "Full") && Number(product.originalPrice) > price && (
               <>
                 <span className="text-sm font-semibold text-slate-400 line-through">₹{product.originalPrice}</span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full whitespace-nowrap">
-                  {Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF
+                <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200/70 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                  Save ₹{product.originalPrice - price} ({Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF)
                 </span>
               </>
             )}
@@ -273,9 +285,9 @@ const DishHero = ({
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             onClick={onAddToCart}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#137947] hover:bg-[#0e5c36] text-white px-4 py-2.5 text-xs font-bold hover:shadow-md transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transform-none"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 motion-reduce:transform-none"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
               <circle cx="9" cy="21" r="1" />
               <circle cx="20" cy="21" r="1" />
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
@@ -285,15 +297,17 @@ const DishHero = ({
         )}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-[#fbfdfb] p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-700">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-slate-700">
         {[
-          { title: "Cooked Fresh", sub: "Prepared on order" },
-          { title: "Est. Delivery", sub: prepTimeText },
-          { title: "Sealed Packaging", sub: "Food-grade containers" },
+          { title: "Cooked Fresh", sub: "Prepared on order", icon: "M12 2c.5 2.5 3 4.5 3 8a6 6 0 1 1-12 0c0-3.5 2.5-5.5 3-8a3 3 0 0 0 6 0z" },
+          { title: "Est. Delivery", sub: prepTimeText, icon: "M12 7v5l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" },
+          { title: "Sealed Packaging", sub: "Food-grade box", icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" },
         ].map((b) => (
-          <div key={b.title} className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 shrink-0 text-[11px] font-bold">
-              ✓
+          <div key={b.title} className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 shadow-2xs">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-700 shrink-0">
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={b.icon} />
+              </svg>
             </div>
             <div className="leading-tight min-w-0">
               <div className="text-[11px] font-bold text-slate-900">{b.title}</div>

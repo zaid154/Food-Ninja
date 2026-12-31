@@ -20,7 +20,7 @@ const DishTabs = ({
     transition={{ duration: 0.35, delay: 0.12, ease: FN_EASE }}
     className="pt-4 pb-8 border-b border-slate-100 mb-8"
   >
-    <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 mb-6 overflow-x-auto max-w-full scrollbar-none">
+    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 mb-6 overflow-x-auto max-w-full scrollbar-none">
       {[
         { id: "description", label: "Description" },
         { id: "ingredients", label: "Ingredients" },
@@ -30,15 +30,15 @@ const DishTabs = ({
           key={tab.id}
           type="button"
           onClick={() => onTabChange(tab.id)}
-          className={`relative rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
- activeTab === tab.id ? "text-slate-900" : "text-slate-500 hover:text-slate-800"
+          className={`relative rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+ activeTab === tab.id ? "text-white" : "text-slate-600 hover:text-slate-900"
  }`}
         >
           {activeTab === tab.id && (
             <m.span
               layoutId="dish-detail-tab-indicator"
               transition={FN_SPRING}
-              className="absolute inset-0 rounded-lg bg-white shadow-xs"
+              className="absolute inset-0 rounded-lg bg-slate-900 shadow-xs"
             />
           )}
           <span className="relative z-10">{tab.label}</span>
