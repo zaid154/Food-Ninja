@@ -20,20 +20,20 @@ describe("calculateOrderPricing", () => {
     });
   });
 
-  test("charges delivery below the free-delivery threshold and respects item quantities", () => {
+  test("charges delivery below the free-delivery threshold and includes it in taxable supply", () => {
     const result = calculateOrderPricing({
-      items: [{ price: 100, quantity: 2 }],
-      settings: { freeDeliveryThreshold: 499, deliveryFee: 60, packagingFee: 15, taxRate: 5 },
+      items: [{ price: 160, quantity: 1 }],
+      settings: { freeDeliveryThreshold: 499, deliveryFee: 30, packagingFee: 15, taxRate: 5 },
     });
 
     expect(result).toMatchObject({
-      subtotal: 200,
-      taxableAmount: 215,
-      deliveryFee: 60,
+      subtotal: 160,
+      taxableAmount: 205,
+      deliveryFee: 30,
       packagingFee: 15,
-      taxes: 10.75,
+      taxes: 10.25,
       discountAmount: 0,
-      grandTotal: 285.75,
+      grandTotal: 215.25,
       isFreeDelivery: false,
     });
   });
