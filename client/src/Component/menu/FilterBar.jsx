@@ -34,6 +34,7 @@ const SortIcon = ({ value, isSelected }) => {
 
 const MenuFilterBar = ({
   dishCountLabel,
+  loading,
   isRefetching,
   searchInput,
   onSearchChange,
@@ -63,15 +64,22 @@ const MenuFilterBar = ({
           <h1 className="text-sm sm:text-base font-black text-slate-900 whitespace-nowrap">
             Explore Food<span className="text-emerald-600">Ninja</span> Menu
           </h1>
-          <m.span
-            key={dishCountLabel}
-            initial={{ scale: 0.86, opacity: 0.7 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={FN_SPRING_BOUNCY}
-            className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0"
-          >
-            {dishCountLabel} {Number(dishCountLabel) === 1 ? "Dish" : "Dishes"}
-          </m.span>
+          {loading ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap shrink-0">
+              <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-emerald-200 border-t-emerald-600" />
+              <span>Loading dishes...</span>
+            </span>
+          ) : (
+            <m.span
+              key={dishCountLabel}
+              initial={{ scale: 0.86, opacity: 0.7 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={FN_SPRING_BOUNCY}
+              className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0"
+            >
+              {dishCountLabel} {Number(dishCountLabel) === 1 ? "Dish" : "Dishes"}
+            </m.span>
+          )}
 
           <AnimatePresence>
             {isRefetching && (

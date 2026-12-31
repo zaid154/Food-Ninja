@@ -196,6 +196,7 @@ const MenuPage = () => {
       <div className="mx-auto max-w-7xl px-3 sm:px-6">
         <MenuFilterBar
           dishCountLabel={dishCountLabel}
+          loading={loading}
           isRefetching={isRefetching}
           searchInput={searchInput}
           onSearchChange={setSearchInput}
