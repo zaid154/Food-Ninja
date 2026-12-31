@@ -106,25 +106,6 @@ const Header = () => {
     }
   }, [location.pathname, location.search]);
 
-  // Debounced live search when the user is already on /menu
-  useEffect(() => {
-    if (location.pathname !== "/menu") return undefined;
-    const params = new URLSearchParams(location.search);
-    const trimmed = query.trim();
-    if (trimmed === (params.get("search") || "").trim()) return undefined;
-
-    const timer = setTimeout(() => {
-      const next = new URLSearchParams(location.search);
-      if (trimmed) next.set("search", trimmed);
-      else next.delete("search");
-      next.delete("page");
-      const qs = next.toString();
-      navigate(qs ? `/menu?${qs}` : "/menu", { replace: true });
-    }, 250);
-
-    return () => clearTimeout(timer);
-  }, [query, location.pathname, location.search, navigate]);
-
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
     onScroll();
@@ -338,6 +319,14 @@ const Header = () => {
                     whileHover={{ scale: 1.08 }}
                     whileTap={{ scale: 0.92 }}
                     onClick={() => {
+                      if (location.pathname === "/menu") {
+                        const menuInput = document.getElementById("menu-search-input");
+                        if (menuInput) {
+                          menuInput.scrollIntoView({ behavior: "smooth", block: "center" });
+                          menuInput.focus();
+                          return;
+                        }
+                      }
                       setSearchOpen(true);
                       setTimeout(() => searchInputRef.current?.focus(), 140);
                     }}

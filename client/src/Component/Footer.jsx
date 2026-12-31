@@ -34,7 +34,16 @@ const LEARN_MORE_LINKS = [
 
 const SOCIAL_LINKS = [
   {
-    href: "https://linkedin.com",
+    href: "https://github.com/zaid154",
+    label: "GitHub",
+    svg: (
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+      </svg>
+    ),
+  },
+  {
+    href: "https://www.linkedin.com/in/mohd-zaid-794090231/",
     label: "LinkedIn",
     svg: (
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
@@ -43,7 +52,7 @@ const SOCIAL_LINKS = [
     ),
   },
   {
-    href: "https://instagram.com",
+    href: "https://www.instagram.com/zaidsiddiqui299/",
     label: "Instagram",
     svg: (
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -54,29 +63,23 @@ const SOCIAL_LINKS = [
     ),
   },
   {
-    href: "https://youtube.com",
-    label: "YouTube",
+    href: "https://www.threads.com/@zaidsiddiqui299",
+    label: "Threads",
     svg: (
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.55 9.376.55 9.376.55s7.505 0 9.377-.55a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 12c0-4.4-3-7-6.8-7C7.9 5 5 8.1 5 12s2.9 7 7.2 7c2.3 0 4.3-.8 5.6-2.2" />
+        <path d="M14.5 11.6c0-1.8-1.2-3-2.9-3-1.6 0-2.8 1.1-2.8 2.6 0 1.4 1.1 2.4 2.7 2.4 1.8 0 3.1-1 3.1-2.8 0-1.9-1.1-3.1-2.9-3.1" />
+        <path d="M14.6 10.8c2.6.5 4.4 2 4.4 4.2 0 1.8-1.2 3-2.8 3-1.1 0-1.9-.6-2.1-1.6" />
       </svg>
     ),
   },
   {
-    href: "https://facebook.com",
-    label: "Facebook",
+    href: "mailto:zaidm1323@gmail.com",
+    label: "Email",
     svg: (
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z" />
-      </svg>
-    ),
-  },
-  {
-    href: "https://twitter.com",
-    label: "X",
-    svg: (
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
       </svg>
     ),
   },
@@ -170,7 +173,7 @@ const Footer = () => {
                 </span>
                 <div className="leading-tight">
                   <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Order Fresh</span>
-                  <span className="block text-xs font-bold text-white">Explore 250+ Dishes</span>
+                  <span className="block text-xs font-bold text-white">Explore 300+ Dishes</span>
                 </div>
               </Link>
 
@@ -220,6 +223,10 @@ const Footer = () => {
           {settings.storeAddress && (
             <p className="mt-1 text-[11px] text-neutral-600">{settings.storeAddress}</p>
           )}
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3 py-1 text-[11px] font-medium text-neutral-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+            <span>Demo Project · Built for portfolio showcase — sample menu, pricing &amp; orders</span>
+          </p>
         </RevealSection>
       </div>
     </footer>

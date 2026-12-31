@@ -95,7 +95,7 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     expect(await screen.findByRole("button", { name: "Biryani" })).toBeInTheDocument();
     const allBtn = screen.getByRole("button", { name: "All" });
     expect(allBtn).toHaveAttribute("aria-pressed", "true");
-    expect(allBtn).toHaveClass("bg-red-50");
+    expect(allBtn).toHaveClass("bg-[#fff5f6]", "border-[#E23744]");
     ALL_11_CATEGORIES.forEach((cat) => {
       const catBtn = screen.getByRole("button", { name: cat.name });
       expect(catBtn).toBeInTheDocument();
@@ -118,8 +118,7 @@ describe("MenuPage (128 Dishes, 11 Categories, Sorting & Pagination)", () => {
     expect(screen.getByText("2 Dishes")).toBeInTheDocument();
     const activeBiryani = screen.getByRole("button", { name: "Biryani" });
     expect(activeBiryani).toHaveAttribute("aria-pressed", "true");
-    expect(activeBiryani).toHaveClass("border-red-600", "ring-2", "ring-red-500/35", "bg-[#f4faee]");
-    expect(activeBiryani).toHaveStyle({ backgroundColor: "#f4faee" });
+    expect(activeBiryani).toHaveClass("border-2", "border-[#E23744]", "bg-[#fff5f6]");
 
     fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(await screen.findByText("Menu Dish 1")).toBeInTheDocument();

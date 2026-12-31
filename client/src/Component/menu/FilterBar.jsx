@@ -111,6 +111,7 @@ const MenuFilterBar = ({
               <path d="m20 20-3.5-3.5" strokeLinecap="round" />
             </svg>
             <input
+              id="menu-search-input"
               type="search"
               value={searchInput}
               onChange={(e) => onSearchChange(e.target.value)}

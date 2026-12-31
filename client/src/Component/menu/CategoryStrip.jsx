@@ -6,26 +6,28 @@ const themeProps = (active, rawBg) => {
   const arbitraryMatch = trimmed.match(/^bg-\[((?:#|rgb|hsl|oklch|var)[^\]]+)\]$/i);
   const isRawCssColor = /^(#|rgb\(|rgba\(|hsl\(|hsla\(|var\()/i.test(trimmed);
 
-  const dynamicClass = !trimmed
-    ? active
-      ? "bg-red-50"
-      : "bg-gray-50/80 hover:bg-white"
-    : isRawCssColor
-    ? ""
-    : trimmed;
+  const dynamicClass = active
+    ? "bg-[#fff5f6]"
+    : !trimmed
+      ? "bg-[#faf8f6] hover:bg-white"
+      : isRawCssColor
+        ? ""
+        : trimmed;
 
-  const style = arbitraryMatch
-    ? { backgroundColor: arbitraryMatch[1] }
-    : isRawCssColor
-    ? { backgroundColor: trimmed }
-    : undefined;
+  const style = active
+    ? undefined
+    : arbitraryMatch
+      ? { backgroundColor: arbitraryMatch[1] }
+      : isRawCssColor
+        ? { backgroundColor: trimmed }
+        : undefined;
 
   const stateClass = active
-    ? "border-red-600 text-red-900 font-semibold shadow-sm shadow-red-950/10 ring-2 ring-red-500/35"
-    : "border-slate-200/80 text-slate-800 hover:border-red-400/80 hover:shadow-md";
+    ? "border-2 border-[#E23744] text-red-950 font-bold shadow-md shadow-red-500/10"
+    : "border border-slate-200/80 text-slate-700 hover:border-red-300 hover:bg-white hover:shadow-md";
 
   return {
-    className: `group relative flex w-[88px] sm:w-[104px] shrink-0 snap-start flex-col items-center justify-start rounded-2xl border px-2 py-2.5 sm:py-3 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${dynamicClass} ${stateClass}`,
+    className: `group relative flex w-[88px] sm:w-[104px] shrink-0 snap-start flex-col items-center justify-start rounded-2xl px-2 py-2.5 sm:py-3 text-center transition-all duration-200 cursor-pointer focus:outline-none focus-visible:border-[#E23744] ${dynamicClass} ${stateClass}`,
     style,
   };
 };
@@ -93,7 +95,7 @@ const MenuCategoryStrip = ({
 
       <div
         ref={scrollRef}
-        className="flex w-full items-stretch gap-2.5 sm:gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1.5 px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex w-full items-stretch gap-2.5 sm:gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory py-3 px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <m.button
           type="button"

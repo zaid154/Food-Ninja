@@ -309,7 +309,7 @@ async function buildSeedUsers() {
     password: adminPasswordHash,
     role: "admin",
     isBlocked: false,
-    phone: "9999201255",
+    phone: "9876543210",
     address: "FoodNinja HQ, Connaught Place, New Delhi - 110001",
   };
 
