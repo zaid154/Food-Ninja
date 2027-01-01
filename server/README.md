@@ -18,7 +18,6 @@ server/
 │   └── controllerHelpers.js           # Shared ID, ObjectId, owner-filter & error helpers
 ├── data/                              # 20 category dish modules (300 dishes), categories200, seedUsers, seedOrders, seedReviews
 ├── seedData.js                        # Database seeder (300 dishes, 20 categories, 49 users, 153 orders, 360 reviews; npm run seed)
-├── oldSeedData.js                     # Legacy seed backup
 ├── server.js                          # Express app, middleware & route mounts
 └── package.json
 ```
@@ -66,6 +65,7 @@ Start with `npm run dev` or `npm start`. Seed sample data with `npm run seed`.
 | `PUT` | `/api/orders/:id/status` | Auth / Admin | Cancel own `Placed` order or update status (Admin) |
 | `POST` | `/api/users/register`, `/api/users/login`, `/api/users/logout` | Public | Auth lifecycle |
 | `GET` | `/api/users/me` | Auth | Current user profile |
+| `PUT` | `/api/users/me/address` | Auth | Save & update delivery address in user profile |
 | `GET`, `PUT` | `/api/users/cart` | Auth | Read or save signed-in user's cart |
 | `GET`, `PATCH` | `/api/users`, `/api/users/:id/block` | Admin | List users or block/unblock customer |
 | `GET` / `POST`, `PUT`, `DELETE` | `/api/categories*` | Public / Admin | List or manage categories |

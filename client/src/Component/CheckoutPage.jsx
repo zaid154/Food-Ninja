@@ -44,7 +44,6 @@ const CheckoutPage = () => {
     const [payment, setPayment] = useState("Online Payment");
     const hasSavedAddr = Boolean(lastAddr?.house && lastAddr?.street && lastAddr?.city);
     const [isEditingAddress, setIsEditingAddress] = useState(!hasSavedAddr);
-    const [isChangingPayment, setIsChangingPayment] = useState(false);
     const [savingAddress, setSavingAddress] = useState(false);
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -157,7 +156,7 @@ const CheckoutPage = () => {
         isEditingAddress, setIsEditingAddress, savedAddresses,
         onSaveAddress: handleSaveAddress, savingAddress,
     };
-    const paymentState = { payment, setPayment, isChangingPayment, setIsChangingPayment };
+    const paymentState = { payment, setPayment };
 
     const placeOrder = async (e) => {
         e.preventDefault();

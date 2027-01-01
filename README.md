@@ -76,10 +76,8 @@ Food Ninja/
 │   │   ├── categories200.js            # 20 category definitions & themes
 │   │   ├── seedUsers.js                # 1 admin + 48 customer profiles
 │   │   ├── seedOrders.js               # 153 realistic orders across statuses
-│   │   ├── seedReviews.js              # 360 verified-delivery reviews
-│   │   └── seedOrdersAndReviews.js     # Order-review sync helpers
+│   │   └── seedReviews.js              # 360 verified-delivery reviews
 │   ├── seedData.js                     # Database seeder (300 dishes, 20 categories, 49 users, 153 orders, 360 reviews; npm run seed)
-│   ├── oldSeedData.js                  # Legacy seed backup
 │   └── server.js                       # Express 5 entry point & route mounts
 ├── client/
 │   ├── src/
