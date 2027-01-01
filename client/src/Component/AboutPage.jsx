@@ -7,7 +7,7 @@ import { useStoreSettings } from "./SharedUI";
 const GITHUB_CACHE_KEY = "fn_founder_github_profile";
 
 const METRICS = [
-  { val: "120+", label: "Signature Dishes", kind: "count", target: 120, suffix: "+" },
+  { val: "300+", label: "Signature Dishes", kind: "count", target: 300, suffix: "+" },
   { val: "100%", label: "Cooked Fresh", kind: "count", target: 100, suffix: "%" },
   { val: "25–30m", label: "Express Delivery", kind: "range", start: 25, end: 30, suffix: "m" },
   { val: "Delhi NCR", label: "Central Kitchen Hub", kind: "text" },
@@ -154,10 +154,10 @@ const AboutPage = () => {
   const brandName = settings.restaurantName || "Food Ninja";
 
   return (
-    <div className="bg-white pb-14 pt-6 sm:pt-8 text-slate-800">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-12">
+    <div className="bg-white pb-10 pt-2 sm:pt-3 text-slate-800">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-10">
         {/* Clean Editorial Split Hero */}
-        <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 px-4 py-6 sm:px-10 sm:py-11">
+        <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 px-4 py-5 sm:px-8 sm:py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <m.div
               initial={{ opacity: 0, y: 16 }}

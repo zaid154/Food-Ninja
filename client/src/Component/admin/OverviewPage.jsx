@@ -52,6 +52,7 @@ const AdminOverviewPage = (props) => {
   const foods = props.foods || context.foods || [];
   const categories = props.categories || context.categories || [];
   const inquiries = props.inquiries || context.inquiries || [];
+  const isLoading = Boolean(props.loading ?? context.loading);
   const navigate = useNavigate();
 
   const [search, setSearch] = useState("");
@@ -146,16 +147,25 @@ const AdminOverviewPage = (props) => {
                 {c.icon}
               </span>
             </div>
-            <p className="text-2xl font-black text-slate-900 mt-2">{c.val}</p>
-            <p className="text-xs text-slate-400 mt-1 flex items-center justify-between">
-              <span>{c.sub}</span>
-              <span className="text-red-600 font-semibold opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">
-                <span>Manage</span>
-                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </span>
-            </p>
+            {isLoading ? (
+              <div className="mt-2.5 space-y-2" aria-hidden="true">
+                <div className="h-7 w-20 rounded-lg skeleton" />
+                <div className="h-3.5 w-24 rounded skeleton" />
+              </div>
+            ) : (
+              <>
+                <p className="text-2xl font-black text-slate-900 mt-2">{c.val}</p>
+                <p className="text-xs text-slate-400 mt-1 flex items-center justify-between">
+                  <span>{c.sub}</span>
+                  <span className="text-red-600 font-semibold opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5">
+                    <span>Manage</span>
+                    <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </p>
+              </>
+            )}
           </div>
         ))}
       </div>

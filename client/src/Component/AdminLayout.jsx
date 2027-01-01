@@ -313,15 +313,19 @@ const AdminLayout = () => {
         {link.icon}
         <span>{link.label}</span>
         {link.badge !== null && (
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold transition ${
+          loading ? (
+            <span className="h-4 w-5 rounded-full skeleton inline-block" aria-hidden="true" />
+          ) : (
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold transition ${
  location.pathname === link.to || (link.to !== "/admin" && location.pathname.startsWith(link.to))
  ? "bg-white text-red-800"
  : "bg-red-100 text-red-800"
  }`}
-          >
-            {link.badge}
-          </span>
+            >
+              {link.badge}
+            </span>
+          )
         )}
       </NavLink>
     ));
@@ -434,20 +438,40 @@ const AdminLayout = () => {
           </div>
         )}
 
-        <Outlet
-          context={{
-            orders,
-            foods,
-            setFoods,
-            categories,
-            inquiries,
-            loading,
-            fetchData,
-            showToast,
-            updateOrderStatus,
-            deleteInquiry,
-          }}
-        />
+        {loading && ["/admin/orders", "/admin/foods", "/admin/categories", "/admin/inquiries", "/admin/customers"].some((p) => location.pathname === p) ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5" aria-busy="true" aria-label="Loading admin data">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div className="space-y-2">
+                <div className="h-6 w-36 rounded-lg skeleton" />
+                <div className="h-3.5 w-56 rounded skeleton" />
+              </div>
+              <div className="flex gap-2">
+                <div className="h-9 w-28 rounded-lg skeleton" />
+                <div className="h-9 w-28 rounded-lg skeleton" />
+              </div>
+            </div>
+            <div className="space-y-3">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-12 w-full rounded-xl skeleton" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <Outlet
+            context={{
+              orders,
+              foods,
+              setFoods,
+              categories,
+              inquiries,
+              loading,
+              fetchData,
+              showToast,
+              updateOrderStatus,
+              deleteInquiry,
+            }}
+          />
+        )}
       </main>
     </div>
   );

@@ -7,6 +7,7 @@ const { EMAIL_REGEX, sendServerError, validateObjectId } = require("../utils/con
 const toUserDto = (u) => ({
   id: u._id, _id: u._id, name: u.name, email: u.email, role: u.role,
   isBlocked: Boolean(u.isBlocked), phone: u.phone || "", address: u.address || "",
+  savedAddresses: Array.isArray(u.savedAddresses) ? u.savedAddresses : [],
 });
 
 const signToken = (u) => jwt.sign({ id: String(u._id), role: u.role }, getJwtSecret(), { algorithm: "HS256", expiresIn: "7d" });
@@ -94,4 +95,52 @@ const updateUserBlockStatus = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getMe, logout, getUsers, updateUserBlockStatus };
+const updateMyAddress = async (req, res) => {
+  try {
+    const { name, phone, house, street, landmark, city, pincode } = req.body || {};
+    const cleanName = typeof name === "string" ? name.trim() : "";
+    const cleanPhone = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
+    const cleanHouse = typeof house === "string" ? house.trim() : "";
+    const cleanStreet = typeof street === "string" ? street.trim() : "";
+    const cleanLandmark = typeof landmark === "string" ? landmark.trim() : "";
+    const cleanCity = typeof city === "string" ? city.trim() : "";
+    const cleanPincode = typeof pincode === "string" ? pincode.trim() : "";
+
+    if (cleanName.length < 3) return res.status(400).json({ message: "Please enter a valid full name (minimum 3 letters)." });
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) return res.status(400).json({ message: "Please enter a valid 10-digit mobile number." });
+    if (cleanHouse.length < 2) return res.status(400).json({ message: "Please enter Flat / House / Building details." });
+    if (cleanStreet.length < 4) return res.status(400).json({ message: "Please enter Street / Area / Locality." });
+    if (cleanCity.length < 3) return res.status(400).json({ message: "Please enter a valid City name." });
+    if (!/^[1-9][0-9]{5}$/.test(cleanPincode)) return res.status(400).json({ message: "Please enter a valid 6-digit PIN code." });
+
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found." });
+
+    const formattedAddress = `${cleanHouse}, ${cleanStreet}${cleanLandmark ? `, Near ${cleanLandmark}` : ""}, ${cleanCity} - ${cleanPincode}`;
+    const newEntry = {
+      name: cleanName,
+      phone: cleanPhone,
+      house: cleanHouse,
+      street: cleanStreet,
+      landmark: cleanLandmark,
+      city: cleanCity,
+      pincode: cleanPincode,
+      label: `${cleanHouse}, ${cleanStreet}, ${cleanCity}`,
+    };
+
+    const existing = Array.isArray(user.savedAddresses) ? user.savedAddresses : [];
+    const filtered = existing.filter(
+      (addr) => !(addr.house === newEntry.house && addr.street === newEntry.street && addr.pincode === newEntry.pincode)
+    );
+    user.savedAddresses = [...filtered, newEntry].slice(-5);
+    user.address = formattedAddress;
+    if (!user.phone) user.phone = cleanPhone;
+
+    await user.save();
+    return res.json({ success: true, message: "Address saved to your account.", user: toUserDto(user) });
+  } catch (err) {
+    return sendServerError(res, "Failed to save address", err);
+  }
+};
+
+module.exports = { register, login, getMe, logout, getUsers, updateUserBlockStatus, updateMyAddress };

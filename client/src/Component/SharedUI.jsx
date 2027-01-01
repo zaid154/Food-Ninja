@@ -110,14 +110,15 @@ export const DishCardSkeletonGrid = ({
 }) => (
   <div className={gridClass}>
     {Array.from({ length: count }).map((_, i) => (
-      <div key={i} className="rounded-2xl border border-slate-100 bg-white overflow-hidden">
-        <div className="aspect-[16/10] w-full skeleton" />
+      <div key={i} className="rounded-2xl border border-slate-100 bg-white overflow-hidden shadow-2xs">
+        <div className="aspect-[4/3] w-full skeleton" />
         <div className="p-4 space-y-2.5">
-          <div className="h-4 w-3/4 rounded skeleton" />
+          <div className="h-3 w-1/3 rounded skeleton" />
+          <div className="h-4 w-4/5 rounded skeleton" />
           <div className="h-3 w-5/6 rounded skeleton" />
           <div className="flex items-center justify-between pt-2.5 border-t border-slate-100">
             <div className="h-5 w-14 rounded skeleton" />
-            <div className="h-8 w-24 rounded-lg skeleton" />
+            <div className="h-8 w-24 rounded-xl skeleton" />
           </div>
         </div>
       </div>

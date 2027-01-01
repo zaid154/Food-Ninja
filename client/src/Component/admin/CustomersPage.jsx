@@ -89,7 +89,7 @@ const AdminCustomersPage = (props) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-sm font-bold text-slate-900">
-            Registered Customers & Accounts ({filteredUsers.length})
+            Registered Customers &amp; Accounts {!loading && `(${filteredUsers.length})`}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             View registered user profiles, contact information, and account types
@@ -110,24 +110,38 @@ const AdminCustomersPage = (props) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 text-xs">
-        <span className="rounded-lg bg-slate-100 border border-slate-200 px-3 py-1 font-semibold text-slate-700">
-          Total Users: <strong className="text-slate-900">{users.length}</strong>
-        </span>
-        <span className="rounded-lg bg-red-50 border border-red-200 px-3 py-1 font-semibold text-red-800">
-          Customers: <strong className="text-red-950">{users.filter((u) => u.role !== "admin").length}</strong>
-        </span>
-        <span className="rounded-lg bg-slate-900 px-3 py-1 font-semibold text-white">
-          Store Admins: <strong>{users.filter((u) => u.role === "admin").length}</strong>
-        </span>
-        <span className="rounded-lg bg-rose-50 border border-rose-200/80 px-3 py-1 font-semibold text-rose-800">
-          Blocked: <strong className="text-rose-950">{users.filter((u) => u.isBlocked).length}</strong>
-        </span>
-      </div>
-
       {loading ? (
-        <div className="py-12 text-center text-xs text-slate-400">Loading customers...</div>
-      ) : filteredUsers.length === 0 ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3" aria-hidden="true">
+            <div className="h-7 w-24 rounded-lg skeleton" />
+            <div className="h-7 w-24 rounded-lg skeleton" />
+            <div className="h-7 w-28 rounded-lg skeleton" />
+            <div className="h-7 w-20 rounded-lg skeleton" />
+          </div>
+          <div className="space-y-3" aria-busy="true" aria-label="Loading customers">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="h-11 w-full rounded-xl skeleton" />
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+            <span className="rounded-lg bg-slate-100 border border-slate-200 px-3 py-1 font-semibold text-slate-700">
+              Total Users: <strong className="text-slate-900">{users.length}</strong>
+            </span>
+            <span className="rounded-lg bg-red-50 border border-red-200 px-3 py-1 font-semibold text-red-800">
+              Customers: <strong className="text-red-950">{users.filter((u) => u.role !== "admin").length}</strong>
+            </span>
+            <span className="rounded-lg bg-slate-900 px-3 py-1 font-semibold text-white">
+              Store Admins: <strong>{users.filter((u) => u.role === "admin").length}</strong>
+            </span>
+            <span className="rounded-lg bg-rose-50 border border-rose-200/80 px-3 py-1 font-semibold text-rose-800">
+              Blocked: <strong className="text-rose-950">{users.filter((u) => u.isBlocked).length}</strong>
+            </span>
+          </div>
+
+          {filteredUsers.length === 0 ? (
         <div className="py-12 text-center text-xs text-slate-400">
           No registered customer accounts found.
         </div>
@@ -250,6 +264,8 @@ const AdminCustomersPage = (props) => {
             </button>
           </div>
         </div>
+          )}
+        </>
       )}
     </div>
   );

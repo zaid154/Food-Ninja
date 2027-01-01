@@ -17,6 +17,14 @@ export const API_BASE_URL = rawApi.endsWith("/api") ? rawApi : `${rawApi.replace
 export const getDishFallbackImage = (w = 300) =>
   `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=${w}&auto=format&fit=crop&q=80`;
 
+export const optimizeImageUrl = (url, width = 450) => {
+  if (typeof url !== "string" || !url) return url || "";
+  if (url.includes("images.unsplash.com") || url.includes("images.pexels.com")) {
+    return url.replace(/([?&])w=\d+/i, `$1w=${width}`);
+  }
+  return url;
+};
+
 export const DEFAULT_DISH_IMAGE = getDishFallbackImage(300);
 
 export const DEFAULT_STORE_SETTINGS = {

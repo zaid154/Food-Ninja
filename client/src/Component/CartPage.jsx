@@ -317,7 +317,6 @@ const CartPage = () => {
 
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Bill Details</h2>
-                <span className="text-[10px] font-bold text-slate-400">{summaryLabel}</span>
               </div>
 
               <div className="space-y-2.5 text-xs text-slate-600">
@@ -337,16 +336,9 @@ const CartPage = () => {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1">
-                    <span>Delivery Fee</span>
-                    {isFreeDelivery && (
-                      <span className="rounded bg-red-100 px-1 py-0.2 text-[9px] font-bold text-red-800">
-                        FREE
-                      </span>
-                    )}
-                  </span>
+                  <span>Delivery Fee</span>
                   {isFreeDelivery ? (
-                    <span className="font-bold text-red-700">FREE</span>
+                    <span className="font-bold text-emerald-700">FREE</span>
                   ) : (
                     <span className="font-bold text-slate-900">₹{deliveryFee}</span>
                   )}
@@ -362,10 +354,12 @@ const CartPage = () => {
                   <span className="font-bold text-slate-900">₹{taxes}</span>
                 </div>
 
-                <div className="flex items-center justify-between text-red-700">
-                  <span>Discount</span>
-                  <span className="font-bold">−₹{discountAmount}</span>
-                </div>
+                {discountAmount > 0 && (
+                  <div className="flex items-center justify-between text-emerald-700">
+                    <span>Discount</span>
+                    <span className="font-bold">−₹{discountAmount}</span>
+                  </div>
+                )}
 
                 <div className="border-t border-dashed border-slate-200 pt-3">
                   <div className="flex items-baseline justify-between">

@@ -313,17 +313,15 @@ const DishPage = () => {
     <div className="bg-white pt-3 sm:pt-4 pb-2 sm:pb-4 text-slate-800">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <nav aria-label="Breadcrumb" className="mb-3 sm:mb-4 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
-          <Link to="/" className="hover:text-red-700">Home</Link>
+          <Link to="/" className="hover:text-red-700 transition-colors">Home</Link>
           <span aria-hidden="true" className="text-slate-300">/</span>
-          <Link to="/menu" className="hover:text-red-700">Menu</Link>
+          <Link to="/menu" className="hover:text-red-700 transition-colors">Menu</Link>
           {dish.category && (
             <>
               <span aria-hidden="true" className="text-slate-300">/</span>
-              <Link to={catLink} className="hover:text-red-700">{dish.category}</Link>
+              <Link to={catLink} className="font-semibold text-slate-700 hover:text-red-700 transition-colors">{dish.category}</Link>
             </>
           )}
-          <span aria-hidden="true" className="text-slate-300">/</span>
-          <span className="font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-xs">{dish.name}</span>
         </nav>
 
         <DishHero

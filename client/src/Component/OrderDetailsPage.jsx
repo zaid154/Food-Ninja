@@ -9,6 +9,7 @@ import { getSavedOrderPricing, formatPortionLabel } from "../utils/orderPricing"
 import { useAppDialog } from "./AppDialog";
 import { readArrayStorage } from "../utils/storage";
 import { getOrderStatusMeta } from "./SharedUI";
+import OrderInvoiceModal from "./admin/OrderInvoiceModal";
 
 const TIMELINE_STEPS = [
   { key: "Placed", title: "Placed", desc: "Received by kitchen" },
@@ -73,6 +74,7 @@ const OrderDetailsPage = () => {
   const [loading, setLoading] = useState(!order);
   const [cancelling, setCancelling] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   const isLive = Boolean(order && ACTIVE_STATUSES.has(normalizeStatus(order.status)));
 
@@ -203,13 +205,14 @@ const OrderDetailsPage = () => {
   const isDemo =
     String(order.paymentMethod || "").toLowerCase().includes("demo") ||
     String(order.razorpayPaymentId || "").startsWith("pay_demo_");
-  const paymentStatus =
-    order.paymentStatus || (isOnline || isDelivered ? "Paid" : "Pay on Delivery");
+  const paymentStatus = isDelivered
+    ? "Paid"
+    : order.paymentStatus || (isOnline ? "Paid" : "Pay on Delivery");
 
   return (
     <section className="min-h-[85vh] bg-slate-50 px-4 pb-16 pt-6">
       <div className="mx-auto max-w-5xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={() => navigate("/orders")}
             className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
@@ -219,8 +222,9 @@ const OrderDetailsPage = () => {
           </button>
 
           <button
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+            type="button"
+            onClick={() => setShowInvoiceModal(true)}
+            className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
           >
             <svg className="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path
@@ -424,11 +428,13 @@ const OrderDetailsPage = () => {
                   <>
                     <InfoRow label="Packaging / Handling" value={`₹${pricing.packagingFee}`} />
                     <InfoRow label="GST" value={`₹${pricing.taxes}`} />
-                    <InfoRow
-                      label="Discount"
-                      value={`−₹${pricing.discountAmount}`}
-                      valueClass="font-semibold text-red-700"
-                    />
+                    {pricing.discountAmount > 0 && (
+                      <InfoRow
+                        label="Discount"
+                        value={`−₹${pricing.discountAmount}`}
+                        valueClass="font-semibold text-emerald-700"
+                      />
+                    )}
                   </>
                 ) : (
                   <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[10px] leading-relaxed text-amber-800">
@@ -502,7 +508,7 @@ const OrderDetailsPage = () => {
                 <InfoRow label="Mode" value={order.payment || "Cash on Delivery"} />
                 <InfoRow
                   label="Status"
-                  value={isDemo ? "Paid (Demo/Test)" : order.paymentStatus || (isOnline || isDelivered ? "Paid" : "Pending")}
+                  value={isDemo ? "Paid (Demo/Test)" : paymentStatus}
                 />
                 {isOnline ? (
                   <>
@@ -524,11 +530,15 @@ const OrderDetailsPage = () => {
                       </p>
                     </div>
                   </>
-                ) : (
+                ) : isDelivered ? (
+                  <p className="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">
+                    Paid ₹{pricing.grandTotal} on delivery
+                  </p>
+                ) : !isCancelled ? (
                   <p className="rounded-lg bg-amber-50 px-3 py-2 font-semibold text-amber-900">
                     Collect ₹{pricing.grandTotal} on delivery
                   </p>
-                )}
+                ) : null}
               </div>
             </div>
 
@@ -555,6 +565,14 @@ const OrderDetailsPage = () => {
           </div>
         </div>
       </div>
+      {showInvoiceModal && (
+        <OrderInvoiceModal
+          order={order}
+          initialMode="bill"
+          customerOnly
+          onClose={() => setShowInvoiceModal(false)}
+        />
+      )}
     </section>
   );
 };

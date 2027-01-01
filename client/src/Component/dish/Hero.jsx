@@ -24,7 +24,6 @@ const DishHero = ({
 }) => {
   const [heartBurst, setHeartBurst] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [isPortraitImg, setIsPortraitImg] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const burstTimerRef = useRef(null);
 
@@ -35,12 +34,7 @@ const DishHero = ({
 
   useEffect(() => {
     setSelectedImageIdx(0);
-    setIsPortraitImg(false);
   }, [product?.id]);
-
-  useEffect(() => {
-    setIsPortraitImg(false);
-  }, [activeDishImg]);
 
   useEffect(() => {
     if (!lightboxOpen) return undefined;
@@ -70,28 +64,16 @@ const DishHero = ({
       transition={{ duration: 0.42, ease: FN_EASE }}
       className="lg:col-span-6 w-full lg:sticky lg:top-24 space-y-3"
     >
-      <div className="relative w-full h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-md group hover:shadow-xl hover:border-slate-300 transition-all duration-300">
-        {(product.imageFit === "contain" || isPortraitImg) && (
-          <img
-            src={activeDishImg}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-65 saturate-125"
-          />
-        )}
+      <div className="relative w-full h-[260px] sm:h-[340px] lg:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-md group hover:shadow-xl hover:border-slate-300 transition-all duration-300">
         <img
           src={activeDishImg}
           alt={product.name}
           onClick={() => setLightboxOpen(true)}
-          onLoad={(e) => {
-            const { naturalWidth, naturalHeight } = e.currentTarget;
-            setIsPortraitImg(naturalHeight > naturalWidth);
-          }}
           className={`relative z-0 h-full w-full cursor-zoom-in ${
- product.imageFit === "contain" || isPortraitImg
- ? "object-contain p-2.5 drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)]"
- : "object-cover object-center"
- } transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100`}
+            product.imageFit === "contain"
+              ? "object-contain p-3 bg-white"
+              : "object-cover object-center"
+          } transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100`}
         />
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent"

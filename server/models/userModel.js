@@ -10,6 +10,18 @@ const userSchema = new mongoose.Schema(
     isBlocked: { type: Boolean, default: false },
     phone: { type: String, default: "" },
     address: { type: String, default: "" },
+    savedAddresses: [
+      {
+        name: { type: String, default: "" },
+        phone: { type: String, default: "" },
+        house: { type: String, default: "" },
+        street: { type: String, default: "" },
+        landmark: { type: String, default: "" },
+        city: { type: String, default: "" },
+        pincode: { type: String, default: "" },
+        label: { type: String, default: "" },
+      },
+    ],
   },
   { timestamps: true }
 );

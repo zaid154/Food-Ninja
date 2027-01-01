@@ -26,7 +26,7 @@ const printHtml = (html) => {
   }, 250);
 };
 
-const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
+const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly = false }) => {
   const [settings, setSettings] = useState({
     restaurantName: DEFAULT_STORE_SETTINGS.restaurantName,
     fssaiNumber: DEFAULT_STORE_SETTINGS.fssaiNumber,
@@ -34,9 +34,9 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
     storeAddress: DEFAULT_STORE_SETTINGS.storeAddress,
     storePhone: DEFAULT_STORE_SETTINGS.storePhone,
   });
-  const [printMode, setPrintMode] = useState(initialMode);
+  const [printMode, setPrintMode] = useState(customerOnly ? "bill" : initialMode);
 
-  useEffect(() => setPrintMode(initialMode), [initialMode, order?.id]);
+  useEffect(() => setPrintMode(customerOnly ? "bill" : initialMode), [initialMode, customerOnly, order?.id]);
 
   useEffect(() => {
     fetchStoreSettings().then((s) => {
@@ -201,13 +201,15 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot" }) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 border-b border-slate-200 bg-slate-50 p-2 text-[10px] font-bold">
-          {[["kot", "KOT · Kitchen"], ["bill", "Bill · Customer"]].map(([mode, label]) => (
-            <button key={mode} type="button" onClick={() => setPrintMode(mode)} aria-pressed={printMode === mode} className={`rounded-lg px-2 py-2 transition ${printMode === mode ? "bg-white text-red-800 shadow-sm" : "text-slate-500 hover:bg-white"}`}>
-              {label}
-            </button>
-          ))}
-        </div>
+        {!customerOnly && (
+          <div className="grid grid-cols-2 gap-1 border-b border-slate-200 bg-slate-50 p-2 text-[10px] font-bold">
+            {[["kot", "KOT · Kitchen"], ["bill", "Bill · Customer"]].map(([mode, label]) => (
+              <button key={mode} type="button" onClick={() => setPrintMode(mode)} aria-pressed={printMode === mode} className={`rounded-lg px-2 py-2 transition ${printMode === mode ? "bg-white text-red-800 shadow-sm" : "text-slate-500 hover:bg-white"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div id="printable-thermal-slip" className="min-h-0 flex-1 overflow-y-auto bg-white p-3 font-mono text-slate-800 text-[11px] leading-tight">
           <div className="text-center pb-2 border-b border-dashed border-slate-300">

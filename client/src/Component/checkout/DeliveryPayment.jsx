@@ -1,11 +1,11 @@
 import { getClosedStoreNotice } from "../../utils/storeNotices";
 
-const FIELD_LABEL_CLASS = "text-[10px] font-bold uppercase text-slate-600";
-const FIELD_INPUT_CLASS = "mt-0.5 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-red-500";
-const EDIT_ACTION_CLASS = "text-[11px] font-semibold text-red-600 hover:text-red-700 flex items-center gap-1 transition cursor-pointer";
-const CHECKOUT_CARD_CLASS = "rounded-xl border border-slate-200 bg-white p-3";
+const FIELD_LABEL_CLASS = "block text-[11px] font-semibold text-slate-600 mb-1";
+const FIELD_INPUT_CLASS = "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-red-500/10";
+const EDIT_ACTION_CLASS = "text-xs font-semibold text-[#E23744] hover:text-red-700 flex items-center gap-1 transition cursor-pointer";
+const CHECKOUT_SECTION_CLASS = "pb-4 mb-4 border-b border-slate-100";
 
-const AddressField = ({ label, value, onChange, type = "text", maxLength, inputMode, mono = false, required = true }) => (
+const AddressField = ({ label, value, onChange, placeholder = "", type = "text", maxLength, inputMode, mono = false, required = true }) => (
     <label className="block">
         <span className={FIELD_LABEL_CLASS}>{label}</span>
         <input
@@ -13,23 +13,12 @@ const AddressField = ({ label, value, onChange, type = "text", maxLength, inputM
             required={required}
             maxLength={maxLength}
             inputMode={inputMode}
+            placeholder={placeholder}
             value={value}
             onChange={onChange}
-            className={`${FIELD_INPUT_CLASS}${mono ? " font-mono" : ""}`}
+            className={`${FIELD_INPUT_CLASS}${mono ? " font-mono tracking-wide" : ""}`}
         />
     </label>
-);
-
-const PaymentMarks = () => (
-    <div className="flex items-center gap-1 shrink-0" aria-label="UPI, Visa, Mastercard and RuPay">
-        <span className="font-bold text-[9px] text-slate-800 bg-white border border-slate-200 rounded px-1.5 py-0.5 font-mono">UPI</span>
-        <span className="font-extrabold text-[9px] text-blue-700 bg-white border border-slate-200 rounded px-1.5 py-0.5 italic">VISA</span>
-        <span className="flex items-center rounded border border-slate-200 bg-white px-1 py-0.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-red-500" />
-            <span className="-ml-0.5 h-2 w-2 rounded-full bg-amber-500 opacity-90" />
-        </span>
-        <span className="font-bold text-[9px] text-red-800 bg-white border border-slate-200 rounded px-1.5 py-0.5">RuPay</span>
-    </div>
 );
 
 const PaymentOption = ({ method, selected, description, badge, onSelect }) => (
@@ -37,18 +26,22 @@ const PaymentOption = ({ method, selected, description, badge, onSelect }) => (
         type="button"
         onClick={onSelect}
         aria-pressed={selected}
-        className={`w-full p-2.5 rounded-xl border flex items-center justify-between gap-2 text-left transition cursor-pointer ${selected ? "border-red-500 bg-red-50/40" : "border-slate-200 bg-white hover:bg-slate-50"}`}
+        className={`w-full p-3 rounded-xl border flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${selected ? "border-[#E23744] bg-red-50/40 ring-1 ring-[#E23744]/20" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"}`}
     >
-        <span className="flex items-center gap-2 min-w-0">
-            <span className={`flex h-4 w-4 items-center justify-center rounded-full border shrink-0 ${selected ? "border-red-600" : "border-slate-300"}`}>
-                {selected && <span className="h-1.5 w-1.5 rounded-full bg-red-600" />}
+        <span className="flex items-center gap-2.5 min-w-0">
+            <span className={`flex h-4 w-4 items-center justify-center rounded-full border shrink-0 ${selected ? "border-[#E23744]" : "border-slate-300"}`}>
+                {selected && <span className="h-2 w-2 rounded-full bg-[#E23744]" />}
             </span>
             <span className="min-w-0">
                 <span className="block font-bold text-xs text-slate-900">{method}</span>
-                <span className="block text-[10px] text-slate-400">{description}</span>
+                <span className="block text-[11px] text-slate-500">{description}</span>
             </span>
         </span>
-        {badge ? <span className="text-[10px] font-bold text-slate-500 bg-slate-100 rounded px-2 py-0.5">{badge}</span> : <PaymentMarks />}
+        {badge && (
+            <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${selected ? "bg-red-100 text-[#E23744]" : "bg-slate-100 text-slate-600"}`}>
+                {badge}
+            </span>
+        )}
     </button>
 );
 
@@ -57,69 +50,57 @@ const CheckoutDeliveryPayment = ({ settings, error, addressState, paymentState }
         name, setName, phone, setPhone, house, setHouse, street, setStreet,
         landmark, setLandmark, city, setCity, pincode, setPincode,
         isEditingAddress, setIsEditingAddress, savedAddresses,
+        onSaveAddress, savingAddress,
     } = addressState;
-    const { payment, setPayment, isChangingPayment, setIsChangingPayment } = paymentState;
+    const { payment, setPayment } = paymentState;
     const isClosed = settings.restaurantOpen === false || settings.isEffectiveOpen === false;
 
     return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 lg:order-2">
-            <header className="mb-3.5 flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs lg:order-1">
+            <header className="mb-4 flex items-center gap-3 border-b border-slate-100 pb-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#E23744]">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                 </span>
                 <span>
-                    <h1 className="text-sm sm:text-base font-bold leading-tight text-slate-900">Delivery &amp; Payment</h1>
-                    <span className="text-[11px] text-slate-400">Where &amp; how to deliver</span>
+                    <h2 className="text-sm sm:text-base font-bold leading-tight text-slate-900">Delivery &amp; Payment</h2>
+                    <span className="text-xs text-slate-400">Add your address and choose how to pay</span>
                 </span>
             </header>
 
             {isClosed && (
-                <div className="mb-3 flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950">
+                <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950">
                     <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-rose-600" />
                     <span>
-                        <strong className="block text-rose-900">Restaurant Currently Closed for Orders</strong>
+                        <strong className="block text-rose-900">Kitchen Currently Closed for Orders</strong>
                         <span className="text-[11px] text-rose-800">{getClosedStoreNotice(settings)}</span>
                     </span>
                 </div>
             )}
 
-            <section className={`${CHECKOUT_CARD_CLASS} mb-3`}>
+            <section className={CHECKOUT_SECTION_CLASS}>
                 <div className="flex items-center justify-between pb-2">
-                    <h2 className="text-xs font-bold text-slate-800">Delivery Address</h2>
+                    <div className="flex items-center gap-2">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-50 text-[11px] font-extrabold text-[#E23744]">1</span>
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900">Delivery Address</h3>
+                    </div>
                     <button type="button" onClick={() => setIsEditingAddress(!isEditingAddress)} className={EDIT_ACTION_CLASS}>
-                        <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                        <span>{isEditingAddress ? "Close" : "Change address"}</span>
+                        <span>{isEditingAddress ? "Close" : "Change"}</span>
                     </button>
                 </div>
 
                 {!isEditingAddress ? (
-                    <div className="flex items-start justify-between gap-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                        <div className="flex min-w-0 items-start gap-2.5">
-                            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" />
-                                </svg>
-                            </span>
-                            <span className="min-w-0">
-                                <span className="flex items-center gap-2">
-                                    <strong className="truncate text-xs text-slate-900">{name}</strong>
-                                    <span className="shrink-0 text-[11px] font-medium text-slate-500">+91 {phone}</span>
-                                </span>
-                                <span className="mt-0.5 block break-words text-[11px] leading-snug text-slate-600">
-                                    {house}, {street}{landmark ? `, Near ${landmark}` : ""}{city ? `, ${city}` : ""}
-                                </span>
-                                <span className="mt-0.5 block font-mono text-[10px] text-slate-400">PIN: {pincode}</span>
-                            </span>
+                    <div className="pl-7 text-xs text-slate-600">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <strong className="text-slate-900">{name}</strong>
+                            <span className="text-slate-400">•</span>
+                            <span className="font-medium text-slate-600">+91 {phone}</span>
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
-                            <svg className="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                            Saved
-                        </span>
+                        <p className="mt-0.5 break-words leading-relaxed text-slate-500">
+                            {house}, {street}{landmark ? `, Near ${landmark}` : ""}{city ? `, ${city}` : ""} — <span className="font-mono text-[11px] text-slate-500">{pincode}</span>
+                        </p>
                     </div>
                 ) : (
                     <div className="mt-2.5 space-y-2.5 border-t border-slate-100 pt-2.5">
@@ -146,55 +127,53 @@ const CheckoutDeliveryPayment = ({ settings, error, addressState, paymentState }
                             </div>
                         )}
 
-                        <div className="grid gap-2 sm:grid-cols-2">
-                            <AddressField label="Full Name *" value={name} onChange={(event) => setName(event.target.value)} />
-                            <AddressField label="Phone *" type="tel" maxLength={10} inputMode="numeric" value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, ""))} />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <AddressField label="Full Name *" placeholder="Full name" value={name} onChange={(event) => setName(event.target.value)} />
+                            <AddressField label="Phone *" placeholder="10-digit mobile number" type="tel" maxLength={10} inputMode="numeric" value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, ""))} />
                         </div>
-                        <AddressField label="Flat / House / Building *" value={house} onChange={(event) => setHouse(event.target.value)} />
-                        <AddressField label="Street / Area *" value={street} onChange={(event) => setStreet(event.target.value)} />
-                        <AddressField label="Landmark (optional)" required={false} value={landmark} onChange={(event) => setLandmark(event.target.value)} />
-                        <div className="grid gap-2 sm:grid-cols-2">
-                            <AddressField label="City *" value={city} onChange={(event) => setCity(event.target.value)} />
-                            <AddressField label="PIN Code *" maxLength={6} inputMode="numeric" mono value={pincode} onChange={(event) => setPincode(event.target.value.replace(/\D/g, ""))} />
+                        <AddressField label="Flat / House / Building *" placeholder="House / Flat No., Building" value={house} onChange={(event) => setHouse(event.target.value)} />
+                        <AddressField label="Street / Area *" placeholder="Street, Sector, or Locality" value={street} onChange={(event) => setStreet(event.target.value)} />
+                        <AddressField label="Landmark (optional)" placeholder="Nearby landmark" required={false} value={landmark} onChange={(event) => setLandmark(event.target.value)} />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <AddressField label="City *" placeholder="City" value={city} onChange={(event) => setCity(event.target.value)} />
+                            <AddressField label="PIN Code *" placeholder="6-digit PIN" maxLength={6} inputMode="numeric" mono value={pincode} onChange={(event) => setPincode(event.target.value.replace(/\D/g, ""))} />
                         </div>
-                        <button type="button" onClick={() => setIsEditingAddress(false)} className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-red-700">
-                            Save Address
-                        </button>
+                        <div className="pt-1">
+                            <button
+                                type="button"
+                                disabled={savingAddress}
+                                onClick={onSaveAddress}
+                                className="cursor-pointer rounded-xl bg-[#E23744] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {savingAddress ? "Saving..." : "Save Address"}
+                            </button>
+                        </div>
                     </div>
                 )}
             </section>
 
-            <section className={CHECKOUT_CARD_CLASS}>
-                <div className="flex items-center justify-between pb-2">
-                    <h2 className="text-xs font-bold text-slate-800">Payment Method</h2>
-                    <button type="button" onClick={() => setIsChangingPayment(!isChangingPayment)} className={EDIT_ACTION_CLASS}>
-                        <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                        <span>{isChangingPayment ? "Close" : "Change"}</span>
-                    </button>
+            <section>
+                <div className="flex items-center gap-2 pb-3">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-50 text-[11px] font-extrabold text-[#E23744]">2</span>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">Payment Method</h3>
                 </div>
 
-                {!isChangingPayment ? (
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                        <span className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-red-600"><span className="h-1.5 w-1.5 rounded-full bg-red-600" /></span>
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600">
-                                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>
-                            </span>
-                            <span className="min-w-0">
-                                <strong className="block truncate text-xs text-slate-900">{payment}</strong>
-                                <span className="block truncate text-[10px] text-slate-400">{payment === "Online Payment" ? "UPI, Card, Net Banking" : "Pay cash / UPI on arrival"}</span>
-                            </span>
-                        </span>
-                        {payment === "Online Payment" && <PaymentMarks />}
-                    </div>
-                ) : (
-                    <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5">
-                        <PaymentOption method="Online Payment" description="UPI, Credit/Debit Card, Net Banking" selected={payment === "Online Payment"} onSelect={() => { setPayment("Online Payment"); setIsChangingPayment(false); }} />
-                        <PaymentOption method="Cash on Delivery" description="Pay cash or scan UPI QR upon arrival" badge="COD" selected={payment === "Cash on Delivery"} onSelect={() => { setPayment("Cash on Delivery"); setIsChangingPayment(false); }} />
-                    </div>
-                )}
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                    <PaymentOption
+                        method="Online Payment"
+                        description="UPI, Cards, Net Banking"
+                        badge="UPI / Card"
+                        selected={payment === "Online Payment"}
+                        onSelect={() => setPayment("Online Payment")}
+                    />
+                    <PaymentOption
+                        method="Cash on Delivery"
+                        description="Pay cash or UPI on arrival"
+                        badge="COD"
+                        selected={payment === "Cash on Delivery"}
+                        onSelect={() => setPayment("Cash on Delivery")}
+                    />
+                </div>
             </section>
 
             {error && (

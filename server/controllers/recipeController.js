@@ -155,7 +155,11 @@ const getRecipes = async (req, res) => {
     const skip = (page - 1) * limit;
 
     if (useRelevanceSort) {
-      const matched = await Recipe.find(filter).sort(sortOrder).limit(500).lean();
+      const matched = await Recipe.find(filter)
+        .select("-instructions -ingredients -keyFeatures")
+        .sort(sortOrder)
+        .limit(500)
+        .lean();
       matched.sort((a, b) => scoreSearchMatch(b, search) - scoreSearchMatch(a, search) || (b.id || 0) - (a.id || 0));
       const totalItems = matched.length;
       const recipes = matched.slice(skip, skip + limit);
@@ -169,7 +173,12 @@ const getRecipes = async (req, res) => {
 
     const [totalItems, recipes] = await Promise.all([
       Recipe.countDocuments(filter),
-      Recipe.find(filter).sort(sortOrder).skip(skip).limit(limit).lean(),
+      Recipe.find(filter)
+        .select("-instructions -ingredients -keyFeatures")
+        .sort(sortOrder)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
     ]);
 
     return res.json({

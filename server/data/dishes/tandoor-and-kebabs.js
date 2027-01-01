@@ -162,9 +162,9 @@ const dishes = [
     "cuisine": "Mughlai",
     "price": 385,
     "originalPrice": 450,
-    "image": "https://images.pexels.com/photos/6243673/pexels-photo-6243673.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "image": "https://images.unsplash.com/photo-1529042410759-befb1204b468?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.pexels.com/photos/6243673/pexels-photo-6243673.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1529042410759-befb1204b468?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,
@@ -474,9 +474,9 @@ const dishes = [
     "cuisine": "Mughlai",
     "price": 599,
     "originalPrice": 699,
-    "image": "https://images.pexels.com/photos/30155006/pexels-photo-30155006.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "image": "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80",
     "images": [
-      "https://images.pexels.com/photos/30155006/pexels-photo-30155006.jpeg?auto=compress&cs=tinysrgb&w=800"
+      "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80"
     ],
     "imageFit": "cover",
     "isVeg": false,

@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { optimizeImageUrl } from "../../utils/Constants";
 import { AnimatePresence, FN_SPRING_BOUNCY, m } from "../MotionPrimitives";
 
 const themeProps = (active, rawBg) => {
@@ -151,8 +152,10 @@ const MenuCategoryStrip = ({
               >
                 {cat.img ? (
                   <img
-                    src={cat.img}
+                    src={optimizeImageUrl(cat.img, 180)}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full rounded-full object-cover transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transform-none"
                     onError={(e) => {
                       e.currentTarget.onerror = null;

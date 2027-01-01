@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, removeCart } from "../utils/cartSlice";
 import { addWishlist, removeWishlist } from "../utils/wishlistSlice";
-import { DEFAULT_DISH_IMAGE } from "../utils/Constants";
+import { DEFAULT_DISH_IMAGE, optimizeImageUrl } from "../utils/Constants";
 import { getPortionOptions } from "../utils/orderPricing";
 import { AnimatePresence, FN_EASE, FN_SPRING_BOUNCY, m } from "./MotionPrimitives";
 import { VegBadge, useEscapeKey } from "./SharedUI";
@@ -26,7 +26,17 @@ const DishCard = ({ data }) => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [heartBurst, setHeartBurst] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef(null);
   const burstTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current?.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [image]);
 
   useEffect(() => {
     return () => clearTimeout(burstTimerRef.current);
@@ -126,16 +136,31 @@ const DishCard = ({ data }) => {
           state={{ product: data }}
           className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-t-2xl bg-slate-100"
         >
+          {!imgLoaded && (
+            <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center bg-slate-100" aria-hidden="true">
+              <div className="skeleton h-full w-full" style={{ position: "absolute", inset: 0 }} />
+              <div className="relative z-10 flex flex-col items-center gap-1.5">
+                <span className="h-7 w-7 rounded-full border-2 border-red-200 border-t-[#E23744] animate-spin" />
+                <span className="text-[10px] font-bold tracking-wide text-slate-400">Plating dish...</span>
+              </div>
+            </div>
+          )}
           <img
-            src={image}
+            ref={imgRef}
+            src={optimizeImageUrl(image, 450)}
             alt={name}
+            onLoad={() => setImgLoaded(true)}
+            decoding="async"
             className={`h-full w-full ${
  data.imageFit === "contain" ? "object-contain p-2.5" : "object-cover object-center"
- } transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none`}
+ } transition-all duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none ${
+              imgLoaded ? "opacity-100" : "opacity-0"
+            }`}
             loading="lazy"
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = DEFAULT_DISH_IMAGE;
+              setImgLoaded(true);
             }}
           />
 
@@ -333,8 +358,10 @@ const DishCard = ({ data }) => {
                     aria-label="Add to Cart"
                     className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#E23744] bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[#E23744] shadow-xs hover:bg-[#E23744] hover:text-white active:scale-95 transition-colors cursor-pointer"
                   >
-                    <span>Add</span>
-                    <span className="text-sm leading-none">+</span>
+                    <span className="leading-none">Add</span>
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
                   </m.button>
                 )}
               </AnimatePresence>

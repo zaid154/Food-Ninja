@@ -57,7 +57,7 @@ describe("AboutPage Live Effects & Content Preservation", () => {
     );
 
     expect(screen.getByText(/Crafted on Order, Delivered Fast\./i)).toBeInTheDocument();
-    expect(screen.getByText("120+")).toBeInTheDocument();
+    expect(screen.getByText("300+")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.getByText("25–30m")).toBeInTheDocument();
     expect(screen.getByText("Delhi NCR")).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("AboutPage Live Effects & Content Preservation", () => {
       pending.forEach((cb) => cb(futureTime));
     });
 
-    expect(screen.getByText("120+")).toBeInTheDocument();
+    expect(screen.getByText("300+")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.getByText("25–30m")).toBeInTheDocument();
     expect(screen.getByText("Delhi NCR")).toBeInTheDocument();

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { DEFAULT_DISH_IMAGE } from "../../utils/Constants";
 import { formatPortionLabel } from "../../utils/orderPricing";
@@ -8,6 +8,123 @@ import OrderInvoiceModal from "./OrderInvoiceModal";
 const STATUSES = ["All", "Placed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
 const ORDER_STATUS_OPTIONS = STATUSES.filter((status) => status !== "All").map((status) => ({ value: status, label: status }));
 const DATE_FILTERS = ["Today", "Yesterday", "Older", "All Dates"];
+
+const STATUS_STYLE = {
+  Placed: {
+    pill: "border-slate-200 bg-white text-slate-800 hover:border-slate-300",
+    dot: "bg-slate-400",
+    activeRow: "bg-slate-100/80 text-slate-900",
+  },
+  Preparing: {
+    pill: "border-amber-200 bg-amber-50/80 text-amber-800 hover:border-amber-300",
+    dot: "bg-amber-500",
+    activeRow: "bg-amber-50 text-amber-900",
+  },
+  "Out for Delivery": {
+    pill: "border-blue-200 bg-blue-50/80 text-blue-800 hover:border-blue-300",
+    dot: "bg-blue-500",
+    activeRow: "bg-blue-50 text-blue-900",
+  },
+  Delivered: {
+    pill: "border-emerald-200 bg-emerald-50/80 text-emerald-800 hover:border-emerald-300",
+    dot: "bg-emerald-500",
+    activeRow: "bg-emerald-50 text-emerald-900",
+  },
+  Cancelled: {
+    pill: "border-rose-200 bg-rose-50/80 text-rose-800 hover:border-rose-300",
+    dot: "bg-rose-500",
+    activeRow: "bg-rose-50 text-rose-900",
+  },
+};
+
+const OrderStatusDropdown = ({ orderId, value, onChange, openUpward = false }) => {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  const currentStyle = STATUS_STYLE[value] || STATUS_STYLE.Placed;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handlePointerDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative ml-auto w-full max-w-[144px] text-left">
+      <button
+        type="button"
+        aria-label={`Order ${orderId} status`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold shadow-2xs transition ${currentStyle.pill}`}
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${currentStyle.dot}`} />
+          <span className="truncate">{value}</span>
+        </span>
+        <svg
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          className={`h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        >
+          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+        </svg>
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          aria-label={`Select status for order ${orderId}`}
+          className={`absolute right-0 z-30 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-slate-900/5 ${
+            openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
+          }`}
+        >
+          {ORDER_STATUS_OPTIONS.map((opt) => {
+            const optStyle = STATUS_STYLE[opt.value] || STATUS_STYLE.Placed;
+            const isSelected = opt.value === value;
+            return (
+              <li key={opt.value}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    setOpen(false);
+                    if (opt.value !== value) onChange(opt.value);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition ${
+                    isSelected ? optStyle.activeRow : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${optStyle.dot}`} />
+                    <span>{opt.label}</span>
+                  </span>
+                  {isSelected && (
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
+                    </svg>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 const getOrderDate = (order) => {
   const createdAt = order.createdAt ? new Date(order.createdAt) : null;
@@ -189,7 +306,7 @@ const AdminOrdersPage = (props) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {visibleOrders.map((o) => {
+              {visibleOrders.map((o, rowIdx) => {
                 const unresolvedIssue = (inquiries || []).find(
                   (i) => String(i.orderId) === String(o.id) && !i.isResolved
                 );
@@ -302,28 +419,12 @@ const AdminOrdersPage = (props) => {
                     <p className="text-[10px] text-slate-400">{o.payment}</p>
                   </td>
                   <td className="py-3.5 align-top text-right space-y-1.5">
-                    <select
-                      aria-label={`Order ${o.id} status`}
+                    <OrderStatusDropdown
+                      orderId={o.id}
                       value={o.status}
-                      onChange={(e) => onUpdateStatus(o.id, e.target.value)}
-                      className={`ml-auto block w-full max-w-[140px] rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none transition cursor-pointer ${
- o.status === "Delivered"
- ? "border-red-300 bg-red-50 text-red-800"
- : o.status === "Cancelled"
- ? "border-red-300 bg-red-50 text-red-800"
- : o.status === "Out for Delivery"
- ? "border-blue-300 bg-blue-50 text-blue-800"
- : o.status === "Preparing"
- ? "border-amber-300 bg-amber-50 text-amber-800"
- : "border-slate-300 bg-white text-slate-800"
- }`}
-                    >
-                      {ORDER_STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="bg-white text-slate-800">
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                      openUpward={visibleOrders.length > 2 && rowIdx >= visibleOrders.length - 2}
+                      onChange={(nextStatus) => onUpdateStatus(o.id, nextStatus)}
+                    />
 
                     <div className="flex justify-end">
                       <button
