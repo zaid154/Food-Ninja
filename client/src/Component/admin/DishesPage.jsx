@@ -237,12 +237,12 @@ const AdminDishesPage = (props) => {
                 <table className="w-full text-left text-xs min-w-[750px]">
               <thead className="sticky top-0 bg-white border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] z-10">
                 <tr>
-                  <th className="pb-3 min-w-[220px]">Dish Details</th>
-                  <th className="pb-3 min-w-[110px]">Category</th>
-                  <th className="pb-3 min-w-[120px]">Cuisine</th>
-                  <th className="pb-3 min-w-[90px]">Price</th>
-                  <th className="pb-3 min-w-[100px]">Dietary</th>
-                  <th className="pb-3 min-w-[120px]">Kitchen Stock</th>
+                  <th className="pb-3 pr-5 min-w-[260px]">Dish Details</th>
+                  <th className="pb-3 pr-4 min-w-[130px]">Category</th>
+                  <th className="pb-3 pr-4 min-w-[130px]">Cuisine</th>
+                  <th className="pb-3 pr-4 min-w-[85px]">Price</th>
+                  <th className="pb-3 pr-4 min-w-[100px]">Dietary</th>
+                  <th className="pb-3 pr-4 min-w-[115px]">Kitchen Stock</th>
                   <th className="pb-3 text-right min-w-[120px] pr-2">Actions</th>
                 </tr>
               </thead>
@@ -254,36 +254,38 @@ const AdminDishesPage = (props) => {
 
                   return (
                     <tr key={f.id} className="text-slate-700 hover:bg-slate-50 transition">
-                      <td className="py-3 flex items-center gap-3">
-                        <img
-                          src={f.image}
-                          alt={f.name}
-                          className={`h-11 w-11 rounded-xl ${f.imageFit === "contain" ? "object-contain p-0.5 bg-white" : "object-cover"} border border-slate-200 shrink-0`}
-                          onError={(e) => { e.target.src = DEFAULT_DISH_IMAGE; }}
-                        />
-                        <div className="min-w-0">
-                          <Link to={`/restaurant/${f.id}`} target="_blank" className="font-bold text-slate-900 hover:text-red-600 truncate block text-xs" title="Open preview in new tab">
-                            {f.name}
-                          </Link>
-                          <p className="text-[10px] text-slate-400 mt-0.5">
-                            ID #{f.id} • {f.deliveryTime || "25-30 mins"} • {f.caloriesPerServing ? `${f.caloriesPerServing} kcal` : "Authentic"}
-                          </p>
+                      <td className="py-3 pr-5 max-w-[280px] xl:max-w-[340px]">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img
+                            src={f.image}
+                            alt={f.name}
+                            className={`h-11 w-11 rounded-xl ${f.imageFit === "contain" ? "object-contain p-0.5 bg-white" : "object-cover"} border border-slate-200 shrink-0`}
+                            onError={(e) => { e.target.src = DEFAULT_DISH_IMAGE; }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <Link to={`/restaurant/${f.id}`} target="_blank" className="font-bold text-slate-900 hover:text-red-600 truncate block text-xs" title={f.name}>
+                              {f.name}
+                            </Link>
+                            <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                              ID #{f.id} • {f.deliveryTime || "25-30 mins"} • {f.caloriesPerServing ? `${f.caloriesPerServing} kcal` : "Authentic"}
+                            </p>
+                          </div>
                         </div>
                       </td>
-                      <td className="font-semibold text-slate-900 whitespace-nowrap">{f.category}</td>
-                      <td className="whitespace-nowrap">
+                      <td className="pr-4 font-semibold text-slate-900 whitespace-nowrap">{f.category}</td>
+                      <td className="pr-4 whitespace-nowrap">
                         <span className="rounded-md bg-slate-100 px-2 py-0.5 font-bold text-slate-700 text-[11px] border border-slate-200">
                           {f.cuisine || "Indian"}
                         </span>
                       </td>
-                      <td className="font-black text-slate-900 whitespace-nowrap text-sm">₹{f.price || f.caloriesPerServing}</td>
-                      <td className="whitespace-nowrap">
+                      <td className="pr-4 font-black text-slate-900 whitespace-nowrap text-sm">₹{f.price || f.caloriesPerServing}</td>
+                      <td className="pr-4 whitespace-nowrap">
                         <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap border ${diet.bg}`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${diet.dot}`} />
                           <span>{diet.label}</span>
                         </span>
                       </td>
-                      <td className="whitespace-nowrap">
+                      <td className="pr-4 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => toggleStock(f)}
