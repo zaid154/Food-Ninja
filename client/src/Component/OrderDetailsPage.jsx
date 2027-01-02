@@ -427,7 +427,7 @@ const OrderDetailsPage = () => {
                 {pricing.hasCompleteBreakdown ? (
                   <>
                     <InfoRow label="Packaging / Handling" value={`₹${pricing.packagingFee}`} />
-                    <InfoRow label="GST" value={`₹${pricing.taxes}`} />
+                    <InfoRow label={`GST (${pricing.taxRate}%)`} value={`₹${pricing.taxes}`} />
                     {pricing.discountAmount > 0 && (
                       <InfoRow
                         label="Discount"

@@ -97,10 +97,14 @@ export const getSavedOrderPricing = (order = {}) => {
     ? roundRupees(((subtotal + packagingFee + deliveryFee) * 5) / 100)
     : toNumber(order.taxes);
 
+  const taxableBase = subtotal + packagingFee + deliveryFee;
+  const inferredRate = taxableBase > 0 && taxes > 0 ? Math.round((taxes / taxableBase) * 100) : 5;
+  const taxRate = order.taxRate != null ? toNumber(order.taxRate, 5) : inferredRate;
+
   const calculatedTotal = roundRupees(subtotal + deliveryFee + packagingFee + taxes - discountAmount);
   const grandTotal = order.total == null ? calculatedTotal : toNumber(order.total, calculatedTotal);
 
-  return { subtotal, deliveryFee, packagingFee, taxes, discountAmount, grandTotal, hasCompleteBreakdown };
+  return { subtotal, deliveryFee, packagingFee, taxRate, taxes, discountAmount, grandTotal, hasCompleteBreakdown };
 };
 
 export const getPortionOptions = (dish = {}, { fullFirst = false } = {}) => {

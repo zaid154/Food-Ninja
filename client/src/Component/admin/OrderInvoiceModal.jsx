@@ -48,7 +48,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
 
   const items = order.items || [];
   const pricing = getSavedOrderPricing(order);
-  const { subtotal, deliveryFee, packagingFee, taxes, discountAmount, grandTotal } = pricing;
+  const { subtotal, deliveryFee, packagingFee, taxRate, taxes, discountAmount, grandTotal } = pricing;
   const itemCount = items.reduce((count, item) => count + Number(item.quantity || 1), 0);
 
   const isPaidOnline = Boolean(
@@ -166,8 +166,8 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
         <div class="row"><span>Delivery Charges</span><span>${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee}</span></div>
         ${pricing.hasCompleteBreakdown ? `
           <div class="row"><span>Packaging</span><span>₹${packagingFee}</span></div>
-          <div class="row"><span>GST</span><span>₹${taxes}</span></div>
-          <div class="row"><span>Discount</span><span>−₹${discountAmount}</span></div>
+          <div class="row"><span>GST (${taxRate}%)</span><span>₹${taxes}</span></div>
+          ${discountAmount > 0 ? `<div class="row"><span>Discount</span><span>−₹${discountAmount}</span></div>` : ""}
         ` : ""}
         <div class="double-divider"></div>
         <div class="row font-bold" style="font-size:14px;"><span>NET PAYABLE</span><span>₹${grandTotal}</span></div>
@@ -284,8 +284,10 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
               {pricing.hasCompleteBreakdown && (
                 <>
                   <div className="flex justify-between text-slate-600"><span>Packaging</span><span>₹{packagingFee}</span></div>
-                  <div className="flex justify-between text-slate-600"><span>GST</span><span>₹{taxes}</span></div>
-                  <div className="flex justify-between text-red-700"><span>Discount</span><span>−₹{discountAmount}</span></div>
+                  <div className="flex justify-between text-slate-600"><span>GST ({taxRate}%)</span><span>₹{taxes}</span></div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−₹{discountAmount}</span></div>
+                  )}
                 </>
               )}
               <div className="flex justify-between pt-1.5 border-t border-slate-200 text-sm font-black text-slate-900">
