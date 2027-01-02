@@ -144,8 +144,8 @@ const AdminDishesPage = (props) => {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs">
-            <span className="text-slate-400 font-semibold mr-0.5 text-[11px] shrink-0">Stock:</span>
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5 text-xs">
+            <span className="hidden sm:inline text-slate-400 font-semibold mr-0.5 text-[11px] shrink-0">Stock:</span>
             {[
               { id: "All", label: "All", count: foods.length },
               { id: "In Stock", label: "In Stock", count: foods.filter((f) => f.inStock !== false).length },
@@ -157,7 +157,7 @@ const AdminDishesPage = (props) => {
                   key={st.id}
                   type="button"
                   onClick={() => setSelectedStock(st.id)}
-                  className={`whitespace-nowrap rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  className={`flex items-center justify-center whitespace-nowrap rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-1 text-[11px] font-semibold transition cursor-pointer ${
  isSelected ? "bg-slate-900 text-white font-bold" : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
  }`}
                 >
