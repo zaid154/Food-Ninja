@@ -216,31 +216,33 @@ const DishReviewsSection = ({
       {reviews.length > 0 ? (
         <div className="space-y-3">
           {reviews.map((rev, idx) => (
-            <div key={rev._id || idx} className="flex items-start justify-between gap-4 rounded-2xl border border-slate-200/75 bg-[#fbfcfc] p-4">
-              <div className="space-y-1.5 flex-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white uppercase">
+            <div key={rev._id || idx} className="rounded-2xl border border-slate-200/75 bg-[#fbfcfc] p-3.5 sm:p-4 space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white uppercase">
                     {(rev.userName || "U").charAt(0)}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <h4 className="text-xs font-bold text-slate-900 leading-none">{rev.userName}</h4>
-                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-semibold text-red-700 border border-red-100">
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-semibold text-red-700 border border-red-100">
                         Verified Customer
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">{formatTimeAgo(rev.createdAt)}</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-amber-500 text-xs tracking-wider">
+                        {"★".repeat(rev.rating || 5)}
+                        {"☆".repeat(5 - (rev.rating || 5))}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{formatTimeAgo(rev.createdAt)}</span>
+                    </div>
                   </div>
                 </div>
-                <div className="text-amber-500 text-xs tracking-wider">
-                  {"★".repeat(rev.rating || 5)}
-                  {"☆".repeat(5 - (rev.rating || 5))}
+                <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl overflow-hidden shrink-0 border border-slate-200">
+                  <img src={mainDishImg} alt="" className="h-full w-full object-cover" />
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">{rev.comment}</p>
               </div>
-              <div className="h-14 w-14 rounded-xl overflow-hidden shrink-0 border border-slate-200">
-                <img src={mainDishImg} alt="" className="h-full w-full object-cover" />
-              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">{rev.comment}</p>
             </div>
           ))}
         </div>
