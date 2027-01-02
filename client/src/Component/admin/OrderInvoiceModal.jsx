@@ -130,10 +130,15 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
 
     const billDate = escapeHtml(order.date || new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }));
 
+    const pageRule = customerOnly
+      ? `@page{size:A4 auto;margin:12mm}@media print{html,body{width:auto;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}}
+      body{font-family:'Courier New',Courier,monospace;max-width:420px;margin:0 auto;padding:12px;font-size:12px;line-height:1.4;color:#000}`
+      : `@page{size:80mm auto;margin:0mm}@media print{html,body{width:80mm;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}}
+      body{font-family:'Courier New',Courier,monospace;width:74mm;margin:0 auto;padding:4mm 2mm;font-size:11px;line-height:1.35;color:#000}`;
+
     printHtml(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>Bill_${safeOrderId}</title><style>
-      @page{size:80mm auto;margin:0mm}@media print{html,body{width:80mm;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}}
-      body{font-family:'Courier New',Courier,monospace;width:74mm;margin:0 auto;padding:4mm 2mm;font-size:11px;line-height:1.35;color:#000}
-      .text-center{text-align:center}.text-right{text-align:right}.text-left{text-align:left}.font-bold{font-weight:bold}.divider{border-top:1px dashed #000;margin:6px 0}.double-divider{border-top:2px dashed #000;margin:6px 0}.row{display:flex;justify-content:space-between;margin:2px 0}
+      ${pageRule}
+      .text-center{text-align:center}.text-right{text-align:right}.text-left{text-align:left}.font-bold{font-weight:bold}.divider{border-top:1px dashed #000;margin:6px 0}.double-divider{border-top:2px dashed #000;margin:6px 0}.row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:2px 0}
       table{width:100%;border-collapse:collapse;margin:4px 0}th{border-bottom:1px dashed #000;padding:3px 0;font-size:10px;text-transform:uppercase}td{padding:3px 0;font-size:11px;vertical-align:top}
     </style></head><body>
       <div class="text-center">
@@ -188,13 +193,13 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 overflow-hidden" onClick={onClose}>
-      <div className="relative flex w-full max-w-[340px] flex-col overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-2xl duration-200" style={{ maxHeight: "min(72dvh, 620px)" }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-2 text-xs">
-          <span className="font-bold text-slate-700 flex items-center gap-1.5 text-[11px]">
+      <div className="relative flex w-full max-w-[380px] flex-col overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-2xl duration-200" style={{ maxHeight: "min(78dvh, 640px)" }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5 text-xs">
+          <span className="font-bold text-slate-700 flex items-center gap-1.5 text-xs">
             <svg className="h-3.5 w-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
-            <span>{printMode === "kot" ? "80mm Kitchen Slip" : "80mm Customer Bill"}</span>
+            <span>{customerOnly ? "Order Tax Invoice" : (printMode === "kot" ? "80mm Kitchen Slip" : "80mm Customer Bill")}</span>
           </span>
           <button type="button" onClick={onClose} className="flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition cursor-pointer" aria-label="Close">
             ✕
@@ -219,14 +224,14 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
             {settings.storeAddress && <p className="text-[8.5px] text-slate-400 mt-0.5 truncate">{settings.storeAddress}</p>}
           </div>
 
-          <div className="py-2.5 border-b border-dashed border-slate-300 space-y-1 text-[10.5px]">
-            <div className="flex justify-between items-center">
-              <span className="font-extrabold text-slate-900 text-xs">ORDER #{order.id}</span>
-              <span className="text-slate-500 text-[10px]">{order.date || "Today"}</span>
+          <div className="py-2.5 border-b border-dashed border-slate-300 space-y-1.5 text-[10.5px]">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <span className="font-extrabold text-slate-900 text-[11px] whitespace-nowrap">ORDER #{order.id}</span>
+              <span className="text-slate-500 text-[9.5px] whitespace-nowrap">{order.date || "Today"}</span>
             </div>
-            <div className="flex justify-between items-center text-[10px]">
-              <span className="text-slate-500 font-bold">TYPE: HOME DELIVERY</span>
-              <span className="rounded-sm bg-white text-black font-black px-2 py-0.5 border border-slate-500 text-[10px] tracking-wide">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+              <span className="text-slate-500 font-bold whitespace-nowrap">TYPE: HOME DELIVERY</span>
+              <span className="rounded-sm bg-white text-black font-black px-2 py-0.5 border border-slate-500 text-[10px] tracking-wide whitespace-nowrap">
                 {modeBadgeText}
               </span>
             </div>
@@ -329,7 +334,7 @@ const OrderInvoiceModal = ({ order, onClose, initialMode = "kot", customerOnly =
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
-            <span>Print {printMode === "kot" ? "KOT" : "Bill"} (80mm)</span>
+            <span>{customerOnly ? "Print / Save PDF" : `Print ${printMode === "kot" ? "KOT" : "Bill"} (80mm)`}</span>
           </button>
         </div>
       </div>
