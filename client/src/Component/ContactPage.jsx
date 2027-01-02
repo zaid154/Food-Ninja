@@ -272,14 +272,16 @@ const ContactPage = () => {
           className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center"
         >
           <div>
-            <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
-              Help Center & Customer Support
+            <h1 className="text-xl font-black text-slate-900 sm:text-3xl">
+              Help Center &amp; Customer Support
             </h1>
-            <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-              {brandName} Customer Care • Mon–Sun, {storeSettings.operatingHoursText || DEFAULT_STORE_SETTINGS.operatingHoursText}
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 sm:text-sm">
+              <span>{brandName} Customer Care</span>
+              <span aria-hidden="true">•</span>
+              <span className="whitespace-nowrap">Mon–Sun, {storeSettings.operatingHoursText || DEFAULT_STORE_SETTINGS.operatingHoursText}</span>
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 self-start rounded-full border border-red-200 bg-[#fff5f6] px-3.5 py-1.5 text-xs font-bold text-red-800 sm:self-auto">
+          <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 self-start rounded-full border border-red-200 bg-[#fff5f6] px-3 py-1 text-[11px] font-bold text-red-800 sm:self-auto sm:px-3.5 sm:py-1.5 sm:text-xs">
             <span>Avg Response &lt; 2 hrs</span>
           </div>
         </m.div>
@@ -289,11 +291,11 @@ const ContactPage = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.06, ease: FN_EASE }}
-            className="card flex flex-col p-6 transition-colors hover:border-red-300 sm:p-7 lg:col-span-7"
+            className="card flex flex-col p-4 sm:p-7 transition-colors hover:border-red-300 lg:col-span-7"
           >
             <div className="mb-1 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-red-600" />
-              <h2 className="text-xl font-black text-slate-900">Submit a Support Ticket</h2>
+              <span className="h-2 w-2 shrink-0 rounded-full bg-red-600" />
+              <h2 className="text-lg font-black text-slate-900 sm:text-xl">Submit a Support Ticket</h2>
             </div>
             <p className="mb-5 text-xs text-slate-500">
               Our support team reviews customer tickets around the clock. Typical response turnaround is under 2 hours.
