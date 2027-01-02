@@ -232,13 +232,13 @@ const AdminOrdersPage = (props) => {
           <p className="mt-1 text-xs text-slate-500">Recent orders first · Use the date filter to find a previous day</p>
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3 xl:w-[680px]">
+        <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:w-[680px]">
           <label className="block text-[10px] font-bold text-slate-500">
             DATE
             <select
               value={selectedDate}
               onChange={(e) => { setSelectedDate(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
             >
               {dateOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -253,7 +253,7 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedStatus}
               onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
             >
               {statusOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -263,7 +263,7 @@ const AdminOrdersPage = (props) => {
             </select>
           </label>
 
-          <label className="block text-[10px] font-bold text-slate-500">
+          <label className="col-span-2 sm:col-span-1 block text-[10px] font-bold text-slate-500">
             SEARCH
             <input
               type="search"
@@ -294,7 +294,89 @@ const AdminOrdersPage = (props) => {
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          <div className="space-y-3 md:hidden">
+            {visibleOrders.map((o, rowIdx) => {
+              const dateBucket = getDateBucket(o, todayKey, yesterdayKey);
+              return (
+                <div key={o.id} className="rounded-xl border border-slate-200 bg-slate-50/40 p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <a
+                          href={`/orders/${o.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[10px] font-bold text-red-800"
+                        >
+                          <span>#{o.id}</span>
+                        </a>
+                        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                          dateBucket === "Today"
+                            ? "border-red-200 bg-red-50 text-red-800"
+                            : dateBucket === "Yesterday"
+                              ? "border-amber-200 bg-amber-50 text-amber-800"
+                              : "border-slate-200 bg-slate-100 text-slate-600"
+                        }`}>
+                          {dateBucket === "Older" && getOrderDate(o)
+                            ? getOrderDate(o).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+                            : dateBucket}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-400">{formatOrderDate(o)}</p>
+                    </div>
+                    <OrderStatusDropdown
+                      orderId={o.id}
+                      value={o.status}
+                      openUpward={visibleOrders.length > 2 && rowIdx >= visibleOrders.length - 2}
+                      onChange={(nextStatus) => onUpdateStatus(o.id, nextStatus)}
+                    />
+                  </div>
+
+                  <div className="text-xs">
+                    <div className="flex flex-wrap items-center gap-x-2">
+                      <p className="font-bold text-slate-900">{o.customerName}</p>
+                      <span className="text-[11px] text-slate-500 font-mono">+91 {o.phone}</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-600 leading-relaxed [overflow-wrap:anywhere]">{o.address}</p>
+                  </div>
+
+                  <div className="space-y-1.5 border-t border-slate-100 pt-2">
+                    {(o.items || []).map((it, idx) => {
+                      const catalogDish = foodsById.get(String(it.id));
+                      const itemImg = it.image || catalogDish?.image || DEFAULT_DISH_IMAGE;
+                      const itemName = it.name || it.title || catalogDish?.name || "Dish";
+                      const isVeg = (it.dietary ?? catalogDish?.dietary) !== "Non-Veg" && (it.isVeg ?? catalogDish?.isVeg) !== false;
+                      return (
+                        <div key={idx} className="flex items-center gap-2 text-[11px]">
+                          <img src={itemImg} alt={itemName} loading="lazy" className="h-8 w-8 shrink-0 rounded-lg border border-slate-200 object-cover" />
+                          <VegBadge isVeg={isVeg} className="inline-flex shrink-0" />
+                          <span className="min-w-0 flex-1 truncate font-semibold text-slate-800">{itemName}</span>
+                          <span className="shrink-0 text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">x{it.quantity || 1}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                    <div>
+                      <p className="text-sm font-black text-slate-900">₹{o.total}</p>
+                      <p className="text-[10px] text-slate-400">{o.payment}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setActiveInvoiceMode("bill"); setActiveInvoiceOrder(o); }}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-red-400 hover:bg-red-50 hover:text-red-800"
+                    >
+                      <span>Bill / KOT</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs min-w-[700px]">
             <thead>
               <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
@@ -463,6 +545,7 @@ const AdminOrdersPage = (props) => {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {filteredOrders.length > 0 && (

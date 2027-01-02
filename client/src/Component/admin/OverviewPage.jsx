@@ -104,19 +104,19 @@ const AdminOverviewPage = (props) => {
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">Summary of orders, menu catalog, and open inquiries.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-2">
           <Link
             to="/admin/foods/new"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3.5 py-2 transition"
+            className="inline-flex items-center justify-center gap-1 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-2 transition whitespace-nowrap"
           >
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             <span>Add Dish</span>
           </Link>
           <Link
             to="/admin/settings"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-2 transition"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3 py-2 transition whitespace-nowrap"
           >
             <SettingsIcon />
             <span>Settings</span>
@@ -124,10 +124,10 @@ const AdminOverviewPage = (props) => {
           <Link
             to="/"
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-2 transition"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3 py-2 transition whitespace-nowrap"
           >
             <span>Storefront</span>
-            <svg className="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <svg className="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </Link>
@@ -211,53 +211,95 @@ const AdminOverviewPage = (props) => {
         {filteredOrders.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-400">No matching orders found.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[580px]">
-              <thead>
-                <tr className="border-b border-slate-100 text-slate-400 font-semibold uppercase text-[10px]">
-                  <th className="pb-2.5">Order</th>
-                  <th className="pb-2.5">Customer</th>
-                  <th className="pb-2.5">Items</th>
-                  <th className="pb-2.5">Total</th>
-                  <th className="pb-2.5">Status</th>
-                  <th className="pb-2.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredOrders.slice(0, 5).map((o) => (
-                  <tr key={o.id || o._id} className="text-slate-700 hover:bg-slate-50 transition">
-                    <td className="py-2.5 font-mono font-bold text-slate-900">#{o.id}</td>
-                    <td className="py-2.5 font-medium text-slate-900">{o.customerName || "Customer"}</td>
-                    <td className="py-2.5 text-slate-500">
-                      {o.items?.[0]?.name ? (
-                        <div className="flex items-center gap-2 min-w-0">
-                          <img
-                            src={o.items[0].image || foodsById.get(String(o.items[0].id))?.image || DEFAULT_DISH_IMAGE}
-                            alt={o.items[0].name}
-                            loading="lazy"
-                            className="h-8 w-8 rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = DEFAULT_DISH_IMAGE;
-                            }}
-                          />
-                          <span className="truncate">
-                            {o.items[0].name}
-                            {o.items[0].portionSize && ` (${o.items[0].portionSize})`}
-                            {o.items.length > 1 && ` +${o.items.length - 1} more`}
-                          </span>
-                        </div>
-                      ) : (
-                        `${o.items?.length || 1} items`
-                      )}
-                    </td>
-                    <td className="py-2.5 font-bold text-slate-900">₹{o.total}</td>
-                    <td className="py-2.5">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${STATUS_BADGES[o.status] || "bg-slate-100 text-slate-700 border-slate-200"}`}>
-                        <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
-                        <span>{o.status}</span>
-                      </span>
-                    </td>
+          <>
+            <div className="space-y-2.5 md:hidden">
+              {filteredOrders.slice(0, 5).map((o) => (
+                <div
+                  key={o.id || o._id}
+                  onClick={() => navigate("/admin/orders")}
+                  className="cursor-pointer rounded-xl border border-slate-200/80 bg-slate-50/40 p-3 space-y-2 transition hover:border-slate-300"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-900">#{o.id}</span>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_BADGES[o.status] || "bg-slate-100 text-slate-700 border-slate-200"}`}>
+                      <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
+                      <span>{o.status}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {o.items?.[0]?.name && (
+                      <img
+                        src={o.items[0].image || foodsById.get(String(o.items[0].id))?.image || DEFAULT_DISH_IMAGE}
+                        alt={o.items[0].name}
+                        loading="lazy"
+                        className="h-10 w-10 rounded-lg object-cover border border-slate-200 bg-white shrink-0"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = DEFAULT_DISH_IMAGE;
+                        }}
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-900 truncate">{o.customerName || "Customer"}</p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {o.items?.[0]?.name
+                          ? `${o.items[0].name}${o.items.length > 1 ? ` +${o.items.length - 1} more` : ""}`
+                          : `${o.items?.length || 1} items`}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-black text-slate-900 tabular-nums">₹{o.total}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[580px]">
+                <thead>
+                  <tr className="border-b border-slate-100 text-slate-400 font-semibold uppercase text-[10px]">
+                    <th className="pb-2.5 pr-4">Order</th>
+                    <th className="pb-2.5 pr-4">Customer</th>
+                    <th className="pb-2.5 pr-4">Items</th>
+                    <th className="pb-2.5 pr-4">Total</th>
+                    <th className="pb-2.5 pr-4">Status</th>
+                    <th className="pb-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredOrders.slice(0, 5).map((o) => (
+                    <tr key={o.id || o._id} className="text-slate-700 hover:bg-slate-50 transition">
+                      <td className="py-2.5 pr-4 font-mono font-bold text-slate-900 whitespace-nowrap">#{o.id}</td>
+                      <td className="py-2.5 pr-4 font-medium text-slate-900 whitespace-nowrap">{o.customerName || "Customer"}</td>
+                      <td className="py-2.5 pr-4 text-slate-500">
+                        {o.items?.[0]?.name ? (
+                          <div className="flex items-center gap-2 min-w-0">
+                            <img
+                              src={o.items[0].image || foodsById.get(String(o.items[0].id))?.image || DEFAULT_DISH_IMAGE}
+                              alt={o.items[0].name}
+                              loading="lazy"
+                              className="h-8 w-8 rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = DEFAULT_DISH_IMAGE;
+                              }}
+                            />
+                            <span className="truncate max-w-[200px]">
+                              {o.items[0].name}
+                              {o.items[0].portionSize && ` (${o.items[0].portionSize})`}
+                              {o.items.length > 1 && ` +${o.items.length - 1} more`}
+                            </span>
+                          </div>
+                        ) : (
+                          `${o.items?.length || 1} items`
+                        )}
+                      </td>
+                      <td className="py-2.5 pr-4 font-bold text-slate-900 whitespace-nowrap">₹{o.total}</td>
+                      <td className="py-2.5 pr-4">
+                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${STATUS_BADGES[o.status] || "bg-slate-100 text-slate-700 border-slate-200"}`}>
+                          <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
+                          <span>{o.status}</span>
+                        </span>
+                      </td>
                     <td className="py-2.5 text-right">
                       <button
                         type="button"
@@ -275,6 +317,7 @@ const AdminOverviewPage = (props) => {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>
