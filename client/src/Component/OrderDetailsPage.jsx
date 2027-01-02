@@ -210,7 +210,7 @@ const OrderDetailsPage = () => {
     : order.paymentStatus || (isOnline ? "Paid" : "Pay on Delivery");
 
   return (
-    <section className="min-h-[85vh] bg-slate-50 px-4 pb-16 pt-6">
+    <section className="min-h-[85vh] bg-slate-50 px-4 pb-8 sm:pb-12 pt-5 sm:pt-6">
       <div className="mx-auto max-w-5xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -520,26 +520,28 @@ const OrderDetailsPage = () => {
               </div>
             </div>
 
-            <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5">
-              {order.status === "Placed" && (
-                <button
-                  onClick={handleCancel}
-                  disabled={cancelling}
-                  className="w-full rounded-xl border border-rose-300 bg-white py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 active:scale-95 disabled:opacity-50"
-                >
-                  {cancelling ? "Cancelling Order..." : "Cancel Order"}
-                </button>
-              )}
+            {(order.status === "Placed" || isDelivered) && (
+              <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                {order.status === "Placed" && (
+                  <button
+                    onClick={handleCancel}
+                    disabled={cancelling}
+                    className="w-full cursor-pointer rounded-xl border border-rose-300 bg-white py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 active:scale-95 disabled:opacity-50"
+                  >
+                    {cancelling ? "Cancelling Order..." : "Cancel Order"}
+                  </button>
+                )}
 
-              {isDelivered && (
-                <Link
-                  to="/"
-                  className="block w-full rounded-xl bg-red-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-red-700 active:scale-95"
-                >
-                  Reorder Food
-                </Link>
-              )}
-            </div>
+                {isDelivered && (
+                  <Link
+                    to="/menu"
+                    className="block w-full rounded-xl bg-red-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-red-700 active:scale-95"
+                  >
+                    Reorder Food
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
