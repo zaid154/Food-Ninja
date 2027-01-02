@@ -88,8 +88,8 @@ const AdminCustomersPage = (props) => {
     <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900">Registered Customers &amp; Accounts</h2>
+          <div className="flex items-center justify-between sm:justify-start gap-2">
+            <h2 className="text-sm font-bold text-slate-900 truncate">Registered Customers</h2>
             {!loading && (
               <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                 {filteredUsers.length}
