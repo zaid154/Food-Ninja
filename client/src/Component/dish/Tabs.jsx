@@ -91,20 +91,36 @@ const DishTabs = ({
               )}
               <div className="text-xs divide-y divide-slate-100">
                 {dishSpecsRows.map(({ label, val, tabular }) => {
-                  const isLongVal = String(val || "").length > 28;
+                  const parts = typeof val === "string" && val.includes(" · ")
+                    ? val.split(" · ").map((s) => s.trim()).filter(Boolean)
+                    : null;
+                  const isLongVal = Boolean(parts) || String(val || "").length > 28;
                   return (
                     <div
                       key={label}
                       className={
                         isLongVal
-                          ? "flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2.5"
+                          ? "flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2.5"
                           : "flex items-center justify-between gap-4 py-2"
                       }
                     >
                       <span className="shrink-0 whitespace-nowrap text-slate-500">{label}</span>
-                      <span className={`font-bold text-slate-900 ${isLongVal ? "sm:text-right leading-relaxed" : "text-right"}${tabular ? " tabular-nums" : ""}`}>
-                        {val}
-                      </span>
+                      {parts ? (
+                        <div className="flex flex-wrap gap-1.5 sm:justify-end">
+                          {parts.map((part) => (
+                            <span
+                              key={part}
+                              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-800 whitespace-nowrap"
+                            >
+                              {part}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className={`font-bold text-slate-900 ${isLongVal ? "sm:text-right leading-relaxed" : "text-right"}${tabular ? " tabular-nums" : ""}`}>
+                          {val}
+                        </span>
+                      )}
                     </div>
                   );
                 })}

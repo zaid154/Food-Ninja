@@ -83,41 +83,42 @@ const DishReviewsSection = ({
 
   return (
     <RevealSection y={18} duration={0.45} id="customer-reviews" className="mb-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
-        <div>
+      <div className="mb-5 pb-3 border-b border-slate-100 space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base sm:text-lg font-black text-slate-900">Customer Reviews</h2>
-          <div className="flex flex-wrap items-center gap-2 mt-1">
-            {hasNumericRating && (
-              <span className="text-amber-500 text-sm" aria-hidden="true">
-                {"★".repeat(Math.round(Number(displayRating)))}
-              </span>
-            )}
-            <span className="text-xs font-bold text-slate-800">
-              {hasNumericRating ? `${displayRating} out of 5` : "Not yet rated"}
+          {eligibility.eligible ? (
+            <button
+              type="button"
+              onClick={() => {
+                setShowReviewForm(!showReviewForm);
+                setReviewError("");
+                setReviewSuccess("");
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 whitespace-nowrap"
+            >
+              <span>{showReviewForm ? "Close Form" : "Rate & Review (Verified Buyer)"}</span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] sm:text-[11px] font-semibold whitespace-nowrap">
+              Review unlocked on Delivery
             </span>
-            <span className="text-xs text-slate-400">
-              ({ratingCountLabel}
-              {writtenReviewCount === 0 && historicalRatingCount > 0 ? " • 0 written reviews yet" : ""})
-            </span>
-          </div>
+          )}
         </div>
-        {eligibility.eligible ? (
-          <button
-            type="button"
-            onClick={() => {
-              setShowReviewForm(!showReviewForm);
-              setReviewError("");
-              setReviewSuccess("");
-            }}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-xs font-bold transition cursor-pointer self-start sm:self-auto active:scale-95"
-          >
-            <span>{showReviewForm ? "Close Form" : "Rate & Review (Verified Buyer)"}</span>
-          </button>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-semibold self-start sm:self-auto">
-            Review unlocked on Delivery
+        <div className="flex flex-wrap items-center gap-2">
+          {hasNumericRating && (
+            <span className="text-sm tracking-tight" aria-hidden="true">
+              <span className="text-amber-500">{"★".repeat(Math.round(Number(displayRating)))}</span>
+              <span className="text-slate-200">{"★".repeat(Math.max(0, 5 - Math.round(Number(displayRating))))}</span>
+            </span>
+          )}
+          <span className="text-xs font-bold text-slate-800">
+            {hasNumericRating ? `${displayRating} out of 5` : "Not yet rated"}
           </span>
-        )}
+          <span className="text-xs text-slate-400">
+            ({ratingCountLabel}
+            {writtenReviewCount === 0 && historicalRatingCount > 0 ? " • 0 written reviews yet" : ""})
+          </span>
+        </div>
       </div>
 
       {!eligibility.eligible && !eligibility.checking && eligibilityCards[eligibility.reason] && (
