@@ -6,7 +6,6 @@ import { API_BASE_URL } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import UserContext from "./Usercontext";
 import { getSavedOrderPricing, formatPortionLabel } from "../utils/orderPricing";
-import { useAppDialog } from "./AppDialog";
 import { readArrayStorage } from "../utils/storage";
 import { getOrderStatusMeta, VegBadge } from "./SharedUI";
 import OrderInvoiceModal from "./admin/OrderInvoiceModal";
@@ -31,13 +30,27 @@ const LIVE_POLL_MS = 10_000;
 
 const normalizeStatus = (status) => String(status || "Placed").trim().toLowerCase();
 
+const CANCEL_REASONS = [
+  "Ordered by mistake",
+  "Changed my mind",
+  "Want to modify items or address",
+  "Delivery taking too long",
+  "Other",
+];
+
 const getStatusMessage = (order) => {
   const eta = order.estDelivery || "25–30 mins";
+  const cancelledText =
+    order.cancelledBy === "admin"
+      ? "Cancelled by Food Ninja Kitchen."
+      : order.cancelledBy === "customer"
+        ? "Cancelled by you."
+        : "This order was cancelled.";
   const messages = {
     preparing: `Food Ninja Kitchen is preparing your order. Arriving in ${eta}.`,
     "out for delivery": `Your order is on the way. Arriving in ${eta}.`,
     delivered: "Food Ninja Express delivered your food. Enjoy your meal!",
-    cancelled: "This order was cancelled.",
+    cancelled: cancelledText,
   };
   return (
     messages[normalizeStatus(order.status)] ||
@@ -64,7 +77,6 @@ const OrderDetailsPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useContext(UserContext);
-  const { confirm } = useAppDialog();
 
   const localOrders = useSelector((store) => store.orders.list);
   const [order, setOrder] = useState(() => {
@@ -73,6 +85,9 @@ const OrderDetailsPage = () => {
   });
   const [loading, setLoading] = useState(!order);
   const [cancelling, setCancelling] = useState(false);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState(CANCEL_REASONS[0]);
+  const [customCancelReason, setCustomCancelReason] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
@@ -136,25 +151,37 @@ const OrderDetailsPage = () => {
     };
   }, [id, isLive]);
 
-  const handleCancel = async () => {
+  const handleConfirmCancel = async () => {
     if (!order || order.status !== "Placed") return;
-    const confirmed = await confirm("This order will be marked as cancelled.", {
-      title: "Cancel this order?",
-      variant: "warning",
-      confirmLabel: "Cancel Order",
-    });
-    if (!confirmed) return;
+    const finalReason =
+      cancelReason === "Other"
+        ? (customCancelReason.trim() || "Cancelled by customer")
+        : cancelReason;
 
     try {
       setCancelling(true);
       const res = await authFetch(`${API_BASE_URL}/orders/${order.id}/status`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "Cancelled" }),
+        body: JSON.stringify({ status: "Cancelled", cancelReason: finalReason }),
       });
       if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
       dispatch(cancelOrder(order.id));
-      setOrder((prev) => (prev ? { ...prev, status: "Cancelled" } : null));
+      setOrder((prev) =>
+        data.order
+          ? data.order
+          : prev
+            ? {
+                ...prev,
+                status: "Cancelled",
+                cancelledBy: "customer",
+                cancelReason: finalReason,
+                paymentStatus: prev.paymentStatus === "Paid" ? "Refund Initiated" : "Cancelled",
+              }
+            : null
+      );
+      setCancelModalOpen(false);
     } catch {
     } finally {
       setCancelling(false);
@@ -205,9 +232,11 @@ const OrderDetailsPage = () => {
   const isDemo =
     String(order.paymentMethod || "").toLowerCase().includes("demo") ||
     String(order.razorpayPaymentId || "").startsWith("pay_demo_");
-  const paymentStatus = isDelivered
-    ? "Paid"
-    : order.paymentStatus || (isOnline ? "Paid" : "Pay on Delivery");
+  const paymentStatus = isCancelled
+    ? (isOnline ? "Refund Initiated" : "Cancelled (No Charge)")
+    : isDelivered
+      ? "Paid"
+      : order.paymentStatus || (isOnline ? "Paid" : "Pay on Delivery");
 
   return (
     <section className="min-h-[85vh] bg-slate-50 px-4 pb-8 sm:pb-12 pt-5 sm:pt-6">
@@ -260,6 +289,21 @@ const OrderDetailsPage = () => {
               </div>
 
               <p className="mt-1 text-xs text-slate-500">{getStatusMessage(order)}</p>
+              {isCancelled && (order.cancelledBy || order.cancelReason) && (
+                <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-[11px] text-rose-900">
+                  <span className="font-bold">
+                    {order.cancelledBy === "admin" ? "Cancelled by Kitchen" : "Cancelled by You"}
+                  </span>
+                  {order.cancelReason &&
+                    order.cancelReason !== "Cancelled by customer" &&
+                    order.cancelReason !== "Cancelled by kitchen" && (
+                      <>
+                        <span className="text-rose-300">•</span>
+                        <span>Reason: {order.cancelReason}</span>
+                      </>
+                    )}
+                </div>
+              )}
               {isLive && (
                 <p className="mt-1 text-[10px] font-medium text-slate-400">
                   Auto-updates every 10s
@@ -524,7 +568,8 @@ const OrderDetailsPage = () => {
               <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                 {order.status === "Placed" && (
                   <button
-                    onClick={handleCancel}
+                    type="button"
+                    onClick={() => setCancelModalOpen(true)}
                     disabled={cancelling}
                     className="w-full cursor-pointer rounded-xl border border-rose-300 bg-white py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 active:scale-95 disabled:opacity-50"
                   >
@@ -545,6 +590,71 @@ const OrderDetailsPage = () => {
           </div>
         </div>
       </div>
+      {cancelModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => !cancelling && setCancelModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-bold text-slate-900">Cancel this order?</h3>
+            <p className="mt-1 text-xs text-slate-500">Please tell us why you&apos;re cancelling:</p>
+
+            <div className="mt-3 space-y-2">
+              {CANCEL_REASONS.map((reason) => (
+                <button
+                  key={reason}
+                  type="button"
+                  onClick={() => setCancelReason(reason)}
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                    cancelReason === reason
+                      ? "border-[#E23744] bg-red-50/50 text-slate-900"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${cancelReason === reason ? "border-[#E23744]" : "border-slate-300"}`}>
+                    {cancelReason === reason && <span className="h-2 w-2 rounded-full bg-[#E23744]" />}
+                  </span>
+                  <span>{reason}</span>
+                </button>
+              ))}
+
+              {cancelReason === "Other" && (
+                <input
+                  type="text"
+                  maxLength={200}
+                  value={customCancelReason}
+                  onChange={(e) => setCustomCancelReason(e.target.value)}
+                  placeholder="Write your reason..."
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#E23744]"
+                />
+              )}
+            </div>
+
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                type="button"
+                disabled={cancelling}
+                onClick={() => setCancelModalOpen(false)}
+                className="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Keep Order
+              </button>
+              <button
+                type="button"
+                disabled={cancelling}
+                onClick={handleConfirmCancel}
+                className="flex-1 cursor-pointer rounded-xl bg-[#E23744] py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {cancelling ? "Cancelling..." : "Confirm Cancel"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showInvoiceModal && (
         <OrderInvoiceModal
           order={order}

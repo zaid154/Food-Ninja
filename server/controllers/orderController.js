@@ -151,23 +151,44 @@ const updateOrderStatus = async (req, res) => {
     const query = resolveIdOrNumericQuery(req.params.id);
     if (!query) return res.status(404).json({ message: "Order not found." });
 
-    const { status } = req.body || {};
+    const { status, cancelReason } = req.body || {};
     if (typeof status !== "string" || !STATUSES.includes(status)) {
       return res.status(400).json({ message: `Invalid status. Must be one of: ${STATUSES.join(", ")}` });
     }
+    const cleanReason = typeof cancelReason === "string" ? cancelReason.trim().slice(0, 200) : "";
 
     const existing = await Order.findOne(query);
     if (!existing) return res.status(404).json({ message: "Order not found." });
 
     if (req.user.role === "admin") {
-      const order = await Order.findOneAndUpdate(query, { status }, { new: true, runValidators: true });
+      const updateFields = { status };
+      if (status === "Cancelled") {
+        updateFields.cancelledBy = "admin";
+        updateFields.cancelReason = cleanReason || "Cancelled by kitchen";
+        updateFields.paymentStatus = existing.paymentStatus === "Paid" ? "Refund Initiated" : "Cancelled";
+      } else {
+        updateFields.cancelledBy = "";
+        updateFields.cancelReason = "";
+        if (status === "Delivered" && existing.paymentStatus === "Pending") {
+          updateFields.paymentStatus = "Paid";
+        } else if (existing.paymentStatus === "Cancelled") {
+          updateFields.paymentStatus = "Pending";
+        }
+      }
+      const order = await Order.findOneAndUpdate(query, updateFields, { new: true, runValidators: true });
       return res.json({ message: "Order status updated!", order });
     }
     if (!isOwner(existing, req.user)) return res.status(403).json({ message: "Forbidden: You cannot modify another user's order." });
     if (status !== "Cancelled") return res.status(403).json({ message: "Forbidden: Only restaurant administrators can advance order fulfillment states." });
     if (existing.status !== "Placed") return res.status(400).json({ message: `Cannot cancel order once kitchen has marked it ${existing.status}.` });
 
-    const order = await Order.findOneAndUpdate({ ...query, status: "Placed" }, { status: "Cancelled" }, { new: true, runValidators: true });
+    const customerCancelFields = {
+      status: "Cancelled",
+      cancelledBy: "customer",
+      cancelReason: cleanReason || "Cancelled by customer",
+      paymentStatus: existing.paymentStatus === "Paid" ? "Refund Initiated" : "Cancelled",
+    };
+    const order = await Order.findOneAndUpdate({ ...query, status: "Placed" }, customerCancelFields, { new: true, runValidators: true });
     if (!order) return res.status(409).json({ message: "Order status changed before cancellation could complete." });
     return res.json({ message: "Order cancelled successfully.", order });
   } catch (err) {

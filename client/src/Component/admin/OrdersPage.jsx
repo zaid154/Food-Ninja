@@ -445,6 +445,17 @@ const AdminOrdersPage = (props) => {
                         <span>Bill / KOT</span>
                       </button>
                     </div>
+                    {o.status === "Cancelled" && (o.cancelledBy || o.cancelReason) && (
+                      <p className="ml-auto max-w-[160px] text-[10px] leading-snug text-rose-700">
+                        <span className="font-bold">
+                          {o.cancelledBy === "admin" ? "By Kitchen" : "By Customer"}
+                        </span>
+                        {o.cancelReason &&
+                          o.cancelReason !== "Cancelled by customer" &&
+                          o.cancelReason !== "Cancelled by kitchen" &&
+                          `: ${o.cancelReason}`}
+                      </p>
+                    )}
                   </td>
                 </tr>
               );
