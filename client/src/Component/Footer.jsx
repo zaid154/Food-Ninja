@@ -161,25 +161,25 @@ const Footer = () => {
               ))}
             </div>
 
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-1">
               <Link
                 to="/menu"
-                className="flex items-center gap-2.5 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 transition hover:border-neutral-500"
+                className="flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-950 px-2.5 sm:px-3.5 py-2 transition hover:border-neutral-500"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-400">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </span>
-                <div className="leading-tight">
-                  <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Order Fresh</span>
-                  <span className="block text-xs font-bold text-white">Explore 300+ Dishes</span>
+                <div className="min-w-0 leading-tight">
+                  <span className="block text-[9px] sm:text-[10px] uppercase tracking-wider text-neutral-400">Order Fresh</span>
+                  <span className="block truncate text-[11px] sm:text-xs font-bold text-white">300+ Dishes</span>
                 </div>
               </Link>
 
               <Link
                 to="/orders"
-                className="flex items-center gap-2.5 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 transition hover:border-neutral-500"
+                className="flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-950 px-2.5 sm:px-3.5 py-2 transition hover:border-neutral-500"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-400">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
@@ -187,9 +187,9 @@ const Footer = () => {
                     <polyline points="12 6 12 12 16 14" />
                   </svg>
                 </span>
-                <div className="leading-tight">
-                  <span className="block text-[10px] uppercase tracking-wider text-neutral-400">Live Status</span>
-                  <span className="block text-xs font-bold text-white">Track Your Order</span>
+                <div className="min-w-0 leading-tight">
+                  <span className="block text-[9px] sm:text-[10px] uppercase tracking-wider text-neutral-400">Live Status</span>
+                  <span className="block truncate text-[11px] sm:text-xs font-bold text-white">Track Order</span>
                 </div>
               </Link>
             </div>
@@ -215,16 +215,17 @@ const Footer = () => {
           </p>
           <div className="mt-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} {brandName}. All rights reserved.</p>
-            <p className="font-mono text-[11px] text-neutral-500">
-              FSSAI Lic. No: {settings.fssaiNumber || DEFAULT_STORE_SETTINGS.fssaiNumber} • GSTIN:{" "}
-              {settings.gstinNumber || DEFAULT_STORE_SETTINGS.gstinNumber}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-neutral-500">
+              <span className="whitespace-nowrap">FSSAI Lic. No: {settings.fssaiNumber || DEFAULT_STORE_SETTINGS.fssaiNumber}</span>
+              <span className="hidden sm:inline" aria-hidden="true">•</span>
+              <span className="whitespace-nowrap">GSTIN: {settings.gstinNumber || DEFAULT_STORE_SETTINGS.gstinNumber}</span>
             </p>
           </div>
           {settings.storeAddress && (
-            <p className="mt-1 text-[11px] text-neutral-600">{settings.storeAddress}</p>
+            <p className="mt-1.5 text-[11px] text-neutral-600">{settings.storeAddress}</p>
           )}
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3 py-1 text-[11px] font-medium text-neutral-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+          <p className="mt-3 inline-flex items-center gap-2 rounded-xl sm:rounded-full border border-neutral-800 bg-neutral-900/80 px-3 py-1.5 text-[11px] font-medium text-neutral-400">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
             <span>Demo Project · Built for portfolio showcase — sample menu, pricing &amp; orders</span>
           </p>
         </RevealSection>
