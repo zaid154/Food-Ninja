@@ -351,25 +351,25 @@ const AdminSettingsPage = (props) => {
                   <button
                     type="button"
                     onClick={() => setField("restaurantOpen", true)}
-                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 font-bold transition ${
+                    className={`flex cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-3 py-2.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition ${
                       settings.restaurantOpen
                         ? "border-red-600 bg-red-50 text-red-800 ring-2 ring-red-500/20"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
-                    <span className="h-2 w-2 rounded-full bg-red-600" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-red-600" />
                     <span>Open for Orders</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setField("restaurantOpen", false)}
-                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 font-bold transition ${
+                    className={`flex cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-3 py-2.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition ${
                       !settings.restaurantOpen
                         ? "border-rose-600 bg-rose-50 text-rose-800 ring-2 ring-rose-500/20"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
-                    <span className="h-2 w-2 rounded-full bg-rose-600" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600" />
                     <span>Closed (Pause)</span>
                   </button>
                 </div>
@@ -379,9 +379,9 @@ const AdminSettingsPage = (props) => {
               </div>
 
               <div>
-                <div className="mb-1 flex items-center justify-between">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-slate-700">Kitchen Operating Hours</span>
-                  <span className="rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                  <span className="shrink-0 whitespace-nowrap rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
                     {settings.operatingHoursText || "6:00 AM – 8:00 PM"}
                   </span>
                 </div>
@@ -473,12 +473,12 @@ const AdminSettingsPage = (props) => {
               </Field>
 
               <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                     Storefront Notice Live Preview
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                       isPreviewOpen ? "bg-red-100 text-red-800" : "bg-rose-100 text-rose-800"
                     }`}
                   >
@@ -486,7 +486,7 @@ const AdminSettingsPage = (props) => {
                   </span>
                 </div>
                 <div
-                  className={`rounded-lg p-2.5 text-xs font-semibold text-white ${
+                  className={`rounded-lg px-3 py-2 text-center text-xs font-semibold text-white ${
                     isPreviewOpen ? "bg-red-700" : "bg-rose-600"
                   }`}
                 >
