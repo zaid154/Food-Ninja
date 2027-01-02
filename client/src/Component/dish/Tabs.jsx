@@ -106,11 +106,11 @@ const DishTabs = ({
                     >
                       <span className="shrink-0 whitespace-nowrap text-slate-500">{label}</span>
                       {parts ? (
-                        <div className="flex flex-wrap gap-1.5 sm:justify-end">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 sm:justify-end">
                           {parts.map((part) => (
                             <span
                               key={part}
-                              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-800 whitespace-nowrap"
+                              className="font-bold text-slate-900 sm:text-right"
                             >
                               {part}
                             </span>
