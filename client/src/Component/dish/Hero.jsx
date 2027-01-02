@@ -174,7 +174,7 @@ const DishHero = ({
               {displayRating} · {ratingCountLabel}
             </span>
           )}
-          <span className="text-slate-300" aria-hidden="true">•</span>
+          <span className="hidden sm:inline text-slate-300" aria-hidden="true">•</span>
           <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -184,7 +184,7 @@ const DishHero = ({
           </span>
           {product.caloriesPerServing && (
             <>
-              <span className="text-slate-300" aria-hidden="true">•</span>
+              <span className="hidden sm:inline text-slate-300" aria-hidden="true">•</span>
               <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-amber-500" fill="currentColor" aria-hidden="true">
                   <path d="M12 2c.5 2.5 3 4.5 3 8a6 6 0 1 1-12 0c0-3.5 2.5-5.5 3-8a3 3 0 0 0 6 0z" />
@@ -236,7 +236,7 @@ const DishHero = ({
 
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0">
             <m.span
               key={price}
               initial={{ opacity: 0.55, y: -3 }}
@@ -254,7 +254,7 @@ const DishHero = ({
             {(!product.hasPortions || portionKey === "Full") && Number(product.originalPrice) > price && (
               <>
                 <span className="text-sm font-semibold text-slate-400 line-through">₹{product.originalPrice}</span>
-                <span className="text-xs font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                <span className="text-[11px] sm:text-xs font-bold text-red-700 bg-red-50 border border-red-200/80 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
                   Save ₹{product.originalPrice - price} ({Math.round(((product.originalPrice - price) / product.originalPrice) * 100)}% OFF)
                 </span>
               </>
