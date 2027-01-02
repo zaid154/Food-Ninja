@@ -101,20 +101,20 @@ const AuthFormShell = ({
 
         {/* Right Form Panel */}
         <div className="p-5 sm:p-7 md:col-span-7 flex flex-col justify-center">
-          <div className="mb-4 text-center md:text-left">
-            <div className="inline-flex items-center gap-3">
+          <div className="mb-4 text-left">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <Link to="/" className="group shrink-0">
                 <img
                   src={LOGO}
                   alt="Food Ninja"
-                  className="h-10 w-10 rounded-full object-contain bg-white border border-slate-200 ring-2 ring-red-500/15 group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500"
+                  className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-contain bg-white border border-slate-200 ring-2 ring-red-500/15 group-hover:scale-105 group-hover:rotate-90 transition-transform duration-500"
                 />
               </Link>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+              <h1 className="text-lg sm:text-2xl font-black tracking-tight text-slate-900 whitespace-nowrap">
                 {titlePrefix} Food<span className="text-[#E23744]">Ninja</span>
               </h1>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500">{subtitle}</p>
+            <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">{subtitle}</p>
           </div>
 
           <AnimatePresence>
