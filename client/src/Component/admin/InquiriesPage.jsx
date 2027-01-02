@@ -284,7 +284,33 @@ const AdminInquiriesPage = (props) => {
           <p>{activeTab === "order_issues" ? "No order issues reported. When customers request help on /orders/:id, tickets appear here." : "No general customer inquiries found."}</p>
         </div>
       ) : activeTab === "order_issues" ? (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <>
+          <div className="space-y-3 md:hidden">
+            {filteredList.map((inq) => {
+              const phone = inq.phone?.trim() || "";
+              const timeStr = inq.createdAt ? new Date(inq.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "";
+              const liveOrder = orders.find((o) => String(o.id) === String(inq.orderId));
+              return (
+                <div key={inq._id || inq.id} className={`rounded-xl border border-slate-200 p-3.5 space-y-2.5 ${inq.isResolved ? "bg-slate-50/70" : "bg-white"}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <CustomerInfo
+                      name={inq.name}
+                      email={inq.email}
+                      phone={phone}
+                      subject={`[Food Ninja] Regarding Order #${inq.orderId || ""} Issue: ${inq.issueCategory || inq.subject || ""}`}
+                    />
+                    <ResolutionToggle isResolved={inq.isResolved} onClick={() => toggleResolve(inq._id || inq.id, inq.isResolved)} />
+                  </div>
+                  <OrderTopicCell inq={inq} liveOrder={liveOrder} />
+                  <ExpandableMessage text={inq.message} time={timeStr} />
+                  <div className="flex justify-end border-t border-slate-100 pt-2">
+                    <InquiryActions id={inq._id || inq.id} onDelete={handleDelete} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-left text-xs min-w-[750px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
@@ -339,8 +365,34 @@ const AdminInquiriesPage = (props) => {
             </tbody>
           </table>
         </div>
+        </>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <>
+          <div className="space-y-3 md:hidden">
+            {filteredList.map((inq) => {
+              const phone = inq.phone?.trim() || "";
+              const timeStr = inq.createdAt ? new Date(inq.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "";
+              return (
+                <div key={inq._id || inq.id} className={`rounded-xl border border-slate-200 p-3.5 space-y-2.5 ${inq.isResolved ? "bg-slate-50/70" : "bg-white"}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <CustomerInfo
+                      name={inq.name}
+                      email={inq.email}
+                      phone={phone}
+                      subject={`Re: ${inq.subject || "Your Food Ninja Inquiry"}`}
+                    />
+                    <ResolutionToggle isResolved={inq.isResolved} onClick={() => toggleResolve(inq._id || inq.id, inq.isResolved)} />
+                  </div>
+                  <p className="font-bold text-slate-900 text-xs">{inq.subject || "General Inquiry"}</p>
+                  <ExpandableMessage text={inq.message} time={timeStr || "Recent"} />
+                  <div className="flex justify-end border-t border-slate-100 pt-2">
+                    <InquiryActions id={inq._id || inq.id} onDelete={handleDelete} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-left text-xs min-w-[700px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
@@ -396,6 +448,7 @@ const AdminInquiriesPage = (props) => {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

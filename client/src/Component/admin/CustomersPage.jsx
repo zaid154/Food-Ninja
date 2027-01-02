@@ -146,7 +146,60 @@ const AdminCustomersPage = (props) => {
           No registered customer accounts found.
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          <div className="space-y-3 md:hidden">
+            {visibleUsers.map((u) => {
+              const isAdmin = u.role === "admin";
+              const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(u.email)}`;
+              return (
+                <div key={u._id || u.email} className="rounded-xl border border-slate-200 bg-slate-50/40 p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xs uppercase border border-slate-200 shrink-0">
+                        {u.name ? u.name[0] : "U"}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-xs text-slate-900 truncate">{u.name || "Customer"}</p>
+                        <p className="font-mono text-[11px] text-slate-500 truncate">{u.email}</p>
+                      </div>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold border ${u.isBlocked ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>
+                      {u.isBlocked ? "Blocked" : "Active"}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+                    <span className="font-mono">{u.phone || "No phone"}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${isAdmin ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 border border-slate-200"}`}>
+                        {u.role || "user"}
+                      </span>
+                      <a
+                        href={gmailUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                      >
+                        Mail
+                      </a>
+                      {!isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => toggleBlock(u)}
+                          disabled={updatingUserId === u._id}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition disabled:opacity-60 ${u.isBlocked ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}
+                        >
+                          {updatingUserId === u._id ? "Saving..." : (u.isBlocked ? "Unblock" : "Block")}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs min-w-[850px]">
             <thead>
               <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
@@ -188,7 +241,7 @@ const AdminCustomersPage = (props) => {
                       </span>
                     </td>
                     <td className="py-3.5">
-                      <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${u.isBlocked ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
+                      <span className={`rounded-full px-2 py-1 text-[10px] font-bold border ${u.isBlocked ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>
                         {u.isBlocked ? "Blocked" : "Active"}
                       </span>
                     </td>
@@ -235,6 +288,7 @@ const AdminCustomersPage = (props) => {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {filteredUsers.length > 0 && !loading && (

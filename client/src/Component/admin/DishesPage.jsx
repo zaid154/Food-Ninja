@@ -169,14 +169,72 @@ const AdminDishesPage = (props) => {
           </div>
         </div>
 
-        <div className="overflow-x-auto max-h-[680px] overflow-y-auto pr-1">
+        <div className="max-h-[680px] overflow-y-auto pr-1">
           {filteredFoods.length === 0 ? (
             <div className="py-16 text-center text-xs text-slate-400 space-y-2">
               <p className="font-semibold text-slate-600">No dishes found matching your criteria.</p>
               <p>Try clearing your search query or changing category/stock filters.</p>
             </div>
           ) : (
-            <table className="w-full text-left text-xs min-w-[750px]">
+            <>
+              <div className="space-y-2.5 md:hidden">
+                {filteredFoods.map((f) => {
+                  const dietKey = f.dietary === "Vegan" ? "Vegan" : (f.isVeg !== false && f.dietary !== "Non-Veg") ? "Veg" : "Non-Veg";
+                  const diet = DIETARY_STYLES[dietKey] || DIETARY_STYLES.Veg;
+                  const isAvailable = f.inStock !== false;
+                  return (
+                    <div key={f.id} className="rounded-xl border border-slate-200 bg-slate-50/40 p-3 space-y-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <img
+                          src={f.image}
+                          alt={f.name}
+                          className={`h-12 w-12 rounded-xl ${f.imageFit === "contain" ? "object-contain p-0.5 bg-white" : "object-cover"} border border-slate-200 shrink-0`}
+                          onError={(e) => { e.target.src = DEFAULT_DISH_IMAGE; }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <Link to={`/restaurant/${f.id}`} target="_blank" className="font-bold text-xs text-slate-900 hover:text-red-600 line-clamp-2">
+                            {f.name}
+                          </Link>
+                          <p className="text-[10px] text-slate-400 mt-0.5">
+                            #{f.id} • {f.category} • {f.cuisine || "Indian"}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-sm font-black text-slate-900 tabular-nums">₹{f.price || f.caloriesPerServing}</span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${diet.bg}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${diet.dot}`} />
+                            <span>{diet.label}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleStock(f)}
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                              isAvailable ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-rose-50 text-rose-800 border-rose-200"
+                            }`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-emerald-600" : "bg-rose-600"}`} />
+                            <span>{isAvailable ? "In Stock" : "Sold Out"}</span>
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Link to={`/admin/foods/edit/${f.id}`} className="rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                            Edit
+                          </Link>
+                          <button type="button" onClick={() => deleteFood(f.id, f.name)} className="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[750px]">
               <thead className="sticky top-0 bg-white border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] z-10">
                 <tr>
                   <th className="pb-3 min-w-[220px]">Dish Details</th>
@@ -230,11 +288,11 @@ const AdminDishesPage = (props) => {
                           type="button"
                           onClick={() => toggleStock(f)}
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold transition cursor-pointer border ${
- isAvailable ? "bg-red-50 text-red-800 border-red-200 hover:bg-red-100" : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
+ isAvailable ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100" : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
  }`}
                           title="Click to toggle live kitchen stock"
                         >
-                          <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-red-600" : "bg-rose-600"}`} />
+                          <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-emerald-600" : "bg-rose-600"}`} />
                           <span>{isAvailable ? "In Stock" : "Sold Out"}</span>
                         </button>
                       </td>
@@ -251,6 +309,8 @@ const AdminDishesPage = (props) => {
                 })}
               </tbody>
             </table>
+              </div>
+            </>
           )}
         </div>
       </div>
