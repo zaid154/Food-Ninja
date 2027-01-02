@@ -215,7 +215,7 @@ const AdminOrdersPage = (props) => {
   }));
   const statusOptions = STATUSES.map((status) => ({
     value: status,
-    label: status === "All" ? "All statuses" : status,
+    label: status === "All" ? "All" : status,
     count: orders.filter((order) => matchesDateFilter(order) && (status === "All" || order.status === status)).length,
   }));
 
@@ -238,7 +238,7 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedDate}
               onChange={(e) => { setSelectedDate(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
             >
               {dateOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -253,7 +253,7 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedStatus}
               onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
             >
               {statusOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -300,37 +300,50 @@ const AdminOrdersPage = (props) => {
               const dateBucket = getDateBucket(o, todayKey, yesterdayKey);
               return (
                 <div key={o.id} className="rounded-xl border border-slate-200 bg-slate-50/40 p-3.5 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <a
-                          href={`/orders/${o.id}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[10px] font-bold text-red-800"
-                        >
-                          <span>#{o.id}</span>
-                        </a>
-                        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                          dateBucket === "Today"
-                            ? "border-red-200 bg-red-50 text-red-800"
-                            : dateBucket === "Yesterday"
-                              ? "border-amber-200 bg-amber-50 text-amber-800"
-                              : "border-slate-200 bg-slate-100 text-slate-600"
-                        }`}>
-                          {dateBucket === "Older" && getOrderDate(o)
-                            ? getOrderDate(o).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-                            : dateBucket}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400">{formatOrderDate(o)}</p>
+                  <div className="space-y-2 border-b border-slate-100 pb-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <a
+                        href={`/orders/${o.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[10px] font-bold text-red-800"
+                      >
+                        <span>#{o.id}</span>
+                      </a>
+                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        dateBucket === "Today"
+                          ? "border-red-200 bg-red-50 text-red-800"
+                          : dateBucket === "Yesterday"
+                            ? "border-amber-200 bg-amber-50 text-amber-800"
+                            : "border-slate-200 bg-slate-100 text-slate-600"
+                      }`}>
+                        {dateBucket === "Older" && getOrderDate(o)
+                          ? getOrderDate(o).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+                          : dateBucket}
+                      </span>
                     </div>
-                    <OrderStatusDropdown
-                      orderId={o.id}
-                      value={o.status}
-                      openUpward={visibleOrders.length > 2 && rowIdx >= visibleOrders.length - 2}
-                      onChange={(nextStatus) => onUpdateStatus(o.id, nextStatus)}
-                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="whitespace-nowrap text-[11px] text-slate-400">{formatOrderDate(o)}</p>
+                      <div className="shrink-0">
+                        <OrderStatusDropdown
+                          orderId={o.id}
+                          value={o.status}
+                          openUpward={visibleOrders.length > 2 && rowIdx >= visibleOrders.length - 2}
+                          onChange={(nextStatus) => onUpdateStatus(o.id, nextStatus)}
+                        />
+                      </div>
+                    </div>
+                    {o.status === "Cancelled" && (o.cancelledBy || o.cancelReason) && (
+                      <div className="rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-[11px] text-rose-800">
+                        {o.cancelledBy && (
+                          <span className="font-semibold">
+                            Cancelled by {o.cancelledBy === "user" ? "Customer" : o.cancelledBy === "admin" ? "Admin" : o.cancelledBy}
+                          </span>
+                        )}
+                        {o.cancelledBy && o.cancelReason && <span className="mx-1 text-rose-400">•</span>}
+                        {o.cancelReason && <span className="text-rose-700">{o.cancelReason}</span>}
+                      </div>
+                    )}
                   </div>
 
                   <div className="text-xs">
