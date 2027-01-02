@@ -175,7 +175,7 @@ const updateOrderStatus = async (req, res) => {
           updateFields.paymentStatus = "Pending";
         }
       }
-      const order = await Order.findOneAndUpdate(query, updateFields, { new: true, runValidators: true });
+      const order = await Order.findOneAndUpdate(query, updateFields, { returnDocument: "after", runValidators: true });
       return res.json({ message: "Order status updated!", order });
     }
     if (!isOwner(existing, req.user)) return res.status(403).json({ message: "Forbidden: You cannot modify another user's order." });
@@ -188,7 +188,7 @@ const updateOrderStatus = async (req, res) => {
       cancelReason: cleanReason || "Cancelled by customer",
       paymentStatus: existing.paymentStatus === "Paid" ? "Refund Initiated" : "Cancelled",
     };
-    const order = await Order.findOneAndUpdate({ ...query, status: "Placed" }, customerCancelFields, { new: true, runValidators: true });
+    const order = await Order.findOneAndUpdate({ ...query, status: "Placed" }, customerCancelFields, { returnDocument: "after", runValidators: true });
     if (!order) return res.status(409).json({ message: "Order status changed before cancellation could complete." });
     return res.json({ message: "Order cancelled successfully.", order });
   } catch (err) {

@@ -75,7 +75,7 @@ const replyInquiry = async (req, res) => {
     const inquiry = await Inquiry.findByIdAndUpdate(
       req.params.id,
       { status: "Replied", replyMessage: reply.trim(), repliedAt: new Date() },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!inquiry) return res.status(404).json({ success: false, message: "Inquiry not found." });
     return res.json({ success: true, message: "Reply recorded successfully", inquiry });

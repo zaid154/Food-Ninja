@@ -77,7 +77,7 @@ const saveMyCart = async (req, res) => {
     const cart = await Cart.findOneAndUpdate(
       { userId: req.user._id },
       { $set: { items } },
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+      { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }
     ).lean();
     return res.json({ success: true, items: formatItems(cart.items, recipes) });
   } catch {
