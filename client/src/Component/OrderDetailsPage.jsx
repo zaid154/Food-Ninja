@@ -426,23 +426,16 @@ const OrderDetailsPage = () => {
 
                 <div className="flex justify-between border-t border-slate-200 pt-3 text-sm font-bold text-slate-900">
                   <span>Grand Total</span>
-                  <span className="text-base">₹{pricing.grandTotal}</span>
+                  <span className="text-base tabular-nums">₹{pricing.grandTotal}</span>
                 </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
-                <span className="font-medium text-slate-500">Payment Mode</span>
-                <span className="font-bold text-slate-800">
-                  {order.payment || "Cash on Delivery"} ({paymentStatus})
-                </span>
               </div>
             </div>
           </div>
 
           <div className="space-y-4">
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                <svg className="h-4 w-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -453,15 +446,18 @@ const OrderDetailsPage = () => {
                 <h3 className="text-sm font-bold text-slate-900">Delivery Address</h3>
               </div>
               <div className="space-y-1 text-xs">
-                <p className="text-sm font-bold text-slate-900">{order.customerName}</p>
-                <p className="font-mono text-slate-500">+91 {order.phone}</p>
-                <p className="pt-1 font-medium leading-relaxed text-slate-600">{order.address}</p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <p className="text-sm font-bold text-slate-900">{order.customerName}</p>
+                  <span className="text-slate-300">•</span>
+                  <p className="font-mono text-slate-500">+91 {order.phone}</p>
+                </div>
+                <p className="pt-0.5 font-medium leading-relaxed text-slate-600 [overflow-wrap:anywhere]">{order.address}</p>
               </div>
             </div>
 
-            <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                <svg className="h-4 w-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -477,8 +473,8 @@ const OrderDetailsPage = () => {
               </div>
             </div>
 
-            <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <h3 className="text-sm font-bold text-slate-900">Payment Details</h3>
                 {isDemo && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-800">
