@@ -277,7 +277,7 @@ const ContactPage = () => {
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 sm:text-sm">
               <span>{brandName} Customer Care</span>
-              <span aria-hidden="true">•</span>
+              <span className="hidden sm:inline" aria-hidden="true">•</span>
               <span className="whitespace-nowrap">Mon–Sun, {storeSettings.operatingHoursText || DEFAULT_STORE_SETTINGS.operatingHoursText}</span>
             </p>
           </div>
@@ -428,12 +428,12 @@ const ContactPage = () => {
                   </div>
 
                   <div className="flex flex-1 flex-col">
-                    <div className="mb-1 flex items-center justify-between">
+                    <div className="mb-1 flex items-center justify-between gap-2">
                       <label htmlFor="contact-message" className="block text-xs font-bold text-slate-700">
-                        Describe Your Issue or Message <span className="text-rose-500">*</span>
+                        Describe Your Issue <span className="text-rose-500">*</span>
                       </label>
-                      <span className="text-[10px] font-medium tabular-nums text-slate-400">
-                        {form.message.trim().length}/10 min chars
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-medium tabular-nums text-slate-400">
+                        {form.message.trim().length}/10 min
                       </span>
                     </div>
                     <textarea
