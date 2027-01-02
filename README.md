@@ -22,17 +22,18 @@ Food Ninja is a full-stack food ordering platform built with the MERN stack (Mon
 - **Verified Buyer Reviews:** Review submission is unlocked strictly after order delivery and validated server-side.
 - **Cart & Wishlist:** Signed-in users sync their cart to MongoDB (`GET/PUT /api/users/cart`); guests store carts in browser storage until login. Wishlist stays browser-local.
 - **Store Hours & Closed Notices (IST):** Live banners in header, cart, and checkout reflect kitchen hours (daytime or overnight IST windows) or manual pause notices. `POST /api/orders` rejects orders with `403` when closed.
-- **Razorpay / COD Checkout & Live Order Tracking:** Server recalculates all totals (`calculateServerOrderTotal.js`) and verifies Razorpay HMAC SHA256 signatures. Order pages (`/orders/:id`) show `Placed` → `Preparing` → `Out for Delivery` → `Delivered` with 10-second live auto-polling (pauses on hidden tabs via `visibilitychange`).
+- **Razorpay / COD Checkout & Live Order Tracking:** Server recalculates all totals (`calculateServerOrderTotal.js`) and verifies Razorpay HMAC SHA256 signatures. Order pages (`/orders/:id`) show `Placed` → `Preparing` → `Out for Delivery` → `Delivered` with 10-second live auto-polling (pauses on hidden tabs via `visibilitychange`), A4 GST invoice printing, and cancellation tracking (`cancelledBy` & `cancelReason`).
+- **Mobile-First Responsive Storefront:** Every storefront, menu, dish, cart, checkout, order, contact, about, and auth page is responsive across small mobile viewports through desktop.
 - **Support & Order Issue Desk:** `/contact` with click-to-copy info, inline validation, FAQs, and honest network error reporting.
 - **Brand Identity & Motion:** Custom circular shuriken-leaf brand mark across Header, Footer, Auth, and Admin, plus smooth Motion transitions respecting `prefers-reduced-motion`.
 
 ### Admin Operations (`/admin`)
 - **Overview Dashboard (`/admin`):** 5 core metric cards (Revenue, Live Orders, Dishes, Categories, Inquiries), recent orders with dish photo thumbnails, and quick actions (`+ Add Dish`, `Settings`, `Storefront`).
-- **Dishes Inventory (`/admin/foods`) & Editor (`/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggles, category chips, search, portion pricing, `cover`/`contain` image fit, native `<select>` + `<datalist>` cuisine input, and nutrition macros (`/admin/dishes*` redirects here).
-- **Orders Fulfillment (`/admin/orders`):** Date/status filters, dish photo thumbnails + Veg/Non-Veg dots per ordered item, status updates via native `<select>`, and **80mm POS thermal receipt / KOT printing** (`OrderInvoiceModal.jsx`).
+- **Dishes Inventory (`/admin/foods`) & Editor (`/admin/foods/new`, `/admin/foods/edit/:id`):** Live stock toggles, category chips, search, portion pricing, `cover`/`contain` image fit, native `<select>` + `<datalist>` cuisine input, nutrition macros, and responsive mobile cards + desktop table (`/admin/dishes*` redirects here).
+- **Orders Fulfillment (`/admin/orders`):** Date/status filters with quick reset & active filter highlights, dish photo thumbnails + Veg/Non-Veg dots per ordered item, cancellation reason/actor display, custom status dropdown, and **80mm POS thermal receipt / KOT printing** (`OrderInvoiceModal.jsx`).
 - **Categories Manager (`/admin/categories`):** Manage card background themes, ordering, active state, and homepage showcase picks.
-- **Store Settings (`/admin/settings`):** Open/pause toggle, announcement banner, IST operating hours via native `<input type="time" />`, and delivery/packaging/GST fees.
-- **Customers (`/admin/customers`) & Inquiries (`/admin/inquiries`):** Account block/unblock controls (protecting admin accounts) and separate tabs for urgent live order tickets and general inquiries.
+- **Store Settings (`/admin/settings`):** Open/pause toggle, announcement banner with live preview, IST operating hours via native `<input type="time" />`, and delivery/packaging/GST fees.
+- **Customers (`/admin/customers`) & Inquiries (`/admin/inquiries`):** Account block/unblock controls (protecting admin accounts) and separate tabs for urgent live order tickets and general inquiries, all with mobile card views.
 
 ---
 
