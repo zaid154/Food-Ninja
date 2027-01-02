@@ -84,8 +84,8 @@ const AdminDishesPage = (props) => {
       <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4 overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 border-b border-slate-100 pb-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-extrabold text-slate-900">Menu Inventory & Stock Management</h2>
+            <div className="flex items-center justify-between sm:justify-start gap-2">
+              <h2 className="text-base font-extrabold text-slate-900 truncate">Menu Inventory</h2>
               <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                 {filteredFoods.length} of {foods.length} Dishes
               </span>
@@ -144,7 +144,7 @@ const AdminDishesPage = (props) => {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs">
             <span className="text-slate-400 font-semibold mr-0.5 text-[11px] shrink-0">Stock:</span>
             {[
               { id: "All", label: "All", count: foods.length },
@@ -157,7 +157,7 @@ const AdminDishesPage = (props) => {
                   key={st.id}
                   type="button"
                   onClick={() => setSelectedStock(st.id)}
-                  className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  className={`whitespace-nowrap rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
  isSelected ? "bg-slate-900 text-white font-bold" : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
  }`}
                 >
