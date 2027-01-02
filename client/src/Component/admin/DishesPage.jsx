@@ -11,7 +11,7 @@ export const FOOD_CUISINES = [
 ];
 
 const DIETARY_STYLES = {
-  Vegan: { bg: "bg-red-50 text-red-800 border-red-200", dot: "bg-red-600", label: "VEGAN" },
+  Vegan: { bg: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "bg-emerald-600", label: "VEGAN" },
   Veg: { bg: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-600", label: "VEG" },
   "Non-Veg": { bg: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-600", label: "NON-VEG" },
 };
@@ -80,22 +80,22 @@ const AdminDishesPage = (props) => {
   };
 
   return (
-    <div className="w-full space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
+    <div className="w-full min-w-0 space-y-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4 overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 border-b border-slate-100 pb-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-extrabold text-slate-900">Menu Inventory & Stock Management</h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                 {filteredFoods.length} of {foods.length} Dishes
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-400 mt-1">
               Catalog across {availableCategories.length} categories. Toggle dish availability or edit details.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
             <div className="relative w-full sm:w-64">
               <input
                 type="text"
@@ -111,7 +111,7 @@ const AdminDishesPage = (props) => {
 
             <Link
               to="/admin/foods/new"
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition shrink-0 ${
+              className={`inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition shrink-0 ${
  availableCategories.length ? "bg-red-700 hover:bg-red-800 cursor-pointer" : "bg-slate-400 pointer-events-none"
  }`}
               title={availableCategories.length ? "Add a new dish to the live customer menu" : "Create a category before adding dishes"}
@@ -125,7 +125,7 @@ const AdminDishesPage = (props) => {
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+          <div className="min-w-0 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
             <span className="text-slate-400 font-semibold mr-1 text-[11px] shrink-0">Category:</span>
             {["All", ...availableCategories].map((cat) => {
               const isSelected = selectedCategory === cat;
@@ -134,7 +134,7 @@ const AdminDishesPage = (props) => {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
  isSelected ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
  }`}
                 >
@@ -144,8 +144,8 @@ const AdminDishesPage = (props) => {
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs shrink-0">
-            <span className="text-slate-400 font-semibold mr-1 text-[11px]">Stock:</span>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-slate-400 font-semibold mr-0.5 text-[11px] shrink-0">Stock:</span>
             {[
               { id: "All", label: "All", count: foods.length },
               { id: "In Stock", label: "In Stock", count: foods.filter((f) => f.inStock !== false).length },
@@ -157,7 +157,7 @@ const AdminDishesPage = (props) => {
                   key={st.id}
                   type="button"
                   onClick={() => setSelectedStock(st.id)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
  isSelected ? "bg-slate-900 text-white font-bold" : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
  }`}
                 >
@@ -219,11 +219,11 @@ const AdminDishesPage = (props) => {
                             <span>{isAvailable ? "In Stock" : "Sold Out"}</span>
                           </button>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <Link to={`/admin/foods/edit/${f.id}`} className="rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                        <div className="ml-auto flex items-center gap-1.5">
+                          <Link to={`/admin/foods/edit/${f.id}`} className="whitespace-nowrap rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700">
                             Edit
                           </Link>
-                          <button type="button" onClick={() => deleteFood(f.id, f.name)} className="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                          <button type="button" onClick={() => deleteFood(f.id, f.name)} className="whitespace-nowrap rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-[11px] font-bold text-rose-700">
                             Delete
                           </button>
                         </div>
