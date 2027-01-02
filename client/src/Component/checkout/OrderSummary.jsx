@@ -19,7 +19,7 @@ const CheckoutOrderSummary = ({ items, pricing, settings, submitting }) => {
     ];
 
     return (
-        <aside className="sticky top-20 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs lg:order-2">
+        <aside className="min-w-0 w-full lg:sticky lg:top-20 rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-xs lg:order-2">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#E23744]">

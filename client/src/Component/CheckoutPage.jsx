@@ -405,8 +405,8 @@ const CheckoutPage = () => {
     }
 
     return (
-        <section className="bg-slate-50/70 px-4 py-5 sm:py-7 min-h-[85vh]">
-            <div className="mx-auto max-w-6xl">
+        <section className="bg-slate-50/70 px-3 sm:px-4 py-5 sm:py-7 min-h-[85vh] overflow-x-hidden">
+            <div className="mx-auto max-w-6xl min-w-0">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <Link

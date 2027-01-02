@@ -56,7 +56,7 @@ const CheckoutDeliveryPayment = ({ settings, error, addressState, paymentState }
     const isClosed = settings.restaurantOpen === false || settings.isEffectiveOpen === false;
 
     return (
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs lg:order-1">
+        <section className="min-w-0 w-full rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-xs lg:order-1">
             <header className="mb-4 flex items-center gap-3 border-b border-slate-100 pb-3.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#E23744]">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -92,13 +92,13 @@ const CheckoutDeliveryPayment = ({ settings, error, addressState, paymentState }
                 </div>
 
                 {!isEditingAddress ? (
-                    <div className="pl-7 text-xs text-slate-600">
+                    <div className="pl-7 min-w-0 text-xs text-slate-600">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <strong className="text-slate-900">{name}</strong>
                             <span className="text-slate-400">•</span>
                             <span className="font-medium text-slate-600">+91 {phone}</span>
                         </div>
-                        <p className="mt-0.5 break-words leading-relaxed text-slate-500">
+                        <p className="mt-0.5 break-words [overflow-wrap:anywhere] leading-relaxed text-slate-500">
                             {house}, {street}{landmark ? `, Near ${landmark}` : ""}{city ? `, ${city}` : ""} — <span className="font-mono text-[11px] text-slate-500">{pincode}</span>
                         </p>
                     </div>
