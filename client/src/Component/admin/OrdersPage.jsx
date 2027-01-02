@@ -238,7 +238,9 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedDate}
               onChange={(e) => { setSelectedDate(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+              className={`mt-1 block w-full rounded-lg border px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer ${
+                selectedDate !== "All Dates" ? "border-red-300 bg-red-50/50" : "border-slate-200 bg-white"
+              }`}
             >
               {dateOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -253,7 +255,9 @@ const AdminOrdersPage = (props) => {
             <select
               value={selectedStatus}
               onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
-              className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+              className={`mt-1 block w-full rounded-lg border px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-semibold text-slate-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer ${
+                selectedStatus !== "All" ? "border-red-300 bg-red-50/50" : "border-slate-200 bg-white"
+              }`}
             >
               {statusOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -277,19 +281,24 @@ const AdminOrdersPage = (props) => {
       </div>
 
       {filteredOrders.length === 0 ? (
-        <div className="py-12 text-center">
+        <div className="py-12 text-center space-y-2.5">
           <p className="text-xs text-slate-500">
             {selectedDate === "Today" && orders.length > 0 && !search && selectedStatus === "All"
               ? "No orders have been placed today yet."
               : "No orders found for these filters."}
           </p>
-          {selectedDate !== "All Dates" && orders.some((order) => getDateBucket(order, todayKey, yesterdayKey) !== selectedDate) && (
+          {(selectedDate !== "All Dates" || selectedStatus !== "All" || search.trim() !== "") && orders.length > 0 && (
             <button
               type="button"
-              onClick={() => { setSelectedDate("All Dates"); setPage(1); }}
-              className="mt-2 text-xs font-bold text-red-700 hover:underline"
+              onClick={() => {
+                setSelectedDate("All Dates");
+                setSelectedStatus("All");
+                setSearch("");
+                setPage(1);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer"
             >
-              Show all dates
+              Reset filters (show all {orders.length} orders)
             </button>
           )}
         </div>
