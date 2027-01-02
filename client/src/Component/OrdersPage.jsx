@@ -190,14 +190,14 @@ const OrdersPage = () => {
                                     onClick={() => navigate(`/orders/${order.id}`)}
                                     className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 transition hover:border-slate-300"
                                 >
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-                                            <span className="font-mono text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded whitespace-nowrap">
+                                    <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                                        <div className="min-w-0 space-y-1">
+                                            <span className="inline-block font-mono text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded whitespace-nowrap">
                                                 #{order.id}
                                             </span>
-                                            <span className="text-[11px] sm:text-xs text-slate-400 whitespace-nowrap">
+                                            <p className="text-[11px] text-slate-400 whitespace-nowrap">
                                                 {order.date}
-                                            </span>
+                                            </p>
                                         </div>
 
                                         <div className="flex items-center gap-2 shrink-0">
@@ -214,18 +214,26 @@ const OrdersPage = () => {
                                     </div>
 
                                     <div className="my-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-                                        <div className="min-w-0 space-y-1">
-                                            <h3 className="text-sm font-bold text-slate-900 leading-snug">
-                                                {itemsSummary}
-                                            </h3>
-                                            <p className="text-xs text-slate-500">
-                                                {totalQty} item{totalQty > 1 ? "s" : ""} • {order.payment || "Cash on Delivery"}
-                                            </p>
-                                            {order.address && (
-                                                <p className="text-xs text-slate-400 truncate" title={order.address}>
-                                                    {order.address}
-                                                </p>
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            {firstItem?.image && (
+                                                <img
+                                                    src={firstItem.image}
+                                                    alt={firstItemName}
+                                                    loading="lazy"
+                                                    onError={(e) => {
+                                                        e.currentTarget.style.display = "none";
+                                                    }}
+                                                    className="h-12 w-12 shrink-0 rounded-xl border border-slate-100 bg-slate-50 object-cover"
+                                                />
                                             )}
+                                            <div className="min-w-0 space-y-0.5">
+                                                <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
+                                                    {itemsSummary}
+                                                </h3>
+                                                <p className="text-xs text-slate-500">
+                                                    {totalQty} item{totalQty > 1 ? "s" : ""} • {order.payment || "Cash on Delivery"}
+                                                </p>
+                                            </div>
                                         </div>
 
                                         <div className="flex items-baseline justify-between sm:block sm:text-right shrink-0 pt-2 border-t border-slate-100 sm:border-0 sm:pt-0">
