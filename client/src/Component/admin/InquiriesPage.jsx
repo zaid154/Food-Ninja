@@ -209,27 +209,27 @@ const AdminInquiriesPage = (props) => {
   });
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-sm font-bold text-slate-900">Customer Inquiries & Order Resolution Desk</h2>
           <p className="text-xs text-slate-400 mt-0.5">Resolve live order issues directly or reply to general customer messages</p>
         </div>
         {openIssues > 0 ? (
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-bold text-rose-800">
-            <span className="h-2 w-2 rounded-full bg-rose-600" />
+          <div className="inline-flex w-fit self-start sm:self-auto whitespace-nowrap items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-[11px] sm:text-xs font-bold text-rose-800">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600" />
             <span>{openIssues} Urgent Order Issue{openIssues > 1 ? "s" : ""} Pending</span>
           </div>
         ) : (
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-bold text-red-800">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+          <div className="inline-flex w-fit self-start sm:self-auto whitespace-nowrap items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] sm:text-xs font-bold text-emerald-800">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
             <span>All Order Issues Resolved</span>
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div className="grid w-full grid-cols-2 sm:flex sm:w-auto items-center gap-2">
           {[
             { id: "order_issues", label: "Live Order Issues", openCount: openIssues, totalCount: orderIssues.length, badgeBg: "bg-rose-500" },
             { id: "general", label: "General Inquiries", openCount: openGeneral, totalCount: generalInquiries.length, badgeBg: "bg-red-600" },
@@ -240,13 +240,13 @@ const AdminInquiriesPage = (props) => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold whitespace-nowrap transition cursor-pointer ${
  isActive ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
  }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  className={`shrink-0 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] font-bold ${
                     tab.openCount > 0
                       ? `${tab.badgeBg} text-white`
                       : isActive
@@ -281,7 +281,7 @@ const AdminInquiriesPage = (props) => {
 
       {filteredList.length === 0 ? (
         <div className="py-12 text-center text-xs text-slate-400 space-y-2">
-          <p>{activeTab === "order_issues" ? "No order issues reported. When customers request help on /orders/:id, tickets appear here." : "No general customer inquiries found."}</p>
+          <p>{activeTab === "order_issues" ? "No order issues reported. When customers request help on an order, tickets appear here." : "No general customer inquiries found."}</p>
         </div>
       ) : activeTab === "order_issues" ? (
         <>
