@@ -2,7 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { cancelOrder } from "../utils/ordersSlice";
-import { API_BASE_URL, LOGO } from "../utils/Constants";
+import { API_BASE_URL } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import UserContext from "./Usercontext";
 import { getSavedOrderPricing, formatPortionLabel } from "../utils/orderPricing";
@@ -326,18 +326,6 @@ const OrderDetailsPage = () => {
 
         <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr]">
           <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <img
-                src={LOGO}
-                alt="Food Ninja Kitchen"
-                className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain p-0.5 shadow-2xs"
-              />
-              <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">Food Ninja Kitchen</h2>
-                <p className="text-xs text-slate-500">Freshly Prepared • Express Delivery</p>
-              </div>
-            </div>
-
             <div>
               <h3 className="pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
                 Items Ordered ({order.items?.length || 0})
