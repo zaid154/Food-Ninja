@@ -144,7 +144,7 @@ const AdminDishesPage = (props) => {
             })}
           </div>
 
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5 text-xs">
+          <div className="grid grid-cols-3 sm:flex sm:flex-nowrap sm:items-center sm:shrink-0 gap-1.5 text-xs">
             <span className="hidden sm:inline text-slate-400 font-semibold mr-0.5 text-[11px] shrink-0">Stock:</span>
             {[
               { id: "All", label: "All", count: foods.length },
