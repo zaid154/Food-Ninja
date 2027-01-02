@@ -97,8 +97,8 @@ const MenuFilterBar = ({
           </AnimatePresence>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 ml-auto w-full sm:w-auto justify-start sm:justify-end">
-          <div className="relative flex-1 sm:flex-none sm:w-48 md:w-56 focus-within:sm:w-64 md:focus-within:w-72 transition-all duration-200">
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto justify-start sm:justify-end">
+          <div className="relative w-full sm:w-48 md:w-56 focus-within:sm:w-64 md:focus-within:w-72 transition-all duration-200">
             <svg
               viewBox="0 0 24 24"
               className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"

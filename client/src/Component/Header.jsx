@@ -534,9 +534,7 @@ const Header = () => {
       <AnimatePresence initial={false}>
         {mobileOpen && (
           <CollapseSection className="border-t border-slate-100 bg-white md:hidden">
-            <div className="space-y-3 px-6 py-4">
-              <SearchForm compact value={query} onChange={setQuery} onSubmit={submitSearch} />
-
+            <div className="space-y-1 px-4 py-3">
               {NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
@@ -544,7 +542,7 @@ const Header = () => {
                   end={item.end}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+                    `flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                       isActive
                         ? "bg-red-50 text-red-700"
                         : "text-slate-800 hover:bg-slate-50 hover:text-red-700"
@@ -560,22 +558,24 @@ const Header = () => {
                 </NavLink>
               ))}
 
-              <Link
+              <NavLink
                 to="/orders"
                 onClick={() => setMobileOpen(false)}
-                className="block text-sm font-semibold text-slate-800 transition-colors hover:text-red-700"
+                className={({ isActive }) =>
+                  `flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? "bg-red-50 text-red-700"
+                      : "text-slate-800 hover:bg-slate-50 hover:text-red-700"
+                  }`
+                }
               >
-                My Orders
-              </Link>
-              {!user && (
-                <Link
-                  to="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="block text-sm font-bold text-red-700"
-                >
-                  Sign In
-                </Link>
-              )}
+                {({ isActive }) => (
+                  <>
+                    <span>My Orders</span>
+                    {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-600" />}
+                  </>
+                )}
+              </NavLink>
             </div>
           </CollapseSection>
         )}

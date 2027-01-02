@@ -395,9 +395,9 @@ const DishPage = () => {
               {isHealthy ? "Browse balanced bowls and lighter meals cooked fresh in our kitchen." : "Browse 300 freshly prepared dishes across 20 categories."}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {dish.category && <Link to={catLink} className="btn-secondary rounded-xl border-[#E23744] text-[#E23744] hover:bg-rose-50">More {dish.category} →</Link>}
-            <Link to="/menu" className="btn-primary rounded-xl px-4 py-2 bg-[#E23744] hover:bg-[#c81e2b]">Browse Full Menu →</Link>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            {dish.category && <Link to={catLink} className="btn-secondary justify-center text-center rounded-xl border-[#E23744] text-[#E23744] hover:bg-rose-50">More {dish.category} →</Link>}
+            <Link to="/menu" className="btn-primary justify-center text-center rounded-xl px-4 py-2 bg-[#E23744] hover:bg-[#c81e2b]">Browse Full Menu →</Link>
           </div>
         </RevealSection>
       </div>

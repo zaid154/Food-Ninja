@@ -20,7 +20,7 @@ const DishTabs = ({
     transition={{ duration: 0.35, delay: 0.12, ease: FN_EASE }}
     className="pt-4 pb-8 border-b border-slate-100 mb-8"
   >
-    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 mb-6 overflow-x-auto max-w-full scrollbar-none">
+    <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 mb-6 w-full sm:w-auto">
       {[
         { id: "description", label: "Description" },
         { id: "ingredients", label: "Ingredients" },
@@ -30,7 +30,7 @@ const DishTabs = ({
           key={tab.id}
           type="button"
           onClick={() => onTabChange(tab.id)}
-          className={`relative rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+          className={`relative rounded-lg px-2 sm:px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
  activeTab === tab.id ? "text-slate-900" : "text-slate-500 hover:text-slate-800"
  }`}
         >
@@ -74,7 +74,7 @@ const DishTabs = ({
                   {nutritionRows.length > 0 ? "Nutrition & Kitchen Details" : "Kitchen Details"}
                 </h3>
                 {nutritionRows.length > 0 && nutritionScope && (
-                  <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700">
+                  <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700">
                     {nutritionScope}
                   </span>
                 )}
@@ -90,12 +90,24 @@ const DishTabs = ({
                 </div>
               )}
               <div className="text-xs divide-y divide-slate-100">
-                {dishSpecsRows.map(({ label, val, tabular }) => (
-                  <div key={label} className="flex items-center justify-between py-2">
-                    <span className="text-slate-500">{label}</span>
-                    <span className={`font-bold text-slate-900${tabular ? " tabular-nums" : ""}`}>{val}</span>
-                  </div>
-                ))}
+                {dishSpecsRows.map(({ label, val, tabular }) => {
+                  const isLongVal = String(val || "").length > 28;
+                  return (
+                    <div
+                      key={label}
+                      className={
+                        isLongVal
+                          ? "flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2.5"
+                          : "flex items-center justify-between gap-4 py-2"
+                      }
+                    >
+                      <span className="shrink-0 whitespace-nowrap text-slate-500">{label}</span>
+                      <span className={`font-bold text-slate-900 ${isLongVal ? "sm:text-right leading-relaxed" : "text-right"}${tabular ? " tabular-nums" : ""}`}>
+                        {val}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
