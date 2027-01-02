@@ -8,7 +8,7 @@ import UserContext from "./Usercontext";
 import { getSavedOrderPricing, formatPortionLabel } from "../utils/orderPricing";
 import { useAppDialog } from "./AppDialog";
 import { readArrayStorage } from "../utils/storage";
-import { getOrderStatusMeta } from "./SharedUI";
+import { getOrderStatusMeta, VegBadge } from "./SharedUI";
 import OrderInvoiceModal from "./admin/OrderInvoiceModal";
 
 const TIMELINE_STEPS = [
@@ -346,17 +346,8 @@ const OrderDetailsPage = () => {
                   const qty = item.quantity || 1;
                   const isVeg = item.isVeg !== false && item.dietary !== "Non-Veg";
                   return (
-                    <div key={idx} className="flex items-center justify-between gap-3 py-3">
-                      <div className="flex items-center gap-3">
-                        <span
-                          title={isVeg ? "Pure Veg" : "Non-Veg"}
-                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border p-0.5 ${
-                            isVeg ? "border-red-600" : "border-rose-600"
-                          }`}
-                        >
-                          <span className={`h-2 w-2 rounded-full ${isVeg ? "bg-red-600" : "bg-rose-600"}`} />
-                        </span>
-
+                    <div key={idx} className="flex items-start justify-between gap-2.5 sm:gap-3 py-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
                         {item.image && (item.id || item._id ? (
                           <Link to={`/restaurant/${item.id || item._id}`} className="shrink-0">
                             <img
@@ -365,7 +356,7 @@ const OrderDetailsPage = () => {
                               onError={(e) => {
                                 e.target.style.display = "none";
                               }}
-                              className="h-11 w-11 rounded-lg border border-slate-200 bg-slate-100 object-cover transition hover:opacity-85"
+                              className="h-12 w-12 rounded-xl border border-slate-200 bg-slate-100 object-cover transition hover:opacity-85"
                             />
                           </Link>
                         ) : (
@@ -375,27 +366,30 @@ const OrderDetailsPage = () => {
                             onError={(e) => {
                               e.target.style.display = "none";
                             }}
-                            className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover"
+                            className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-slate-100 object-cover"
                           />
                         ))}
 
-                        <div>
-                          {item.id || item._id ? (
-                            <Link
-                              to={`/restaurant/${item.id || item._id}`}
-                              className="text-sm font-semibold text-slate-800 hover:text-red-700 transition"
-                            >
-                              {item.name || item.title}
-                            </Link>
-                          ) : (
-                            <h4 className="text-sm font-semibold text-slate-800">{item.name || item.title}</h4>
-                          )}
-                          <div className="mt-0.5 flex items-center gap-2">
-                            <p className="text-xs text-slate-400">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start gap-1.5">
+                            <VegBadge isVeg={isVeg} className="mt-0.5 inline-flex shrink-0" />
+                            {item.id || item._id ? (
+                              <Link
+                                to={`/restaurant/${item.id || item._id}`}
+                                className="text-xs sm:text-sm font-semibold leading-snug text-slate-800 hover:text-red-700 transition"
+                              >
+                                {item.name || item.title}
+                              </Link>
+                            ) : (
+                              <h4 className="text-xs sm:text-sm font-semibold leading-snug text-slate-800">{item.name || item.title}</h4>
+                            )}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <p className="text-[11px] sm:text-xs text-slate-400">
                               {qty} × ₹{price}
                             </p>
                             {item.portionSize && (
-                              <span className="text-xs text-red-700">{formatPortionLabel(item.portionSize, item)}</span>
+                              <span className="text-[11px] sm:text-xs text-red-700">{formatPortionLabel(item.portionSize, item)}</span>
                             )}
                             {isDelivered && (
                               <Link
@@ -409,7 +403,7 @@ const OrderDetailsPage = () => {
                         </div>
                       </div>
 
-                      <span className="text-sm font-bold text-slate-900">₹{price * qty}</span>
+                      <span className="shrink-0 pt-0.5 text-xs sm:text-sm font-bold text-slate-900 tabular-nums">₹{price * qty}</span>
                     </div>
                   );
                 })}
