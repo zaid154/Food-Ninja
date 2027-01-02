@@ -102,32 +102,33 @@ const CartPage = () => {
   return (
     <section className="min-h-screen bg-slate-50 px-4 py-5 sm:py-7 md:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900">Shopping Cart</h1>
-              <span className="rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-xs font-bold border border-red-200">
-                {dishCount} {dishCount === 1 ? "Dish" : "Dishes"}
-              </span>
+        <div className="mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5">
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-2xl font-black text-slate-900">Shopping Cart</h1>
+                <span className="rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-[11px] font-bold border border-red-200 whitespace-nowrap">
+                  {dishCount} {dishCount === 1 ? "Dish" : "Dishes"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs font-medium text-slate-500">{summaryLabel}</p>
             </div>
-            <p className="mt-1 text-xs font-medium text-slate-500">{summaryLabel}</p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Link
               to="/menu"
-              className="text-xs font-bold text-red-700 hover:text-red-800 flex items-center gap-1 transition"
+              className="flex-1 sm:flex-none justify-center rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-[#E23744] hover:bg-red-50 flex items-center gap-1 transition"
             >
               <span>+ Add More Dishes</span>
             </Link>
-            <span className="text-slate-300">|</span>
             <button
               type="button"
               onClick={() => dispatch(clearCart())}
-              className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition flex items-center gap-1 cursor-pointer"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 transition flex items-center gap-1 cursor-pointer"
               title="Remove all items from cart"
             >
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
               </svg>
@@ -164,7 +165,7 @@ const CartPage = () => {
                     </span>
                   </div>
                 )}
-                <span className="text-[10px] font-bold text-red-800 uppercase tracking-wide">FoodNinja Express</span>
+                <span className="hidden sm:inline text-[10px] font-bold text-red-800 uppercase tracking-wide shrink-0">FoodNinja Express</span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-red-100">
                 <m.div
