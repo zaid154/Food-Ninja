@@ -2,7 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { cancelOrder } from "../utils/ordersSlice";
-import { API_BASE_URL } from "../utils/Constants";
+import { API_BASE_URL, LOGO } from "../utils/Constants";
 import { authFetch } from "../utils/authClient";
 import UserContext from "./Usercontext";
 import { getSavedOrderPricing, formatPortionLabel } from "../utils/orderPricing";
@@ -327,12 +327,14 @@ const OrderDetailsPage = () => {
         <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr]">
           <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-sm font-black text-red-700">
-                FN
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Food Ninja Kitchen</h2>
-                <p className="text-xs text-slate-400">North Indian, Mughlai, Fast Food • Express Delivery</p>
+              <img
+                src={LOGO}
+                alt="Food Ninja Kitchen"
+                className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain p-0.5 shadow-2xs"
+              />
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">Food Ninja Kitchen</h2>
+                <p className="text-xs text-slate-500">Freshly Prepared • Express Delivery</p>
               </div>
             </div>
 
@@ -346,8 +348,8 @@ const OrderDetailsPage = () => {
                   const qty = item.quantity || 1;
                   const isVeg = item.isVeg !== false && item.dietary !== "Non-Veg";
                   return (
-                    <div key={idx} className="flex items-start justify-between gap-2.5 sm:gap-3 py-3">
-                      <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
+                    <div key={idx} className="flex items-center justify-between gap-3 py-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         {item.image && (item.id || item._id ? (
                           <Link to={`/restaurant/${item.id || item._id}`} className="shrink-0">
                             <img
@@ -371,21 +373,19 @@ const OrderDetailsPage = () => {
                         ))}
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-start gap-1.5">
-                            <VegBadge isVeg={isVeg} className="mt-0.5 inline-flex shrink-0" />
-                            {item.id || item._id ? (
-                              <Link
-                                to={`/restaurant/${item.id || item._id}`}
-                                className="text-xs sm:text-sm font-semibold leading-snug text-slate-800 hover:text-red-700 transition"
-                              >
-                                {item.name || item.title}
-                              </Link>
-                            ) : (
-                              <h4 className="text-xs sm:text-sm font-semibold leading-snug text-slate-800">{item.name || item.title}</h4>
-                            )}
-                          </div>
+                          {item.id || item._id ? (
+                            <Link
+                              to={`/restaurant/${item.id || item._id}`}
+                              className="block text-xs sm:text-sm font-semibold leading-snug text-slate-800 hover:text-red-700 transition line-clamp-2"
+                            >
+                              {item.name || item.title}
+                            </Link>
+                          ) : (
+                            <h4 className="text-xs sm:text-sm font-semibold leading-snug text-slate-800 line-clamp-2">{item.name || item.title}</h4>
+                          )}
                           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <p className="text-[11px] sm:text-xs text-slate-400">
+                            <VegBadge isVeg={isVeg} className="inline-flex shrink-0" />
+                            <p className="text-[11px] sm:text-xs font-medium text-slate-500 tabular-nums">
                               {qty} × ₹{price}
                             </p>
                             {item.portionSize && (
@@ -403,7 +403,7 @@ const OrderDetailsPage = () => {
                         </div>
                       </div>
 
-                      <span className="shrink-0 pt-0.5 text-xs sm:text-sm font-bold text-slate-900 tabular-nums">₹{price * qty}</span>
+                      <span className="shrink-0 text-xs sm:text-sm font-bold text-slate-900 tabular-nums">₹{price * qty}</span>
                     </div>
                   );
                 })}
