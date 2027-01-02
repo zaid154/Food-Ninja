@@ -50,9 +50,9 @@ const DIETARY_OPTIONS = [
     id: "Vegan",
     label: "Vegan",
     isVeg: true,
-    border: "border-red-600",
-    dot: "bg-green-600",
-    active: "bg-red-50 text-red-800 border-red-600 ring-2 ring-red-600/20",
+    border: "border-emerald-600",
+    dot: "bg-emerald-600",
+    active: "bg-emerald-50 text-emerald-800 border-emerald-600 ring-2 ring-emerald-600/20",
   },
 ];
 
@@ -264,30 +264,30 @@ const AdminDishFormPage = () => {
   return (
     <div className="w-full space-y-5">
       <div className="flex flex-col justify-between gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={handleBack}
             title="Return to food dishes inventory"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-black text-slate-900">
+              <h1 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
                 {isEditing ? `Edit: ${form.name || "Dish"}` : "Add New Food Dish"}
               </h1>
               {isEditing && (
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600">
                   ID: {id}
                 </span>
               )}
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
                   isDirty
                     ? "border-amber-200 bg-amber-50 text-amber-700"
                     : "border-red-200 bg-red-50 text-red-700"
@@ -304,12 +304,12 @@ const AdminDishFormPage = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+        <div className="grid grid-cols-2 w-full sm:w-auto sm:flex items-center gap-2.5">
           <button
             type="button"
             onClick={handleBack}
             disabled={saving}
-            className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-center text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -317,7 +317,7 @@ const AdminDishFormPage = () => {
             type="button"
             onClick={handleSave}
             disabled={saving || (!isDirty && isEditing)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-red-700 px-5 py-2 text-xs font-bold text-white transition hover:bg-red-800 disabled:opacity-50"
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-700 px-5 py-2 text-xs font-bold text-white transition hover:bg-red-800 disabled:opacity-50 whitespace-nowrap"
           >
             {saving ? "Saving..." : isEditing ? "Save Changes" : "Publish Dish"}
           </button>
@@ -477,11 +477,11 @@ const AdminDishFormPage = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => setForm((prev) => ({ ...prev, dietary: opt.id, isVeg: opt.isVeg }))}
-                      className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-bold transition ${
+                      className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-[11px] sm:text-xs font-bold whitespace-nowrap transition ${
                         selected ? opt.active : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                       }`}
                     >
-                      <span className={`flex h-3 w-3 items-center justify-center rounded-xs border p-[1px] ${opt.border}`}>
+                      <span className={`flex h-3 w-3 shrink-0 items-center justify-center rounded-xs border p-[1px] ${opt.border}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${selected ? opt.dot : "bg-slate-400"}`} />
                       </span>
                       <span>{opt.label}</span>
@@ -608,22 +608,22 @@ const AdminDishFormPage = () => {
             </Field>
 
             <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <label className="flex cursor-pointer select-none items-center gap-2">
                   <input
                     type="checkbox"
                     checked={Boolean(form.hasPortions)}
                     onChange={(e) => setField("hasPortions", e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 text-red-600 focus:ring-red-500"
                   />
-                  <span className="text-[11px] font-bold text-slate-800">Set Full, Half & Quarter Plate Prices</span>
+                  <span className="text-[11px] font-bold text-slate-800">Set Full, Half &amp; Quarter Plate Prices</span>
                 </label>
-                <span className="text-[10px] font-medium text-slate-400">Separate portion prices</span>
+                <span className="hidden sm:inline whitespace-nowrap text-[10px] font-medium text-slate-400">Separate portion prices</span>
               </div>
 
               {form.hasPortions && (
                 <div className="grid grid-cols-2 gap-2.5 pt-1">
-                  <Field label="Half Plate Price (₹) *">
+                  <Field label="Half Plate (₹) *">
                     <input
                       type="number"
                       min="1"
@@ -635,7 +635,7 @@ const AdminDishFormPage = () => {
                     />
                   </Field>
 
-                  <Field label="Quarter Plate Price (₹) *">
+                  <Field label="Quarter Plate (₹) *">
                     <input
                       type="number"
                       min="1"
