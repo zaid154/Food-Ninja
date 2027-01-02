@@ -58,16 +58,16 @@ const MenuFilterBar = ({
   }, []);
 
   return (
-    <RevealSection y={12} duration={0.4} className="relative z-20 overflow-visible rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs px-4 py-3.5 sm:px-5 sm:py-4 mb-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
+    <RevealSection y={12} duration={0.4} className="relative z-20 overflow-visible rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs px-3.5 py-3 sm:px-5 sm:py-4 mb-5">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 min-w-0">
+          <h1 className="text-[15px] sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap truncate">
             Explore Food<span className="text-[#E23744]">Ninja</span> Menu
           </h1>
           {loading ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 text-[#be123c] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap shrink-0">
               <InlineSpinner className="h-2.5 w-2.5 border-[1.5px] border-rose-200 border-t-[#E23744]" />
-              <span>Loading dishes...</span>
+              <span>Loading...</span>
             </span>
           ) : (
             <m.span
@@ -97,7 +97,7 @@ const MenuFilterBar = ({
           </AnimatePresence>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto justify-start sm:justify-end">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:ml-auto w-full sm:w-auto sm:justify-end">
           <div className="relative w-full sm:w-48 md:w-56 focus-within:sm:w-64 md:focus-within:w-72 transition-all duration-200">
             <svg
               viewBox="0 0 24 24"
@@ -133,6 +133,7 @@ const MenuFilterBar = ({
             )}
           </div>
 
+          <div className="flex w-full sm:w-auto items-center justify-between gap-1.5 sm:gap-2">
           <div className="inline-flex items-center gap-1.5 shrink-0" role="group" aria-label="Dietary filters">
             <m.button
               type="button"
@@ -180,13 +181,13 @@ const MenuFilterBar = ({
             </m.button>
           </div>
 
-          <div className="relative" ref={sortRef}>
+          <div className="relative min-w-0" ref={sortRef}>
             <button
               type="button"
               onClick={() => setSortOpen((p) => !p)}
               aria-expanded={sortOpen}
               aria-haspopup="listbox"
-              className={`group flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition-all duration-200 cursor-pointer ${
+              className={`group flex max-w-full items-center gap-1 sm:gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 text-xs transition-all duration-200 cursor-pointer ${
  sortOpen
  ? "border-red-600 bg-white ring-2 ring-red-500/20 text-slate-900"
  : currentSort !== "recommended"
@@ -200,10 +201,10 @@ const MenuFilterBar = ({
               )}
               <SortIcon value={currentSort} isSelected={sortOpen || currentSort !== "recommended"} />
               <span className="text-slate-400 font-normal hidden md:inline">Sort:</span>
-              <span className="font-semibold text-slate-800 text-[11px] sm:text-xs">
+              <span className="font-semibold text-slate-800 text-[11px] sm:text-xs truncate max-w-[92px] sm:max-w-none">
                 {SORT_OPTIONS.find((o) => o.value === currentSort)?.label || "Recommended"}
               </span>
-              <svg className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${sortOpen ? "rotate-180 text-red-600" : "group-hover:text-red-600"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg className={`h-3 w-3 shrink-0 text-slate-400 transition-transform duration-200 ${sortOpen ? "rotate-180 text-red-600" : "group-hover:text-red-600"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
@@ -277,6 +278,7 @@ const MenuFilterBar = ({
               <span>Reset</span>
             </m.button>
           )}
+          </div>
         </div>
       </div>
     </RevealSection>
